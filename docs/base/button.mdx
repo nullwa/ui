@@ -1,8 +1,35 @@
 ---
 title: Button
-description: A clickable used to trigger an action or event
+description: A clickable element used to trigger an action or event.
 ---
 
 import { story } from '@/components/stories/button.story'
 
+A flexible button for triggering actions, submitting forms, and navigating flows.
+It supports six colour states, five visual variants, three sizes, icon slots, and a built-in loading mode.
+
+- Icon-only mode is automatic: omit `label` (or pass a blank string) and the button becomes square.
+- While `loading`, the prefix is replaced by a spinner, `aria-busy` is set, and the button is disabled.
+- Accepts every native `<button>` attribute, and `className` is merged with `tailwind-merge`.
+- Requires the `shadow-skeuomorphic` utility and the `brand`, `brand-alt` and `error` tokens in `theme.css`.
+
 <story.WithControl />
+
+### How to use
+
+- Primary actions: use `solid` with `default` or `brand`.
+- Secondary or cancel actions: use `outline`, `filled`, or `ghost`.
+- Destructive actions: use `state='error'`, and pair it with an `outline` button for the safe choice.
+- Inline or low-emphasis actions: use `link`.
+- Async actions (save, submit, export): set `loading` while the request is in flight.
+
+```tsx
+import { Button } from '@/core/ui/button'
+;<Button label='Publish' state='brand' prefix={<PaperPlaneTilt weight='bold' />} />
+```
+
+Icon-only buttons need an accessible name:
+
+```tsx
+;<Button prefix={<Trash weight='bold' />} state='error' aria-label='Delete' />
+```
