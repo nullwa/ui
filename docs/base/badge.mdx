@@ -1,0 +1,50 @@
+---
+title: Badge
+description: A small label for status, counts, and metadata.
+---
+
+import { story } from '@/components/stories/badge.story'
+
+<story.WithControl />
+
+## Usage
+
+```tsx
+import { Badge } from '@/components/ui/badge'
+
+export function Example() {
+  return <Badge>Badge</Badge>
+}
+```
+
+## Examples
+
+### Status
+
+Use badges to communicate the current state of an item or workflow.
+
+```tsx
+<Badge variant='secondary'>In progress</Badge>
+```
+
+### Counts
+
+Use badges to highlight concise counts or numeric metadata.
+
+```tsx
+<Badge>12</Badge>
+```
+
+### Destructive
+
+Use the destructive variant to indicate an error or an action that has negative consequences.
+
+```tsx
+<Badge variant='destructive'>Failed</Badge>
+```
+
+## Guidelines
+
+- Keep badge text short and easy to scan.
+- Use color and text together to communicate status; do not rely on color alone.
+- Use one badge per item or status label rather than surrounding larger blocks of content.
