@@ -1,6 +1,6 @@
 import { createGetUrl } from 'fumadocs-core/source'
 
-export const appName = 'Byrsa'
+export const appName = 'BYRSA'
 export const docsRoute = '/'
 export const docsImageRoute = '/og/docs'
 export const docsContentRoute = '/llms.mdx/docs'

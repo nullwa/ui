@@ -1,13 +1,13 @@
 'use client'
 
-import { type ReactNode, type ComponentProps } from 'react'
+import { type ReactNode, type ComponentProps, FC } from 'react'
 import { cva, tm, type VariantProps } from '@/core/utils/tw-merge'
 
 /**
  * // core/ui/badge.tsx
  * Figma source: -> Badge;
  */
-const Badge = ({ label, count, affix, suffix, state, variant, size, radius, className, ...rest }: Props) => {
+const Badge: FC<Props> = ({ label, count, affix, suffix, state, variant, size, radius, className, ...rest }) => {
   const hasLabel = !!label?.trim()
   const hasCount = count !== undefined
   if (!hasLabel && !hasCount && !affix && !suffix) return null
