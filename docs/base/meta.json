@@ -1,5 +1,6 @@
 {
   "title": "Base",
   "defaultOpen": true,
-  "collapsible": true
+  "collapsible": true,
+  "icon": "Component"
 }
