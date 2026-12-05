@@ -13,7 +13,7 @@ import { ButtonContext, type ButtonDefaults } from '@/core/ui/button'
  * and `size`, `state` and `variant` are passed down as defaults (a button's own prop still wins).
  */
 const ButtonGroup = ({ orientation = 'horizontal', radius, size, state, variant, className, children, ...rest }: Props) => {
-  const shared = useMemo(() => ({ size, state, variant }), [size, state, variant])
+  const shared = useMemo(() => ({ size, state, variant, grouped: true }), [size, state, variant])
 
   return (
     <ButtonContext.Provider value={shared}>

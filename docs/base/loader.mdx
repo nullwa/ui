@@ -11,7 +11,7 @@ It pairs an animated grid with a shimmering label and a live elapsed timer.
 
 - The timer is derived from the clock, not a counter, so it never drifts when the tab is busy.
 - It shows `12.3s` under a minute and `1m 12.3s` after.
-- Requires the `pixel-on` and `shimmer-text` keyframes in `theme.css`.
+- Requires the `pixel-on` and `shimmer-text` keyframes in `global.css`.
 
 <story.WithControl />
 
@@ -29,9 +29,11 @@ import { Loader } from '@/core/ui/loader'
 
 | Prop        | Type                           | Default      | Description                                             |
 | ----------- | ------------------------------ | ------------ | ------------------------------------------------------- |
-| `label`     | `string`                       | `'churning'` | Text shown next to the grid, capitalized and shimmered. |
+| `label`     | `string`                       | `'churning'` | Text shown next to the grid. The first letter is capitalized. |
 | `variant`   | `'drive' \| 'dots' \| 'orbit'` | `'drive'`    | Grid animation pattern.                                 |
 | `className` | `string`                       | none         | Merged onto the root element.                           |
+
+Other standard `div` attributes (such as `id` or `aria-label`) are passed through to the root element.
 
 ### Variants
 

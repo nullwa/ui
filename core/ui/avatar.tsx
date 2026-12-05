@@ -1,6 +1,6 @@
 'use client'
 
-import { type FC, type ComponentProps, useState } from 'react'
+import { type ComponentProps, useState } from 'react'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
 /**
@@ -8,9 +8,9 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * Figma source: → Avatar;
  *
  * Renders a photo when `src` is given, otherwise centered initials on a
- * tinted disc.
+ * tinted disc. The tint also shows behind the photo while it loads.
  */
-const Avatar: FC<Props> = ({ src, fallback, alt, size, radius, className, ...rest }) => {
+const Avatar = ({ src, fallback, alt, size, radius, className, ...rest }: Props) => {
   // Track which src failed (not a boolean) so a new src gets a fresh attempt.
   const [failedSrc, setFailedSrc] = useState<string>()
   const showImage = !!src && failedSrc !== src
@@ -18,8 +18,8 @@ const Avatar: FC<Props> = ({ src, fallback, alt, size, radius, className, ...res
   return (
     <div data-slot='avatar' className={tm(styles({ size, radius }), className)} {...rest}>
       {showImage ?
-        <img data-slot='avatar-image' src={src} alt={alt ?? fallback} onError={() => setFailedSrc(src)} className='size-full object-cover' />
-      : <div data-slot='avatar-fallback' role='img' aria-label={alt ?? fallback} className='bg-default text-default-foreground flex size-full items-center justify-center'>
+        <img data-slot='avatar-image' src={src} alt={alt} draggable={false} onError={() => setFailedSrc(src)} className='size-full object-cover' />
+      : <div data-slot='avatar-fallback' role='img' aria-label={alt} className='flex size-full items-center justify-center'>
           {fallback}
         </div>
       }
@@ -39,17 +39,19 @@ type Props = Omit<ComponentProps<'div'>, 'children'> &
 // #endregion
 
 // #region consts
-const styles = cva(['relative select-none shrink-0 overflow-hidden', 'flex items-center justify-center leading-none'], {
+const styles = cva(['relative select-none shrink-0 overflow-hidden', 'flex items-center justify-center leading-none font-medium', 'bg-default text-default-foreground'], {
   variants: {
     size: {
-      sm: 'size-7  text-sm',
-      md: 'size-8',
-      lg: 'size-9',
+      sm: 'size-7 text-xs',
+      md: 'size-8 text-sm',
+      lg: 'size-9 text-base',
     },
     radius: {
       none: 'rounded-none',
+      sm: 'rounded-sm',
+      md: 'rounded-md',
+      lg: 'rounded-lg',
       rounded: 'rounded-full',
-      squared: 'rounded-md',
     },
   },
   defaultVariants: {

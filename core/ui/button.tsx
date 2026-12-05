@@ -9,7 +9,7 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  */
 const Button = ({ label, prefix, suffix, loading, disabled, size, state, variant, radius, type = 'button', className, ...rest }: Props) => {
   // inside a ButtonGroup, props left out fall back to the group's (empty everywhere else)
-  const { size: groupSize, state: groupState, variant: groupVariant } = useContext(ButtonContext)
+  const { size: groupSize, state: groupState, variant: groupVariant, grouped } = useContext(ButtonContext)
   size ??= groupSize
   state ??= groupState
   variant ??= groupVariant
@@ -20,11 +20,11 @@ const Button = ({ label, prefix, suffix, loading, disabled, size, state, variant
   }
 
   return (
-    <button type={type} data-onlyicon={!hasText} data-prefix={!!prefix} data-suffix={!!suffix} aria-busy={loading} disabled={disabled || loading} className={tm(styles({ state, variant, size, radius }), className)} {...rest}>
+    <button type={type} data-onlyicon={!hasText} data-prefix={!!prefix} data-suffix={!!suffix} aria-busy={loading} disabled={disabled || loading} className={tm(styles({ state, variant, size, radius }), grouped && GROUPED, className)} {...rest}>
       {/* content stays in the layout (invisible) so the width doesn't change while loading */}
       <span className={tm('contents', loading && 'invisible')}>
         {prefix && <span className='shrink-0'>{prefix}</span>}
-        {hasText && <span className='first-letter:capitalize'>{label}</span>}
+        {hasText && <span className='first-letter:uppercase'>{label}</span>}
         {suffix && <span className='shrink-0'>{suffix}</span>}
       </span>
       {loading && (
@@ -49,7 +49,10 @@ type Props = Omit<ComponentProps<'button'>, 'prefix' | 'children'> &
 
 // #region context
 export type ButtonDefaults = Pick<VariantProps<typeof styles>, 'size' | 'state' | 'variant'>
-export const ButtonContext = createContext<ButtonDefaults>({})
+export const ButtonContext = createContext<ButtonDefaults & { grouped?: boolean }>({})
+
+/** a joined button must not shrink away from its neighbours, so a press deepens the tone instead */
+const GROUPED = 'motion-safe:active:scale-100 motion-safe:active:brightness-90'
 // #endregion
 
 // #region functions
@@ -67,11 +70,14 @@ const Spinner = () => (
 const styles = cva(
   [
     'group/button relative flex items-center justify-center gap-1.5 cursor-pointer [&_svg]:shrink-0',
-    'whitespace-nowrap select-none border outline-hidden',
-    'transition-[color,background-color,border-color,box-shadow,transform] duration-150',
-    'active:scale-[0.98]',
+    'whitespace-nowrap select-none border',
+    // 150ms in on hover, 120ms out, 90ms on press
+    'transition-[color,background-color,border-color,box-shadow,scale,filter] duration-[120ms] hover:duration-150 active:duration-[90ms]',
+    // press: a small sink, or a deeper tone when the user asks for reduced motion
+    'motion-safe:active:scale-[0.985] motion-reduce:active:brightness-90',
     'disabled:opacity-60 disabled:pointer-events-none',
-    'focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current focus-visible:ring-offset-background-main',
+    // focus: a 2px ring 2px off the control, drawn at once (outline is not transitioned)
+    'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-current',
   ],
   {
     variants: {
@@ -94,7 +100,7 @@ const styles = cva(
       // ─── state: default (dark in light mode, light in dark mode) ──────────────
       { state: 'default', variant: 'solid', class: 'bg-eclipse hover:bg-eclipse/90 border-eclipse text-snow dark:bg-snow dark:hover:bg-snow/90 dark:border-snow dark:text-eclipse shadow-skeuomorphic' },
       { state: 'default', variant: 'filled', class: 'bg-eclipse/10 hover:bg-eclipse/20 border-eclipse/10 text-eclipse dark:bg-snow/10 dark:hover:bg-snow/20 dark:border-snow/10 dark:text-snow' },
-      { state: 'default', variant: 'outline', class: 'bg-white hover:bg-eclipse/10 border-eclipse text-eclipse dark:bg-transparent dark:hover:bg-snow/10 dark:border-snow dark:text-snow' },
+      { state: 'default', variant: 'outline', class: 'bg-surface hover:bg-eclipse/10 border-eclipse text-eclipse dark:hover:bg-snow/10 dark:border-snow dark:text-snow' },
       { state: 'default', variant: 'ghost', class: 'hover:bg-eclipse/10 text-eclipse dark:hover:bg-snow/10 dark:text-snow' },
       { state: 'default', variant: 'link', class: 'text-eclipse hover:text-eclipse/70 dark:text-snow dark:hover:text-snow/70' },
       // ─── state: neutral surfaces ────────────────────────────────────

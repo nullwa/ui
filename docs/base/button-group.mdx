@@ -32,54 +32,16 @@ export function Example() {
 }
 ```
 
-## Examples
-
-### Icon only
-
-Each icon-only button needs its own `aria-label`.
-
-```tsx
-<ButtonGroup aria-label='Text alignment' state='neutral' variant='outline' radius='md'>
-  <Button prefix={<AlignLeft />} aria-label='Align left' />
-  <Button prefix={<AlignCenter />} aria-label='Align centre' />
-  <Button prefix={<AlignRight />} aria-label='Align right' />
-</ButtonGroup>
-```
-
-### Vertical
-
-Buttons stack and stretch to the width of the widest one.
-
-```tsx
-<ButtonGroup aria-label='Export' orientation='vertical' state='neutral' variant='outline'>
-  <Button label='Export as PNG' />
-  <Button label='Export as SVG' />
-  <Button label='Export as PDF' />
-</ButtonGroup>
-```
-
-### Mixed states
-
-A button's own props override the group's.
-
-```tsx
-<ButtonGroup aria-label='Review' variant='outline' state='neutral'>
-  <Button label='Approve' state='success' />
-  <Button label='Comment' />
-  <Button label='Reject' state='error' />
-</ButtonGroup>
-```
-
 ## Props
 
-| Prop          | Type                                                                                 | Default        | Description                                         |
-| ------------- | ------------------------------------------------------------------------------------ | -------------- | --------------------------------------------------- |
-| `orientation` | `'horizontal' \| 'vertical'`                                                         | `'horizontal'` | Direction the buttons are laid out in.              |
-| `radius`      | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'`                                        | `'none'`       | Radius of the outer corners. Vertical `rounded` uses `lg`. |
-| `size`        | `'sm' \| 'md' \| 'lg'`                                                               | none           | Default size for the buttons inside.                |
-| `state`       | `'default' \| 'neutral' \| 'brand' \| 'error' \| 'success' \| 'warning' \| 'info'` | none           | Default colour state for the buttons inside.        |
-| `variant`     | `'solid' \| 'filled' \| 'outline' \| 'ghost' \| 'link'`                              | none           | Default visual style for the buttons inside.        |
-| `className`   | `string`                                                                             | none           | Additional classes merged onto the root element.    |
+| Prop          | Type                                                                               | Default        | Description                                                |
+| ------------- | ---------------------------------------------------------------------------------- | -------------- | ---------------------------------------------------------- |
+| `orientation` | `'horizontal' \| 'vertical'`                                                       | `'horizontal'` | Direction the buttons are laid out in.                     |
+| `radius`      | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'`                                      | `'none'`       | Radius of the outer corners. Vertical `rounded` uses `lg`. |
+| `size`        | `'sm' \| 'md' \| 'lg'`                                                             | none           | Default size for the buttons inside.                       |
+| `state`       | `'default' \| 'neutral' \| 'brand' \| 'error' \| 'success' \| 'warning' \| 'info'` | none           | Default colour state for the buttons inside.               |
+| `variant`     | `'solid' \| 'filled' \| 'outline' \| 'ghost' \| 'link'`                            | none           | Default visual style for the buttons inside.               |
+| `className`   | `string`                                                                           | none           | Additional classes merged onto the root element.           |
 
 Every other `<div>` attribute is passed to the root element.
 

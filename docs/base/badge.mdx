@@ -50,7 +50,7 @@ Use the `error` state to indicate a failure or an action with negative consequen
 | ----------- | ------------------------------------------------------------------------------------ | ----------- | ---------------------------------------------------- |
 | `label`     | `string`                                                                             | none        | Text content. The first letter is capitalized.       |
 | `count`     | `number`                                                                             | none        | Numeric content, rendered after the label.           |
-| `affix`     | `ReactNode`                                                                          | none        | Element (usually an icon) before the content.        |
+| `prefix`    | `ReactNode`                                                                          | none        | Element (usually an icon) before the content.        |
 | `suffix`    | `ReactNode`                                                                          | none        | Element (usually an icon) after the content.         |
 | `state`     | `'default' \| 'neutral' \| 'brand' \| 'error' \| 'success' \| 'warning' \| 'info'` | `'default'` | Colour state.                                        |
 | `variant`   | `'solid' \| 'filled' \| 'outline' \| 'ghost'`                                        | `'solid'`   | Visual style.                                        |
@@ -58,7 +58,7 @@ Use the `error` state to indicate a failure or an action with negative consequen
 | `radius`    | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'`                                        | `'none'`    | Corner radius.                                       |
 | `className` | `string`                                                                             | none        | Additional classes merged onto the root element.     |
 
-The badge renders nothing when `label`, `count`, `affix`, and `suffix` are all empty.
+The badge renders nothing when `label`, `count`, `prefix`, and `suffix` are all empty.
 
 ## Guidelines
 

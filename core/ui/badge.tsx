@@ -1,20 +1,20 @@
 'use client'
 
-import { type FC, type ReactNode, type ComponentProps } from 'react'
+import { type ReactNode, type ComponentProps } from 'react'
 import { cva, tm, type VariantProps } from '@/core/utils/tw-merge'
 
 /**
  * // core/ui/badge.tsx
- * Figma source: -> Badge;
+ * Figma source: → Badge;
  */
-const Badge: FC<Props> = ({ label, count, affix, suffix, state, variant, size, radius, className, ...rest }) => {
+const Badge = ({ label, count, prefix, suffix, state, variant, size, radius, className, ...rest }: Props) => {
   const hasLabel = !!label?.trim()
   const hasCount = count !== undefined
-  if (!hasLabel && !hasCount && !affix && !suffix) return null
+  if (!hasLabel && !hasCount && !prefix && !suffix) return null
 
   return (
-    <span data-icononly={!hasLabel && !hasCount} data-affix={!!affix} data-suffix={!!suffix} className={tm(styles({ state, variant, size, radius }), className)} {...rest}>
-      {affix && <span className='shrink-0'>{affix}</span>}
+    <span data-icononly={!hasLabel && !hasCount} data-prefix={!!prefix} data-suffix={!!suffix} className={tm(styles({ state, variant, size, radius }), className)} {...rest}>
+      {prefix && <span className='shrink-0'>{prefix}</span>}
       {hasLabel && <span className='truncate first-letter:uppercase'>{label}</span>}
       {hasCount && <span className='tabular-nums'>{count}</span>}
       {suffix && <span className='shrink-0'>{suffix}</span>}
@@ -25,24 +25,24 @@ Badge.displayName = 'Badge'
 export { Badge }
 
 // #region types
-type Props = Omit<ComponentProps<'span'>, 'children'> &
+type Props = Omit<ComponentProps<'span'>, 'prefix' | 'children'> &
   VariantProps<typeof styles> & {
     label?: string
     count?: number
-    affix?: ReactNode
+    prefix?: ReactNode
     suffix?: ReactNode
   }
 // #endregion
 
 // #region styles
-const styles = cva(['group/badge relative inline-flex w-fit items-center justify-center gap-1', 'whitespace-nowrap select-none border font-medium [&_svg]:shrink-0'], {
+const styles = cva(['inline-flex w-fit items-center justify-center gap-1', 'whitespace-nowrap select-none border font-medium [&_svg]:shrink-0'], {
   variants: {
     state: { default: null, neutral: null, brand: null, error: null, success: null, warning: null, info: null },
     variant: { solid: null, filled: null, outline: null, ghost: 'bg-transparent border-transparent' },
     size: {
-      sm: 'h-5 min-w-5 text-xs [&_svg]:size-3 data-[icononly=true]:w-5 data-[icononly=false]:px-1 data-[icononly=false]:data-[affix=true]:pl-0.5 data-[icononly=false]:data-[suffix=true]:pr-0.5',
-      md: 'h-6 min-w-6 text-sm [&_svg]:size-3.5 data-[icononly=true]:w-6 data-[icononly=false]:px-1.5 data-[icononly=false]:data-[affix=true]:pl-1 data-[icononly=false]:data-[suffix=true]:pr-1',
-      lg: 'h-7 min-w-7 text-base [&_svg]:size-4 data-[icononly=true]:w-7 data-[icononly=false]:px-1.5 data-[icononly=false]:data-[affix=true]:pl-1 data-[icononly=false]:data-[suffix=true]:pr-1',
+      sm: 'h-5 min-w-5 text-xs [&_svg]:size-3 data-[icononly=true]:w-5 data-[icononly=false]:px-1 data-[icononly=false]:data-[prefix=true]:pl-0.5 data-[icononly=false]:data-[suffix=true]:pr-0.5',
+      md: 'h-6 min-w-6 text-sm [&_svg]:size-3.5 data-[icononly=true]:w-6 data-[icononly=false]:px-1.5 data-[icononly=false]:data-[prefix=true]:pl-1 data-[icononly=false]:data-[suffix=true]:pr-1',
+      lg: 'h-7 min-w-7 text-base [&_svg]:size-4 data-[icononly=true]:w-7 data-[icononly=false]:px-1.5 data-[icononly=false]:data-[prefix=true]:pl-1 data-[icononly=false]:data-[suffix=true]:pr-1',
     },
     radius: {
       none: 'rounded-none',
@@ -56,7 +56,7 @@ const styles = cva(['group/badge relative inline-flex w-fit items-center justify
     // ─── state: default (dark in light mode, light in dark mode) ──────────────
     { state: 'default', variant: 'solid', class: 'bg-eclipse border-eclipse text-snow dark:bg-snow dark:border-snow dark:text-eclipse' },
     { state: 'default', variant: 'filled', class: 'bg-eclipse/10 border-eclipse/10 text-eclipse dark:bg-snow/10 dark:border-snow/10 dark:text-snow' },
-    { state: 'default', variant: 'outline', class: 'bg-white border-eclipse text-eclipse dark:bg-transparent dark:border-snow dark:text-snow' },
+    { state: 'default', variant: 'outline', class: 'bg-surface border-eclipse text-eclipse dark:border-snow dark:text-snow' },
     { state: 'default', variant: 'ghost', class: 'text-eclipse dark:text-snow' },
 
     // ─── state: neutral (follows theme tokens) ────────────────────────────────

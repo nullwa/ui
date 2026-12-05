@@ -1,6 +1,6 @@
 'use client'
 
-import { type FC, useEffect, useState } from 'react'
+import { type ComponentProps, useEffect, useState } from 'react'
 import { tm } from '@/core/utils/tw-merge'
 
 /**
@@ -11,18 +11,18 @@ import { tm } from '@/core/utils/tw-merge'
  * in mono tabular figures. Reduced motion freezes the grid
  * to its dim state; the timer still ticks.
  *
- * Needs the `pixel-on` and `shimmer-text` keyframes in theme.css.
+ * Needs the `pixel-on` and `shimmer-text` keyframes in global.css.
  */
-const Loader: FC<Props> = ({ label = 'churning', variant = 'drive', className }) => {
+const Loader = ({ label = 'churning', variant = 'drive', className, ...rest }: Props) => {
   const elapsed = useElapsed()
   const { delays, dur, round } = PATTERNS[variant]
 
   return (
-    <div data-slot='loader' role='status' className={tm('flex w-fit items-center gap-2.5', className)}>
+    <div data-slot='loader' role='status' className={tm('flex w-fit items-center gap-2.5', className)} {...rest}>
       <LoaderGrid delays={delays} dur={dur} round={round} />
       <span
         data-loader-anim
-        className='bg-clip-text capitalize text-sm text-transparent'
+        className='bg-clip-text text-sm text-transparent first-letter:uppercase'
         style={{ backgroundImage: SHIMMER, backgroundSize: '200% 100%', animation: 'shimmer-text 1.4s linear infinite' }}>
         {label}
       </span>
@@ -47,10 +47,9 @@ export { Loader }
  */
 type Variant = 'drive' | 'dots' | 'orbit'
 
-type Props = {
+type Props = Omit<ComponentProps<'div'>, 'children'> & {
   label?: string
   variant?: Variant
-  className?: string
 }
 // #endregion
 
