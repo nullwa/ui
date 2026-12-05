@@ -1,6 +1,6 @@
 'use client'
 
-import { type ReactNode, type ComponentProps, FC } from 'react'
+import { type FC, type ReactNode, type ComponentProps } from 'react'
 import { cva, tm, type VariantProps } from '@/core/utils/tw-merge'
 
 /**
@@ -40,9 +40,9 @@ const styles = cva(['group/badge relative inline-flex w-fit items-center justify
     state: { default: null, neutral: null, brand: null, error: null, success: null, warning: null, info: null },
     variant: { solid: null, filled: null, outline: null, ghost: 'bg-transparent border-transparent' },
     size: {
-      sm: 'h-5 min-w-5 text-body-xs [&_svg]:size-3 data-[icononly=true]:w-5 data-[icononly=false]:px-1 data-[icononly=false]:data-[affix=true]:pl-0.5 data-[icononly=false]:data-[suffix=true]:pr-0.5',
-      md: 'h-6 min-w-6 text-body-xs [&_svg]:size-3.5 data-[icononly=true]:w-6 data-[icononly=false]:px-1.5 data-[icononly=false]:data-[affix=true]:pl-1 data-[icononly=false]:data-[suffix=true]:pr-1',
-      lg: 'h-7 min-w-7 text-body [&_svg]:size-4 data-[icononly=true]:w-7 data-[icononly=false]:px-1.5 data-[icononly=false]:data-[affix=true]:pl-1 data-[icononly=false]:data-[suffix=true]:pr-1',
+      sm: 'h-5 min-w-5 text-xs [&_svg]:size-3 data-[icononly=true]:w-5 data-[icononly=false]:px-1 data-[icononly=false]:data-[affix=true]:pl-0.5 data-[icononly=false]:data-[suffix=true]:pr-0.5',
+      md: 'h-6 min-w-6 text-sm [&_svg]:size-3.5 data-[icononly=true]:w-6 data-[icononly=false]:px-1.5 data-[icononly=false]:data-[affix=true]:pl-1 data-[icononly=false]:data-[suffix=true]:pr-1',
+      lg: 'h-7 min-w-7 text-base [&_svg]:size-4 data-[icononly=true]:w-7 data-[icononly=false]:px-1.5 data-[icononly=false]:data-[affix=true]:pl-1 data-[icononly=false]:data-[suffix=true]:pr-1',
     },
     radius: {
       none: 'rounded-none',

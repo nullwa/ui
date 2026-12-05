@@ -84,9 +84,9 @@ const colorTokens: Record<string, ColorToken[]> = {
     { label: 'Tertiary', className: 'bg-surface-tertiary' },
   ],
   separator: [
-    { label: 'Separator', className: 'bg-seperator' },
-    { label: 'Secondary', className: 'bg-seperator-secondary' },
-    { label: 'Tertiary', className: 'bg-seperator-tertiary' },
+    { label: 'Separator', className: 'bg-separator' },
+    { label: 'Secondary', className: 'bg-separator-secondary' },
+    { label: 'Tertiary', className: 'bg-separator-tertiary' },
   ],
   other: [
     { label: 'Border', className: 'bg-border' },
@@ -107,7 +107,7 @@ export function ColorTokens({ group, single = false }: { group: keyof typeof col
       {modes.map((mode) => (
         <div key={mode} className={`${modeClass[mode]} rounded-xl border border-border bg-background-main p-4`}>
           {!single && (
-            <div className='flex items-center gap-2 pb-4 text-sm font-medium capitalize text-default-foreground!'>
+            <div className='flex items-center gap-2 pb-4 text-base font-medium capitalize text-default-foreground!'>
               <SlidersVertical className='size-4' />
               {mode}
             </div>
@@ -118,12 +118,12 @@ export function ColorTokens({ group, single = false }: { group: keyof typeof col
               <div key={token.className} className='overflow-hidden rounded-lg border border-border bg-surface'>
                 {token.kind === 'text' ?
                   <div className='flex h-20 items-center bg-background-main px-3'>
-                    <span className={`${token.className} text-2xl font-semibold`}>Aa</span>
+                    <span className={`${token.className} text-2xl font-semibold tracking-tight`}>Aa</span>
                   </div>
-                : <div className={`${token.className} ${token.on ?? 'text-default-foreground!'} flex h-20 items-end px-3 py-2 text-sm`}>{token.label}</div>}
+                : <div className={`${token.className} ${token.on ?? 'text-default-foreground!'} flex h-20 items-end px-3 py-2 text-base`}>{token.label}</div>}
                 <div className='space-y-0.5 px-3 py-2'>
-                  {token.kind === 'text' && <div className='text-sm text-default-foreground!'>{token.label}</div>}
-                  <div className='font-mono text-xs text-foreground-muted!'>{token.className}</div>
+                  {token.kind === 'text' && <div className='text-base text-default-foreground!'>{token.label}</div>}
+                  <div className='font-mono text-sm text-foreground-muted!'>{token.className}</div>
                 </div>
               </div>
             ))}

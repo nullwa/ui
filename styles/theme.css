@@ -84,10 +84,10 @@
   --color-surface: var(--color-white);
   --color-surface-secondary: oklch(0.9524 0.0013 286.3678);
   --color-surface-tertiary: oklch(0.9373 0.0013 286.3706);
-  /* seperator */
-  --color-seperator: oklch(0.92 0.004 286.3187);
-  --color-seperator-secondary: oklch(0.8815 0.0009 285.7121);
-  --color-seperator-tertiary: oklch(0.85 0.0011 285.7551);
+  /* separator */
+  --color-separator: oklch(0.92 0.004 286.3187);
+  --color-separator-secondary: oklch(0.8815 0.0009 285.7121);
+  --color-separator-tertiary: oklch(0.85 0.0011 285.7551);
   /* others */
   --color-border: oklch(0.9 0.004 286.3198);
   --color-backdrop: oklch(0 0 0 / 0.5);
@@ -101,37 +101,19 @@
   --color-field-foreground: var(--color-foreground-primary);
   /* #endregion */
   /* #region overriding default font sizes */
-  --text-*: initial;
-  --text-body-xs: 12px;
-  --text-body-xs--line-height: 1.33;
-  --text-body-xs--font-weight: 400;
-  --text-body: 14px;
-  --text-body--line-height: 1.43;
-  --text-body--font-weight: 400;
-  --text-h6: 16px;
-  --text-h6--line-height: 1.5;
-  --text-h6--font-weight: 600;
-  --text-h6--letter-spacing: var(--tracking-tight);
-  --text-h5: 18px;
-  --text-h5--line-height: 1.39;
-  --text-h5--font-weight: 600;
-  --text-h5--letter-spacing: var(--tracking-tight);
-  --text-h4: 20px;
-  --text-h4--line-height: 1.33;
-  --text-h4--font-weight: 600;
-  --text-h4--letter-spacing: var(--tracking-tight);
-  --text-h3: 24px;
-  --text-h3--line-height: 1.25;
-  --text-h3--font-weight: 600;
-  --text-h3--letter-spacing: var(--tracking-tight);
-  --text-h2: 32px;
-  --text-h2--line-height: 1.17;
-  --text-h2--font-weight: 600;
-  --text-h2--letter-spacing: var(--tracking-tight);
-  --text-h1: 42px;
-  --text-h1--line-height: 1.11;
-  --text-h1--font-weight: 600;
-  --text-h1--letter-spacing: var(--tracking-tight);
+  --text-xs: 0.625rem; /* 10px */
+  --text-sm: 0.75rem; /* 12px */
+  --text-base: 0.875rem; /* 14px */
+  --text-lg: 1rem; /* 16px */
+  --text-xl: 1.125rem; /* 18px */
+  --text-2xl: 1.375rem; /* 22px */
+  --text-3xl: 1.75rem; /* 28px */
+  --text-4xl: 2.125rem; /* 34px */
+  --text-5xl: 2.875rem; /* 46px */
+  --text-6xl: 3.625rem; /* 58px */
+  --text-7xl: 4.375rem; /* 70px */
+  --text-8xl: 5.875rem; /* 94px */
+  --text-9xl: 7.875rem; /* 126px */
   /* #endregion */
 }
 
@@ -140,25 +122,25 @@
   /* fonts sizes                                       */
   /* ------------------------------------------------- */
   h1 {
-    @apply text-h1;
+    @apply text-4xl font-semibold tracking-tight;
   }
   h2 {
-    @apply text-h2;
+    @apply text-3xl font-semibold tracking-tight;
   }
   h3 {
-    @apply text-h3;
+    @apply text-2xl font-semibold tracking-tight;
   }
   h4 {
-    @apply text-h4;
+    @apply text-xl font-semibold tracking-tight;
   }
   h5 {
-    @apply text-h5;
+    @apply text-lg font-semibold tracking-tight;
   }
   h6 {
-    @apply text-h6;
+    @apply text-base font-semibold tracking-tight;
   }
   body {
-    @apply text-body;
+    @apply text-base;
   }
   /* ------------------------------------------------- */
   /* light theme                                       */
@@ -220,10 +202,10 @@
     --color-surface: var(--color-white);
     --color-surface-secondary: oklch(0.9524 0.0013 286.3678);
     --color-surface-tertiary: oklch(0.9373 0.0013 286.3706);
-    /* seperator */
-    --color-seperator: oklch(0.92 0.004 286.3187);
-    --color-seperator-secondary: oklch(0.8815 0.0009 285.7121);
-    --color-seperator-tertiary: oklch(0.85 0.0011 285.7551);
+    /* separator */
+    --color-separator: oklch(0.92 0.004 286.3187);
+    --color-separator-secondary: oklch(0.8815 0.0009 285.7121);
+    --color-separator-tertiary: oklch(0.85 0.0011 285.7551);
     /* others */
     --color-border: oklch(0.9 0.004 286.3198);
     --color-backdrop: oklch(0 0 0 / 0.5);
@@ -295,10 +277,10 @@
     --color-surface: oklch(0.2103 0.0059 285.8898);
     --color-surface-secondary: oklch(0.257 0.0037 286.1407);
     --color-surface-tertiary: oklch(0.2721 0.0024 247.9095);
-    /* seperator */
-    --color-seperator: oklch(0.25 0.006 286.0328);
-    --color-seperator-secondary: oklch(0.3274 0.005 285.8774);
-    --color-seperator-tertiary: oklch(0.3587 0.0048 285.8756);
+    /* separator */
+    --color-separator: oklch(0.25 0.006 286.0328);
+    --color-separator-secondary: oklch(0.3274 0.005 285.8774);
+    --color-separator-tertiary: oklch(0.3587 0.0048 285.8756);
     /* others */
     --color-border: oklch(0.28 0.006 286.0336);
     --color-backdrop: oklch(0 0 0 / 0.6);

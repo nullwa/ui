@@ -10,7 +10,9 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 const Button = ({ label, prefix, suffix, loading, disabled, size, state, variant, radius, type = 'button', className, ...rest }: Props) => {
   const hasText = !!label?.trim()
 
-  if (!hasText && prefix && suffix) throw new Error('[Button]: icon-only buttons accept a single icon. Use either `prefix` or `suffix`, not both.')
+  if (process.env.NODE_ENV !== 'production' && !hasText && prefix && suffix) {
+    console.warn('[Button]: icon-only buttons accept a single icon. Use either `prefix` or `suffix`, not both.')
+  }
 
   return (
     <button type={type} data-onlyicon={!hasText} data-prefix={!!prefix} data-suffix={!!suffix} aria-busy={loading} disabled={disabled || loading} className={tm(styles({ state, variant, size, radius }), className)} {...rest}>
@@ -66,9 +68,9 @@ const styles = cva(
       state: { default: null, neutral: null, brand: null, error: null, success: null, warning: null, info: null },
       variant: { solid: null, filled: null, outline: null, ghost: 'bg-transparent border-transparent', link: 'bg-transparent border-transparent underline-offset-4 hover:underline' },
       size: {
-        sm: 'h-7 text-body-xs [&_svg]:size-3.5 data-[onlyicon=true]:w-7 data-[onlyicon=false]:px-2 data-[onlyicon=false]:data-[prefix=true]:pl-1.5 data-[onlyicon=false]:data-[suffix=true]:pr-1.5',
-        md: 'h-8 text-body [&_svg]:size-4 data-[onlyicon=true]:w-8 data-[onlyicon=false]:px-2.5 data-[onlyicon=false]:data-[prefix=true]:pl-2 data-[onlyicon=false]:data-[suffix=true]:pr-2',
-        lg: 'h-9 text-body [&_svg]:size-4.5 data-[onlyicon=true]:w-9 data-[onlyicon=false]:px-4 data-[onlyicon=false]:data-[prefix=true]:pl-3 data-[onlyicon=false]:data-[suffix=true]:pr-3',
+        sm: 'h-7 text-sm [&_svg]:size-3.5 data-[onlyicon=true]:w-7 data-[onlyicon=false]:px-2 data-[onlyicon=false]:data-[prefix=true]:pl-1.5 data-[onlyicon=false]:data-[suffix=true]:pr-1.5',
+        md: 'h-8 text-base [&_svg]:size-4 data-[onlyicon=true]:w-8 data-[onlyicon=false]:px-2.5 data-[onlyicon=false]:data-[prefix=true]:pl-2 data-[onlyicon=false]:data-[suffix=true]:pr-2',
+        lg: 'h-9 text-base [&_svg]:size-4.5 data-[onlyicon=true]:w-9 data-[onlyicon=false]:px-4 data-[onlyicon=false]:data-[prefix=true]:pl-3 data-[onlyicon=false]:data-[suffix=true]:pr-3',
       },
       radius: {
         none: 'rounded-none',

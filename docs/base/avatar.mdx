@@ -31,5 +31,5 @@ import { Avatar } from '@/core/ui/avatar'
 | `radius`    | `'rounded' \| 'squared'` | `'rounded'` | Shape: circular or rounded-square.                               |
 | `className` | `string`                 | none        | Additional classes merged onto the root element.                 |
 
-Standard image attributes such as `width`, `height`, and `loading` are also
-passed through to the image element.
+Other standard `div` attributes (such as `id`, `title`, or `onClick`) are passed
+through to the root element, so they apply whether the image or the fallback is shown.

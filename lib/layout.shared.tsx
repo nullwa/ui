@@ -5,7 +5,8 @@ export function baseOptions(): BaseLayoutProps {
   return {
     nav: {
       // JSX supported
-      title: appName,
+      // own size so it stays 16px (`text-lg` in the shifted scale) in both the sidebar and the mobile header
+      title: <span className='text-xl font-semibold'>{appName}</span>,
     },
     githubUrl: `https://github.com/${gitConfig.user}/${gitConfig.repo}`,
   }

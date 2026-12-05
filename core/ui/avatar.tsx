@@ -1,6 +1,6 @@
 'use client'
 
-import { type FC, type ComponentProps, useEffect, useState } from 'react'
+import { type FC, type ComponentProps, useState } from 'react'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
 /**
@@ -8,27 +8,29 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * Figma source: → Avatar;
  *
  * Renders a photo when `src` is given, otherwise centered initials on a
- * tinted disc. Initial tints from Figma:
+ * tinted disc.
  */
 const Avatar: FC<Props> = ({ src, fallback, alt, size, radius, className, ...rest }) => {
-  const [isFailed, setIsFailed] = useState<boolean>(false)
+  // Track which src failed (not a boolean) so a new src gets a fresh attempt.
+  const [failedSrc, setFailedSrc] = useState<string>()
+  const showImage = !!src && failedSrc !== src
 
   return (
-    <div data-slot='avatar' className={tm(styles({ size, radius, className }))}>
-      {src && !isFailed ?
-        <img data-slot='avatar' src={src} alt={alt ?? fallback} onError={() => setIsFailed(true)} className='size-full object-cover' {...rest} />
-      : <div data-slot='avatar-fallback' className='bg-gray-200 dark:bg-gray-700 text-gray-950 dark:text-gray-300 text-secondary flex size-full items-center justify-center text-sm leading-0'>
+    <div data-slot='avatar' className={tm(styles({ size, radius }), className)} {...rest}>
+      {showImage ?
+        <img data-slot='avatar-image' src={src} alt={alt ?? fallback} onError={() => setFailedSrc(src)} className='size-full object-cover' />
+      : <div data-slot='avatar-fallback' role='img' aria-label={alt ?? fallback} className='bg-default text-default-foreground flex size-full items-center justify-center'>
           {fallback}
         </div>
       }
     </div>
   )
 }
-Avatar.displayName = 'avatar'
+Avatar.displayName = 'Avatar'
 export { Avatar }
 
 // #region types
-type Props = Omit<ComponentProps<'img'>, 'size'> &
+type Props = Omit<ComponentProps<'div'>, 'children'> &
   VariantProps<typeof styles> & {
     src?: string
     alt: string
@@ -37,10 +39,10 @@ type Props = Omit<ComponentProps<'img'>, 'size'> &
 // #endregion
 
 // #region consts
-const styles = cva(['relative select-none shrink-0 overflow-hidden', 'flex items-center justify-center', 'cursor-pointer'], {
+const styles = cva(['relative select-none shrink-0 overflow-hidden', 'flex items-center justify-center leading-none'], {
   variants: {
     size: {
-      sm: 'size-7',
+      sm: 'size-7  text-sm',
       md: 'size-8',
       lg: 'size-9',
     },

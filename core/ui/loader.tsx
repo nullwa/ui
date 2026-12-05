@@ -22,18 +22,18 @@ const Loader: FC<Props> = ({ label = 'churning', variant = 'drive', className })
       <LoaderGrid delays={delays} dur={dur} round={round} />
       <span
         data-loader-anim
-        className='bg-clip-text capitalize text-body-sm text-transparent'
+        className='bg-clip-text capitalize text-sm text-transparent'
         style={{ backgroundImage: SHIMMER, backgroundSize: '200% 100%', animation: 'shimmer-text 1.4s linear infinite' }}>
         {label}
       </span>
       {/* aria-hidden: a live region that changes every 100ms would spam screen readers */}
-      <span aria-hidden className='font-mono text-body-sm text-foreground-muted tabular-nums'>
+      <span aria-hidden className='font-mono text-sm text-foreground-muted tabular-nums'>
         {elapsed}
       </span>
     </div>
   )
 }
-Loader.displayName = 'loader'
+Loader.displayName = 'Loader'
 export { Loader }
 
 // #region types

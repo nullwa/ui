@@ -10,10 +10,10 @@ import { story } from '@/components/stories/badge.story'
 ## Usage
 
 ```tsx
-import { Badge } from '@/components/ui/badge'
+import { Badge } from '@/core/ui/badge'
 
 export function Example() {
-  return <Badge>Badge</Badge>
+  return <Badge label='Badge' />
 }
 ```
 
@@ -24,24 +24,40 @@ export function Example() {
 Use badges to communicate the current state of an item or workflow.
 
 ```tsx
-<Badge variant='secondary'>In progress</Badge>
+<Badge label='In progress' state='info' variant='filled' />
 ```
 
 ### Counts
 
-Use badges to highlight concise counts or numeric metadata.
+Use `count` to highlight concise numeric metadata. It renders with tabular figures.
 
 ```tsx
-<Badge>12</Badge>
+<Badge count={12} state='brand' />
 ```
 
-### Destructive
+### Error
 
-Use the destructive variant to indicate an error or an action that has negative consequences.
+Use the `error` state to indicate a failure or an action with negative consequences.
 
 ```tsx
-<Badge variant='destructive'>Failed</Badge>
+<Badge label='Failed' state='error' variant='filled' />
 ```
+
+## Props
+
+| Prop        | Type                                                                                 | Default     | Description                                          |
+| ----------- | ------------------------------------------------------------------------------------ | ----------- | ---------------------------------------------------- |
+| `label`     | `string`                                                                             | none        | Text content. The first letter is capitalized.       |
+| `count`     | `number`                                                                             | none        | Numeric content, rendered after the label.           |
+| `affix`     | `ReactNode`                                                                          | none        | Element (usually an icon) before the content.        |
+| `suffix`    | `ReactNode`                                                                          | none        | Element (usually an icon) after the content.         |
+| `state`     | `'default' \| 'neutral' \| 'brand' \| 'error' \| 'success' \| 'warning' \| 'info'` | `'default'` | Colour state.                                        |
+| `variant`   | `'solid' \| 'filled' \| 'outline' \| 'ghost'`                                        | `'solid'`   | Visual style.                                        |
+| `size`      | `'sm' \| 'md' \| 'lg'`                                                               | `'md'`      | Badge height: 20px, 24px, or 28px.                   |
+| `radius`    | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'`                                        | `'md'`      | Corner radius.                                       |
+| `className` | `string`                                                                             | none        | Additional classes merged onto the root element.     |
+
+The badge renders nothing when `label`, `count`, `affix`, and `suffix` are all empty.
 
 ## Guidelines
 

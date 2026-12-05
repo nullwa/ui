@@ -10,4 +10,4 @@ const tm = (...inputs: ClassValue[]) => {
   return twMerge(cx(...inputs))
 }
 
-export { cva, VariantProps, tm }
+export { cva, type VariantProps, tm }
