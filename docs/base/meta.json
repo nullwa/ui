@@ -2,5 +2,6 @@
   "title": "Base",
   "defaultOpen": true,
   "collapsible": true,
-  "icon": "Component"
+  "icon": "Component",
+  "pages": ["avatar", "badge", "button", "button-group", "loader"]
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { type FC, type ComponentProps, type ReactNode } from 'react'
+import { createContext, useContext, type ComponentProps, type ReactNode } from 'react'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
 /**
@@ -8,6 +8,11 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * Figma source: → Button;
  */
 const Button = ({ label, prefix, suffix, loading, disabled, size, state, variant, radius, type = 'button', className, ...rest }: Props) => {
+  // inside a ButtonGroup, props left out fall back to the group's (empty everywhere else)
+  const { size: groupSize, state: groupState, variant: groupVariant } = useContext(ButtonContext)
+  size ??= groupSize
+  state ??= groupState
+  variant ??= groupVariant
   const hasText = !!label?.trim()
 
   if (process.env.NODE_ENV !== 'production' && !hasText && prefix && suffix) {
@@ -40,6 +45,11 @@ type Props = Omit<ComponentProps<'button'>, 'prefix' | 'children'> &
     prefix?: ReactNode
     suffix?: ReactNode
   } & ({ label: string } | { 'label'?: undefined; 'aria-label': string }) // icon-only needs aria-label
+// #endregion
+
+// #region context
+export type ButtonDefaults = Pick<VariantProps<typeof styles>, 'size' | 'state' | 'variant'>
+export const ButtonContext = createContext<ButtonDefaults>({})
 // #endregion
 
 // #region functions

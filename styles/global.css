@@ -1,5 +1,5 @@
 @import 'tailwindcss';
-@import 'fumadocs-ui/css/solar.css';
+@import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/preset.css';
 @import '@fumadocs/story/css/preset.css';
 
@@ -72,8 +72,7 @@ html > body[data-scroll-locked] {
 }
 /* white sticker outline around inline marks in the hero heading */
 .sticker {
-  filter: drop-shadow(0.035em 0 0 #fff) drop-shadow(-0.035em 0 0 #fff) drop-shadow(0 0.035em 0 #fff) drop-shadow(0 -0.035em 0 #fff)
-    drop-shadow(0 0.04em 0.06em rgb(0 0 0 / 0.18));
+  filter: drop-shadow(0.035em 0 0 #fff) drop-shadow(-0.035em 0 0 #fff) drop-shadow(0 0.035em 0 #fff) drop-shadow(0 -0.035em 0 #fff) drop-shadow(0 0.04em 0.06em rgb(0 0 0 / 0.18));
 }
 
 @media (prefers-reduced-motion: reduce) {
