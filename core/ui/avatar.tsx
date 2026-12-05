@@ -1,6 +1,6 @@
 'use client'
 
-import { type ComponentProps, useState } from 'react'
+import { type ComponentProps, useState, type FC } from 'react'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
 /**
@@ -10,7 +10,7 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * Renders a photo when `src` is given, otherwise centered initials on a
  * tinted disc. The tint also shows behind the photo while it loads.
  */
-const Avatar = ({ src, fallback, alt, size, radius, className, ...rest }: Props) => {
+const Avatar: FC<Props> = ({ src, fallback, alt, size, radius, className, ...rest }) => {
   // Track which src failed (not a boolean) so a new src gets a fresh attempt.
   const [failedSrc, setFailedSrc] = useState<string>()
   const showImage = !!src && failedSrc !== src

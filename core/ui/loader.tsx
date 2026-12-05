@@ -1,6 +1,6 @@
 'use client'
 
-import { type ComponentProps, useEffect, useState } from 'react'
+import { type ComponentProps, useEffect, useState, type FC } from 'react'
 import { tm } from '@/core/utils/tw-merge'
 
 /**
@@ -13,17 +13,14 @@ import { tm } from '@/core/utils/tw-merge'
  *
  * Needs the `pixel-on` and `shimmer-text` keyframes in global.css.
  */
-const Loader = ({ label = 'churning', variant = 'drive', className, ...rest }: Props) => {
+const Loader: FC<Props> = ({ label = 'churning', variant = 'drive', className, ...rest }) => {
   const elapsed = useElapsed()
   const { delays, dur, round } = PATTERNS[variant]
 
   return (
     <div data-slot='loader' role='status' className={tm('flex w-fit items-center gap-2.5', className)} {...rest}>
       <LoaderGrid delays={delays} dur={dur} round={round} />
-      <span
-        data-loader-anim
-        className='bg-clip-text text-sm text-transparent first-letter:uppercase'
-        style={{ backgroundImage: SHIMMER, backgroundSize: '200% 100%', animation: 'shimmer-text 1.4s linear infinite' }}>
+      <span data-loader-anim className='bg-clip-text text-sm text-transparent first-letter:uppercase' style={{ backgroundImage: SHIMMER, backgroundSize: '200% 100%', animation: 'shimmer-text 1.4s linear infinite' }}>
         {label}
       </span>
       {/* aria-hidden: a live region that changes every 100ms would spam screen readers */}

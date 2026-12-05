@@ -1,13 +1,13 @@
 'use client'
 
-import { createContext, useContext, type ComponentProps, type ReactNode } from 'react'
+import { createContext, useContext, type ComponentProps, type ReactNode, type FC } from 'react'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
 /**
  * // core/ui/button.tsx
  * Figma source: → Button;
  */
-const Button = ({ label, prefix, suffix, loading, disabled, size, state, variant, radius, type = 'button', className, ...rest }: Props) => {
+const Button: FC<Props> = ({ label, prefix, suffix, loading, disabled, size, state, variant, radius, type = 'button', className, ...rest }) => {
   // inside a ButtonGroup, props left out fall back to the group's (empty everywhere else)
   const { size: groupSize, state: groupState, variant: groupVariant, grouped } = useContext(ButtonContext)
   size ??= groupSize
@@ -20,7 +20,15 @@ const Button = ({ label, prefix, suffix, loading, disabled, size, state, variant
   }
 
   return (
-    <button type={type} data-onlyicon={!hasText} data-prefix={!!prefix} data-suffix={!!suffix} aria-busy={loading} disabled={disabled || loading} className={tm(styles({ state, variant, size, radius }), grouped && GROUPED, className)} {...rest}>
+    <button
+      type={type}
+      data-onlyicon={!hasText}
+      data-prefix={!!prefix}
+      data-suffix={!!suffix}
+      aria-busy={loading}
+      disabled={disabled || loading}
+      className={tm(styles({ state, variant, size, radius }), grouped && GROUPED, className)}
+      {...rest}>
       {/* content stays in the layout (invisible) so the width doesn't change while loading */}
       <span className={tm('contents', loading && 'invisible')}>
         {prefix && <span className='shrink-0'>{prefix}</span>}

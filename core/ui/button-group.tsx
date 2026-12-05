@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, type ComponentProps } from 'react'
+import { useMemo, type ComponentProps, type FC } from 'react'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
 import { ButtonContext, type ButtonDefaults } from '@/core/ui/button'
@@ -12,7 +12,7 @@ import { ButtonContext, type ButtonDefaults } from '@/core/ui/button'
  * Joins related buttons into one control: inner corners are squared, touching borders collapse,
  * and `size`, `state` and `variant` are passed down as defaults (a button's own prop still wins).
  */
-const ButtonGroup = ({ orientation = 'horizontal', radius, size, state, variant, className, children, ...rest }: Props) => {
+const ButtonGroup: FC<Props> = ({ orientation = 'horizontal', radius, size, state, variant, className, children, ...rest }) => {
   const shared = useMemo(() => ({ size, state, variant, grouped: true }), [size, state, variant])
 
   return (
