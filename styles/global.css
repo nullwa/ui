@@ -6,6 +6,11 @@
 @import './theme.css';
 @import './overrides.css';
 
+/* Fumadocs' search uses `::highlight(fd-search)`, which Next's CSS parser doesn't
+   recognise yet ("Parsing CSS source code failed" warning on every compile).
+   Skip these two classes here; the same styles are inlined in app/layout.tsx. */
+@source not inline('[&_::highlight(fd-search)]:text-fd-primary [&_::highlight(fd-search)]:underline');
+
 html {
   scrollbar-gutter: stable;
 }

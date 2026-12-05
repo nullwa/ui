@@ -1,4 +1,7 @@
-import { SlidersVertical } from 'lucide-react'
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { Moon, Sun } from 'lucide-react'
 
 type ColorToken = {
   label: string
@@ -96,7 +99,18 @@ const colorTokens: Record<string, ColorToken[]> = {
   ],
 }
 
-const modeClass = { light: 'light-mode', dark: 'dark-mode' } as const
+// theme.css switches tokens on `.light` / `.dark`, so each panel forces its own mode
+// regardless of the page's current theme.
+const MODES = {
+  light: { className: 'light', label: 'Light', Icon: Sun },
+  dark: { className: 'dark', label: 'Dark', Icon: Moon },
+} as const
+
+// Checkerboard behind swatches, so translucent tokens (e.g. `*-alt-hover`, `backdrop`) read as translucent.
+const CHECKER = {
+  backgroundImage: 'repeating-conic-gradient(rgb(128 128 128 / 0.18) 0% 25%, transparent 0% 50%)',
+  backgroundSize: '12px 12px',
+}
 
 export function ColorTokens({ group, single = false }: { group: keyof typeof colorTokens; single?: boolean }) {
   const tokens = colorTokens[group]
@@ -104,32 +118,89 @@ export function ColorTokens({ group, single = false }: { group: keyof typeof col
 
   return (
     <div className='not-prose my-6 grid gap-4'>
-      {modes.map((mode) => (
-        <div key={mode} className={`${modeClass[mode]} rounded-xl border border-border bg-background-main p-4`}>
-          {!single && (
-            <div className='flex items-center gap-2 pb-4 text-base font-medium capitalize text-default-foreground!'>
-              <SlidersVertical className='size-4' />
-              {mode}
-            </div>
-          )}
+      {modes.map((mode) => {
+        const { className, label, Icon } = MODES[mode]
 
-          <div className={`grid grid-cols-2 gap-3 md:grid-cols-4 ${single ? '' : 'lg:grid-cols-6'}`}>
-            {tokens.map((token) => (
-              <div key={token.className} className='overflow-hidden rounded-lg border border-border bg-surface'>
-                {token.kind === 'text' ?
-                  <div className='flex h-20 items-center bg-background-main px-3'>
-                    <span className={`${token.className} text-2xl font-semibold tracking-tight`}>Aa</span>
-                  </div>
-                : <div className={`${token.className} ${token.on ?? 'text-default-foreground!'} flex h-20 items-end px-3 py-2 text-base`}>{token.label}</div>}
-                <div className='space-y-0.5 px-3 py-2'>
-                  {token.kind === 'text' && <div className='text-base text-default-foreground!'>{token.label}</div>}
-                  <div className='font-mono text-sm text-foreground-muted!'>{token.className}</div>
-                </div>
+        return (
+          <section key={mode} className={`${className} rounded-xl border border-border bg-background-main p-4`}>
+            {!single && (
+              <div className='mb-4 inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 text-sm font-medium text-foreground-primary!'>
+                <Icon className='size-3.5' />
+                {label}
               </div>
-            ))}
-          </div>
-        </div>
-      ))}
+            )}
+
+            <div className='grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-3'>
+              {tokens.map((token) => (
+                <TokenCard key={token.className} token={token} />
+              ))}
+            </div>
+          </section>
+        )
+      })}
     </div>
   )
 }
+
+const TokenCard = ({ token }: { token: ColorToken }) => {
+  const isText = token.kind === 'text'
+  const [ref, value] = useResolvedColor<HTMLDivElement & HTMLSpanElement>(isText ? 'color' : 'backgroundColor')
+
+  return (
+    <div className='overflow-hidden rounded-lg border border-border bg-surface'>
+      {isText ?
+        <div className='flex h-20 items-center bg-background-main px-3'>
+          <span ref={ref} className={`${token.className} text-2xl font-semibold tracking-tight`}>
+            Aa
+          </span>
+        </div>
+      : <div style={CHECKER}>
+          <div ref={ref} className={`${token.className} ${token.on ?? 'text-foreground-primary!'} flex h-20 items-end px-3 py-2 text-base`}>
+            {token.label}
+          </div>
+        </div>
+      }
+      <div className='space-y-0.5 px-3 py-2'>
+        {isText && <div className='text-base text-foreground-primary!'>{token.label}</div>}
+        <div className='font-mono text-sm text-foreground-primary!'>{token.className}</div>
+        <div title={value?.raw} className='font-mono text-sm text-foreground-muted! tabular-nums'>
+          {value?.hex ?? ' '}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// #region resolved values
+type Resolved = { hex: string; raw: string }
+
+/** Reads the color the browser actually applied (after var() and theme resolution) and formats it as hex. */
+const useResolvedColor = <T extends HTMLElement>(property: 'color' | 'backgroundColor') => {
+  const ref = useRef<T>(null)
+  const [value, setValue] = useState<Resolved>()
+
+  useEffect(() => {
+    if (!ref.current) return
+    const raw = getComputedStyle(ref.current)[property]
+    setValue({ raw, hex: toHex(raw) })
+  }, [property])
+
+  return [ref, value] as const
+}
+
+let canvasCtx: CanvasRenderingContext2D | null = null
+
+/** Converts any CSS color (oklch, color-mix, …) to #rrggbb, or #rrggbb · 20% when translucent. */
+const toHex = (cssColor: string) => {
+  canvasCtx ??= Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true })
+  if (!canvasCtx) return cssColor
+
+  canvasCtx.clearRect(0, 0, 1, 1)
+  canvasCtx.fillStyle = cssColor
+  canvasCtx.fillRect(0, 0, 1, 1)
+  const [r, g, b, a] = canvasCtx.getImageData(0, 0, 1, 1).data
+
+  const hex = '#' + [r, g, b].map((n) => n.toString(16).padStart(2, '0')).join('')
+  return a === 255 ? hex : `${hex} · ${Math.round((a / 255) * 100)}%`
+}
+// #endregion
