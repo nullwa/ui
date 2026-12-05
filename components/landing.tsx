@@ -71,14 +71,14 @@ const STACK = [
 const HeroGround = () => (
   <div aria-hidden className='pointer-events-none absolute inset-0 -z-10'>
     <div
-      className='absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,black,transparent)]'
+      className='absolute inset-0 opacity-60 mask-[radial-gradient(ellipse_70%_60%_at_50%_0%,black,transparent)]'
       style={{
         backgroundImage: 'linear-gradient(var(--color-separator) 1px, transparent 1px), linear-gradient(90deg, var(--color-separator) 1px, transparent 1px)',
         backgroundSize: '44px 44px',
         backgroundPosition: 'center top',
       }}
     />
-    <div className='absolute -top-40 left-1/2 h-[28rem] w-[56rem] max-w-[140%] -translate-x-1/2 rounded-full opacity-25 blur-3xl' style={{ background: 'radial-gradient(closest-side, var(--color-brand), transparent)' }} />
+    <div className='absolute -top-40 left-1/2 h-112 w-4xl max-w-[140%] -translate-x-1/2 rounded-full opacity-25 blur-3xl' style={{ background: 'radial-gradient(closest-side, var(--color-brand), transparent)' }} />
   </div>
 )
 
