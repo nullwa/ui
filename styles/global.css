@@ -47,8 +47,39 @@ html > body[data-scroll-locked] {
   }
 }
 
+/* docs home: the hero enters once on load */
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+  }
+}
+@keyframes landing-pop {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+  70% {
+    scale: 1.08;
+  }
+}
+.landing-enter {
+  animation: landing-rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.landing-pop {
+  animation: landing-pop 520ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+/* white sticker outline around inline marks in the hero heading */
+.sticker {
+  filter: drop-shadow(0.035em 0 0 #fff) drop-shadow(-0.035em 0 0 #fff) drop-shadow(0 0.035em 0 #fff) drop-shadow(0 -0.035em 0 #fff)
+    drop-shadow(0 0.04em 0.06em rgb(0 0 0 / 0.18));
+}
+
 @media (prefers-reduced-motion: reduce) {
-  [data-loader-anim] {
+  [data-loader-anim],
+  .landing-enter,
+  .landing-pop {
     animation: none !important;
   }
 }

@@ -14,6 +14,17 @@ export default async function Page(props: PageProps<'/[[...slug]]'>) {
   const MDX = page.data.body
   const markdownUrl = getPageMarkdownUrl(page).url
 
+  // the home page is a landing page: standard width, but no title bar or table of contents
+  if (page.slugs.length === 0) {
+    return (
+      <DocsPage toc={[]}>
+        <DocsBody>
+          <MDX components={getMDXComponents({ a: createRelativeLink(source, page) })} />
+        </DocsBody>
+      </DocsPage>
+    )
+  }
+
   return (
     <DocsPage toc={page.data.toc} full={page.data.full}>
       <DocsTitle className='text-[36px]! leading-none! mb-0'>{page.data.title}</DocsTitle>
