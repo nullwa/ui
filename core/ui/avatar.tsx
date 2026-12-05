@@ -47,13 +47,14 @@ const styles = cva(['relative select-none shrink-0 overflow-hidden', 'flex items
       lg: 'size-9',
     },
     radius: {
+      none: 'rounded-none',
       rounded: 'rounded-full',
       squared: 'rounded-md',
     },
   },
   defaultVariants: {
     size: 'md',
-    radius: 'rounded',
+    radius: 'none',
   },
 })
 // #endregion

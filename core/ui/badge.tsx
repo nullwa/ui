@@ -99,7 +99,7 @@ const styles = cva(['group/badge relative inline-flex w-fit items-center justify
     state: 'default',
     variant: 'solid',
     size: 'md',
-    radius: 'md',
+    radius: 'none',
   },
 })
 // #endregion

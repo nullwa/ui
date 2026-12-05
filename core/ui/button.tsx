@@ -133,7 +133,7 @@ const styles = cva(
       state: 'default',
       variant: 'solid',
       size: 'md',
-      radius: 'md',
+      radius: 'none',
     },
   }
 )

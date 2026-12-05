@@ -14,7 +14,7 @@ missing or fails to load, the avatar displays the supplied fallback instead.
 ### How to use
 
 - Use an image URL when one is available, and provide fallback text for cases where it is not.
-- Use the rounded shape for profile pictures, or the squared shape for other entities.
+- Corners are sharp by default (`radius='none'`). Use `rounded` for profile pictures, or `squared` for other entities.
 
 ```tsx
 import { Avatar } from '@/core/ui/avatar'
@@ -29,7 +29,7 @@ import { Avatar } from '@/core/ui/avatar'
 | `alt`       | `string`                 | required    | Alternative text for the image.                                  |
 | `fallback`  | `string`                 | required    | Text displayed when there is no usable image.                    |
 | `size`      | `'sm' \| 'md' \| 'lg'`   | `'md'`      | Avatar dimensions: 28px, 32px, or 36px.                          |
-| `radius`    | `'rounded' \| 'squared'` | `'rounded'` | Shape: circular or rounded-square.                               |
+| `radius`    | `'none' \| 'rounded' \| 'squared'` | `'none'` | Shape: sharp square, circle, or rounded-square.                  |
 | `className` | `string`                 | none        | Additional classes merged onto the root element.                 |
 
 Other standard `div` attributes (such as `id`, `title`, or `onClick`) are passed
