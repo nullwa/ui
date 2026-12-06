@@ -31,69 +31,33 @@ export function Example() {
 }
 ```
 
-## Examples
-
-### Controlled
-
-```tsx
-const [plan, setPlan] = useState('pro')
-
-<RadioGroup aria-label='Plan' value={plan} onValueChange={setPlan}>
-  <Radio value='free' label='Free' />
-  <Radio value='pro' label='Pro' />
-</RadioGroup>
-```
-
-### Card
-
-`variant='card'` makes each option a bordered card. The entire card picks the option, and the picked card takes the state colour as its border.
-In a horizontal group, cards share the row equally.
-
-```tsx
-<RadioGroup aria-label='Billing' variant='card' state='brand' orientation='horizontal' defaultValue='yearly'>
-  <Radio value='monthly' label='Monthly' description='$12 a month, cancel any time.' />
-  <Radio value='yearly' label='Yearly' description='$120 a year, two months free.' />
-</RadioGroup>
-```
-
-### Circle after the label
-
-`placement='end'` puts the circle after the label. In a card, the circle moves to the far edge.
-
-```tsx
-<RadioGroup aria-label='Shipping' variant='card' placement='end' defaultValue='express'>
-  <Radio value='standard' label='Standard' description='Arrives in 4 to 6 working days.' />
-  <Radio value='express' label='Express' description='Arrives the next working day.' />
-</RadioGroup>
-```
-
 ## Props
 
 ### RadioGroup
 
-| Prop            | Type                                                                  | Default      | Description                                                 |
-| --------------- | --------------------------------------------------------------------- | ------------ | ----------------------------------------------------------- |
-| `name`          | `string`                                                              | generated    | Shared by every radio, and sent with the form.              |
-| `value`         | `string`                                                              | none         | The picked value, for a controlled group.                   |
-| `defaultValue`  | `string`                                                              | none         | The value picked at first, for an uncontrolled group.       |
-| `onValueChange` | `(value: string) => void`                                             | none         | Called with the value of the radio the user picks.          |
-| `disabled`      | `boolean`                                                             | `false`      | Disables every radio in the group.                          |
-| `orientation`   | `'vertical' \| 'horizontal'`                                          | `'vertical'` | Stacks the radios, or sets them in a row.                   |
-| `variant`       | `'default' \| 'card'`                                                 | `'default'`  | Plain radios, or a bordered card around each one.           |
-| `placement`     | `'start' \| 'end'`                                                    | `'start'`    | The circle before the label, or after it.                   |
-| `state`         | `'default' \| 'brand' \| 'error' \| 'success' \| 'warning' \| 'info'` | `'default'`  | Fill colour when picked, and a picked card's border.        |
-| `size`          | `'sm' \| 'md' \| 'lg'`                                                | `'md'`       | Circle size: 14px, 16px, or 20px.                           |
-| `radius`        | `'none' \| 'sm' \| 'md' \| 'lg'`                                      | `'none'`     | Corner radius of the cards. The circle is always round.     |
+| Prop            | Type                                                                  | Default      | Description                                             |
+| --------------- | --------------------------------------------------------------------- | ------------ | ------------------------------------------------------- |
+| `name`          | `string`                                                              | generated    | Shared by every radio, and sent with the form.          |
+| `value`         | `string`                                                              | none         | The picked value, for a controlled group.               |
+| `defaultValue`  | `string`                                                              | none         | The value picked at first, for an uncontrolled group.   |
+| `onValueChange` | `(value: string) => void`                                             | none         | Called with the value of the radio the user picks.      |
+| `disabled`      | `boolean`                                                             | `false`      | Disables every radio in the group.                      |
+| `orientation`   | `'vertical' \| 'horizontal'`                                          | `'vertical'` | Stacks the radios, or sets them in a row.               |
+| `variant`       | `'default' \| 'card'`                                                 | `'default'`  | Plain radios, or a bordered card around each one.       |
+| `placement`     | `'start' \| 'end'`                                                    | `'start'`    | The circle before the label, or after it.               |
+| `state`         | `'default' \| 'brand' \| 'error' \| 'success' \| 'warning' \| 'info'` | `'default'`  | Fill colour when picked, and a picked card's border.    |
+| `size`          | `'sm' \| 'md' \| 'lg'`                                                | `'md'`       | Circle size: 14px, 16px, or 20px.                       |
+| `radius`        | `'none' \| 'sm' \| 'md' \| 'lg'`                                      | `'none'`     | Corner radius of the cards. The circle is always round. |
 
 Every other `<div>` attribute is passed to the group element.
 
 ### Radio
 
-| Prop          | Type     | Default  | Description                                           |
-| ------------- | -------- | -------- | ----------------------------------------------------- |
-| `value`       | `string` | required | The value the group reports when this radio is picked. |
+| Prop          | Type     | Default  | Description                                              |
+| ------------- | -------- | -------- | -------------------------------------------------------- |
+| `value`       | `string` | required | The value the group reports when this radio is picked.   |
 | `label`       | `string` | none     | Text beside the circle. The first letter is capitalized. |
-| `description` | `string` | none     | A muted line under the label.                         |
+| `description` | `string` | none     | A muted line under the label.                            |
 
 A radio also takes `variant`, `placement`, `state`, `size` and `radius` to override the group. Every other attribute goes to the `<input>`, including `disabled` and `ref`.
 

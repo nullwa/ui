@@ -1,0 +1,47 @@
+---
+title: Switch
+description: A control that turns a setting on or off at once.
+icon: ToggleRight
+---
+
+import { story } from '@/components/stories/switch.story'
+
+A switch turns a single setting on or off, and the change applies immediately.
+It wraps a real `<input type='checkbox' role='switch'>`, so clicks, the keyboard (Space) and forms work natively, and screen readers announce it as on or off.
+
+- Clicking the label or the description toggles the switch.
+- The knob slides across, and stretches toward its new side while you press it. With reduced motion turned on, it jumps and does not stretch.
+- Accepts every native `<input>` attribute, such as `name`, `checked`, `defaultChecked`, `onChange` and `disabled`.
+
+<story.WithControl />
+
+## Usage
+
+```tsx
+import { Switch } from '@/core/ui/switch'
+
+export function Example() {
+  return <Switch label='Wi-Fi' defaultChecked />
+}
+```
+
+## Props
+
+| Prop          | Type                                                                  | Default     | Description                                                  |
+| ------------- | --------------------------------------------------------------------- | ----------- | ------------------------------------------------------------ |
+| `label`       | `string`                                                              | none        | Text beside the switch. The first letter is capitalized.     |
+| `description` | `string`                                                              | none        | A muted line under the label.                                |
+| `variant`     | `'default' \| 'card'`                                                 | `'default'` | A plain switch, or a bordered card around it.                |
+| `placement`   | `'start' \| 'end'`                                                    | `'start'`   | The switch before the label, or after it.                    |
+| `state`       | `'default' \| 'brand' \| 'error' \| 'success' \| 'warning' \| 'info'` | `'default'` | Track colour when on, and the border of a card that is on.   |
+| `size`        | `'sm' \| 'md' \| 'lg'`                                                | `'md'`      | Track size: 24×14px, 28×16px, or 36×20px.                    |
+| `radius`      | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'`                         | `'none'`    | Corner radius of the track and knob. `rounded` makes a pill. |
+| `className`   | `string`                                                              | none        | Additional classes merged onto the root `<label>`.           |
+
+Every other attribute goes to the `<input>`, including `ref`.
+
+## Guidelines
+
+- Use a switch when the change applies at once, such as turning a setting on. For a choice that is confirmed later with a submit button, use a checkbox.
+- Name the setting, not the action: "Wi-Fi", not "Turn on Wi-Fi".
+- Keep the label the same in both positions. The switch shows whether it is on.
