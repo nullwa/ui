@@ -24,7 +24,7 @@ const Badge: FC<Props> = ({ label, count, prefix, suffix, state, variant, size, 
 Badge.displayName = 'Badge'
 export { Badge }
 
-// #region types
+// types
 type Props = Omit<ComponentProps<'span'>, 'prefix' | 'children'> &
   VariantProps<typeof styles> & {
     label?: string
@@ -32,9 +32,8 @@ type Props = Omit<ComponentProps<'span'>, 'prefix' | 'children'> &
     prefix?: ReactNode
     suffix?: ReactNode
   }
-// #endregion
 
-// #region styles
+// styles
 const styles = cva(['inline-flex w-fit items-center justify-center gap-1', 'whitespace-nowrap select-none border font-medium [&_svg]:shrink-0'], {
   variants: {
     state: { default: null, neutral: null, brand: null, error: null, success: null, warning: null, info: null },
@@ -102,4 +101,3 @@ const styles = cva(['inline-flex w-fit items-center justify-center gap-1', 'whit
     radius: 'none',
   },
 })
-// #endregion

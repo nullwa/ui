@@ -33,8 +33,7 @@ const Loader: FC<Props> = ({ label = 'churning', variant = 'drive', className, .
 Loader.displayName = 'Loader'
 export { Loader }
 
-// #region types
-
+// types
 /**
  * drive  — square cells, chevron wavefront driving right;
  *          the 650ms cycle is shorter than the sweep, so
@@ -48,9 +47,8 @@ type Props = Omit<ComponentProps<'div'>, 'children'> & {
   label?: string
   variant?: Variant
 }
-// #endregion
 
-// #region functions
+// functions
 const LoaderGrid = ({ delays, dur, round }: { delays: (number | null)[]; dur: number; round: boolean }) => {
   return (
     <span aria-hidden className='grid shrink-0 grid-cols-[repeat(3,4px)] gap-[1.5px]'>
@@ -83,9 +81,8 @@ const useElapsed = () => {
   if (total < 60) return `${total.toFixed(1)}s`
   return `${Math.floor(total / 60)}m ${(total % 60).toFixed(1)}s`
 }
-// #endregion
 
-// #region consts
+// consts
 const SHIMMER = 'linear-gradient(90deg, var(--color-foreground-muted) 35%, var(--color-foreground-primary) 50%, var(--color-foreground-muted) 65%)'
 
 const chevron = Array.from({ length: 9 }, (_, i) => {
@@ -110,4 +107,3 @@ const PATTERNS: Record<Variant, { delays: (number | null)[]; dur: number; round:
   dots: { delays: dots, dur: 650, round: true },
   orbit: { delays: orbit, dur: 950, round: false },
 }
-// #endregion

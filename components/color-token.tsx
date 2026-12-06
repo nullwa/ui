@@ -171,7 +171,7 @@ const TokenCard = ({ token }: { token: ColorToken }) => {
   )
 }
 
-// #region resolved values
+// resolved values
 type Resolved = { hex: string; raw: string }
 
 /** Reads the color the browser actually applied (after var() and theme resolution) and formats it as hex. */
@@ -203,4 +203,3 @@ const toHex = (cssColor: string) => {
   const hex = '#' + [r, g, b].map((n) => n.toString(16).padStart(2, '0')).join('')
   return a === 255 ? hex : `${hex} · ${Math.round((a / 255) * 100)}%`
 }
-// #endregion

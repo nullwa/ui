@@ -46,24 +46,22 @@ const Button: FC<Props> = ({ label, prefix, suffix, loading, disabled, size, sta
 Button.displayName = 'Button'
 export { Button }
 
-// #region types
+// types
 type Props = Omit<ComponentProps<'button'>, 'prefix' | 'children'> &
   VariantProps<typeof styles> & {
     loading?: boolean
     prefix?: ReactNode
     suffix?: ReactNode
   } & ({ label: string } | { 'label'?: undefined; 'aria-label': string }) // icon-only needs aria-label
-// #endregion
 
-// #region context
+// context
 export type ButtonDefaults = Pick<VariantProps<typeof styles>, 'size' | 'state' | 'variant'>
 export const ButtonContext = createContext<ButtonDefaults & { grouped?: boolean }>({})
 
 /** a joined button must not shrink away from its neighbours, so a press deepens the tone instead */
 const GROUPED = 'motion-safe:active:scale-100 motion-safe:active:brightness-90'
-// #endregion
 
-// #region functions
+// functions
 const Spinner = () => (
   <svg className='size-[1.15em]' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' aria-hidden='true'>
     <path d='M12,1A11,11,0,1,0,23,12,11,11,0,0,0,12,1Zm0,19a8,8,0,1,1,8-8A8,8,0,0,1,12,20Z' opacity='.25' fill='currentColor' />
@@ -72,15 +70,14 @@ const Spinner = () => (
     </path>
   </svg>
 )
-// #endregion
 
-// #region consts
+// styles
 const styles = cva(
   [
     'group/button relative flex items-center justify-center gap-1.5 cursor-pointer [&_svg]:shrink-0',
     'whitespace-nowrap select-none border',
     // 150ms in on hover, 120ms out, 90ms on press
-    'transition-[color,background-color,border-color,box-shadow,scale,filter] duration-[120ms] hover:duration-150 active:duration-[90ms]',
+    'transition-[color,background-color,border-color,box-shadow,scale,filter] duration-120 hover:duration-150 active:duration-90',
     // press: a small sink, or a deeper tone when the user asks for reduced motion
     'motion-safe:active:scale-[0.985] motion-reduce:active:brightness-90',
     'disabled:opacity-60 disabled:pointer-events-none',
@@ -161,4 +158,3 @@ const styles = cva(
     },
   }
 )
-// #endregion

@@ -1,0 +1,47 @@
+---
+title: Checkbox
+description: A form control that allows users to select one or more options from a set.
+icon: SquareCheck
+---
+
+import { story } from '@/components/stories/checkbox.story'
+
+A checkbox turns a single option on or off, or picks several options from a list.
+It wraps a real `<input type='checkbox'>`, so clicks, the keyboard (Space), forms and screen readers work as they do natively.
+
+- Clicking the label or the description toggles the checkbox.
+- `indeterminate` shows a dash for a partly selected set, and screen readers announce it as "mixed".
+- The tick draws itself when checked, and the dash draws from left to right. With reduced motion turned on, both appear at once.
+- Accepts every native `<input>` attribute, such as `name`, `value`, `checked`, `defaultChecked`, `onChange` and `required`.
+
+<story.WithControl />
+
+## Usage
+
+```tsx
+import { Checkbox } from '@/core/ui/checkbox'
+
+export function Example() {
+  return <Checkbox label='Remember me' name='remember' />
+}
+```
+
+## Props
+
+| Prop            | Type                                                                  | Default     | Description                                           |
+| --------------- | --------------------------------------------------------------------- | ----------- | ----------------------------------------------------- |
+| `label`         | `string`                                                              | none        | Text beside the box. The first letter is capitalized. |
+| `description`   | `string`                                                              | none        | A muted line under the label.                         |
+| `indeterminate` | `boolean`                                                             | `false`     | Shows a dash for a partly selected set.               |
+| `state`         | `'default' \| 'brand' \| 'error' \| 'success' \| 'warning' \| 'info'` | `'default'` | Fill colour when checked.                             |
+| `size`          | `'sm' \| 'md' \| 'lg'`                                                | `'md'`      | Box size: 14px, 16px, or 20px.                        |
+| `radius`        | `'none' \| 'sm' \| 'md' \| 'lg'`                                      | `'none'`    | Corner radius of the box.                             |
+| `className`     | `string`                                                              | none        | Additional classes merged onto the root `<label>`.    |
+
+Every other attribute goes to the `<input>`, including `ref`.
+
+## Guidelines
+
+- Use a checkbox for options that are independent of each other. For one choice out of several, use radio buttons.
+- Use a switch instead when the change applies at once, such as turning a setting on.
+- Write labels as positive statements ("Email me about updates"), so checked always means yes.

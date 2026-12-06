@@ -18,7 +18,7 @@ export function Landing() {
   )
 }
 
-// #region hero
+// hero
 const Hero = () => (
   <section className='relative isolate overflow-hidden border-b border-border px-4 pt-10 pb-16 sm:pt-16 sm:pb-20'>
     <HeroGround />
@@ -112,9 +112,8 @@ const Action = ({ href, primary, children }: { href: string; primary?: boolean; 
 )
 
 const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` })
-// #endregion
 
-// #region features
+// features
 const Features = () => (
   <section className='pt-14'>
     <div className='mx-auto max-w-2xl text-center'>
@@ -225,4 +224,3 @@ const TypeLadder = () => (
 
 const Code = ({ children }: { children: ReactNode }) => <pre className='w-full max-w-56 rounded-xl border border-border bg-surface p-4 font-mono text-sm leading-relaxed whitespace-pre text-foreground-primary'>{children}</pre>
 const Tok = ({ c, children }: { c: string; children: ReactNode }) => <span className={c}>{children}</span>
-// #endregion

@@ -29,16 +29,15 @@ const Avatar: FC<Props> = ({ src, fallback, alt, size, radius, className, ...res
 Avatar.displayName = 'Avatar'
 export { Avatar }
 
-// #region types
+// types
 type Props = Omit<ComponentProps<'div'>, 'children'> &
   VariantProps<typeof styles> & {
     src?: string
     alt: string
     fallback: string
   }
-// #endregion
 
-// #region consts
+// styles
 const styles = cva(['relative select-none shrink-0 overflow-hidden', 'flex items-center justify-center leading-none font-medium', 'bg-default text-default-foreground'], {
   variants: {
     size: {
@@ -59,4 +58,3 @@ const styles = cva(['relative select-none shrink-0 overflow-hidden', 'flex items
     radius: 'none',
   },
 })
-// #endregion

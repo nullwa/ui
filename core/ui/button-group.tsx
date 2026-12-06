@@ -26,16 +26,15 @@ const ButtonGroup: FC<Props> = ({ orientation = 'horizontal', radius, size, stat
 ButtonGroup.displayName = 'ButtonGroup'
 export { ButtonGroup }
 
-// #region types
+// types
 type Props = ComponentProps<'div'> &
   VariantProps<typeof styles> &
   ButtonDefaults & {
     /** accessible name for the group, e.g. 'Text alignment' */
     'aria-label'?: string
   }
-// #endregion
 
-// #region consts
+// styles
 const styles = cva(
   [
     'inline-flex isolate w-fit',
@@ -70,4 +69,3 @@ const styles = cva(
     },
   }
 )
-// #endregion
