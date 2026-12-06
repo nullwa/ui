@@ -13,7 +13,7 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * A real <input type='checkbox'> sits invisibly over the box, so clicks, the keyboard,
  * forms and screen readers all work natively; the box only draws its state.
  */
-const Checkbox: FC<Props> = ({ label, description, indeterminate = false, state, size, radius, id, className, ref, ...rest }) => {
+const Checkbox: FC<Props> = ({ label, description, indeterminate = false, variant, placement, state, size, radius, id, className, ref, ...rest }) => {
   const autoId = useId()
   const inputId = id ?? autoId
   const descriptionId = description ? `${inputId}-description` : undefined
@@ -32,10 +32,11 @@ const Checkbox: FC<Props> = ({ label, description, indeterminate = false, state,
   )
 
   return (
-    <label htmlFor={inputId} data-slot='checkbox' className={tm(root({ size }), className)}>
+    <label htmlFor={inputId} data-slot='checkbox' className={tm(root({ variant, placement, state, size, radius }), className)}>
       {/* one line tall, so the box stays centred on the first line of the label */}
       <span className='flex h-lh shrink-0 items-center'>
-        <span className={styles({ state, size, radius })}>
+        {/* a card draws the focus ring around itself, so the box doesn't draw a second one */}
+        <span className={tm(styles({ state, size, radius }), variant !== 'card' && BOX_FOCUS)}>
           <input ref={setRefs} id={inputId} type='checkbox' aria-describedby={descriptionId} className='peer absolute inset-0 m-0 size-full cursor-[inherit] appearance-none opacity-0' {...rest} />
           <Tick />
           <Dash />
@@ -43,7 +44,8 @@ const Checkbox: FC<Props> = ({ label, description, indeterminate = false, state,
       </span>
 
       {(label || description) && (
-        <span className='flex min-w-0 flex-col'>
+        // takes the free width, so in a card the text fills it and the box sits at the edge
+        <span className='flex min-w-0 flex-1 flex-col'>
           {label && <span className='font-medium text-foreground-primary first-letter:uppercase'>{label}</span>}
           {description && (
             <span id={descriptionId} className='text-foreground-muted'>
@@ -60,7 +62,8 @@ export { Checkbox }
 
 // types
 type Props = Omit<ComponentProps<'input'>, 'type' | 'size' | 'children'> &
-  VariantProps<typeof styles> & {
+  VariantProps<typeof styles> &
+  Pick<VariantProps<typeof root>, 'variant' | 'placement'> & {
     /** a muted line under the label, read out after it */
     description?: string
     /** a partly selected set: shows a dash and is announced as "mixed" */
@@ -114,15 +117,63 @@ const Dash = () => (
  */
 const STROKE = 'opacity-0 [stroke-dasharray:1] [stroke-dashoffset:1] motion-safe:[transition:stroke-dashoffset_120ms_ease-in,opacity_0s_linear_120ms]'
 
-const root = cva(['group/checkbox inline-flex w-fit items-start gap-2 cursor-pointer select-none', 'has-disabled:cursor-not-allowed has-disabled:opacity-60'], {
+/** focus: a 2px ring 2px off the control, drawn at once */
+const BOX_FOCUS = 'has-focus-visible:outline-2 has-focus-visible:outline-solid has-focus-visible:outline-offset-2 has-focus-visible:outline-foreground-primary'
+
+const root = cva(['group/checkbox inline-flex items-start gap-3 cursor-pointer select-none', 'has-disabled:cursor-not-allowed has-disabled:opacity-60'], {
   variants: {
+    variant: {
+      default: 'w-fit',
+      card: [
+        'w-full border border-border bg-surface shadow-xs',
+        'transition-[border-color,box-shadow] duration-120 hover:duration-150',
+        // unchecked only: a checked card keeps its state border
+        'hover:[&:not(:has(:checked,:indeterminate))]:border-separator-tertiary',
+        BOX_FOCUS,
+      ],
+    },
+    // where the box sits: before the label, or after it
+    placement: {
+      start: null,
+      end: 'flex-row-reverse',
+    },
+    state: { default: null, brand: null, error: null, success: null, warning: null, info: null },
     size: {
       sm: 'text-sm',
       md: 'text-base',
       lg: 'text-base gap-2.5',
     },
+    radius: { none: null, sm: null, md: null, lg: null },
   },
-  defaultVariants: { size: 'md' },
+  compoundVariants: [
+    // a card is padded to its size
+    { variant: 'card', size: 'sm', class: 'gap-2.5 p-3' },
+    { variant: 'card', size: 'md', class: 'gap-3 p-4' },
+    { variant: 'card', size: 'lg', class: 'gap-3 p-5' },
+
+    // a card's corners follow the box's radius, one step rounder
+    { variant: 'card', radius: 'none', class: 'rounded-none' },
+    { variant: 'card', radius: 'sm', class: 'rounded-md' },
+    { variant: 'card', radius: 'md', class: 'rounded-lg' },
+    { variant: 'card', radius: 'lg', class: 'rounded-xl' },
+
+    // a checked card takes the state colour as a 2px border (1px border plus a 1px inner ring, so nothing moves)
+    {
+      variant: 'card',
+      state: 'default',
+      class:
+        'has-checked:border-eclipse has-checked:shadow-[inset_0_0_0_1px_var(--color-eclipse)] dark:has-checked:border-snow dark:has-checked:shadow-[inset_0_0_0_1px_var(--color-snow)] has-indeterminate:border-eclipse has-indeterminate:shadow-[inset_0_0_0_1px_var(--color-eclipse)] dark:has-indeterminate:border-snow dark:has-indeterminate:shadow-[inset_0_0_0_1px_var(--color-snow)]',
+    },
+    { variant: 'card', state: 'brand', class: 'has-checked:border-brand has-checked:shadow-[inset_0_0_0_1px_var(--color-brand)] has-indeterminate:border-brand has-indeterminate:shadow-[inset_0_0_0_1px_var(--color-brand)]' },
+    { variant: 'card', state: 'error', class: 'has-checked:border-error has-checked:shadow-[inset_0_0_0_1px_var(--color-error)] has-indeterminate:border-error has-indeterminate:shadow-[inset_0_0_0_1px_var(--color-error)]' },
+    { variant: 'card', state: 'success', class: 'has-checked:border-success has-checked:shadow-[inset_0_0_0_1px_var(--color-success)] has-indeterminate:border-success has-indeterminate:shadow-[inset_0_0_0_1px_var(--color-success)]' },
+    { variant: 'card', state: 'warning', class: 'has-checked:border-warning has-checked:shadow-[inset_0_0_0_1px_var(--color-warning)] has-indeterminate:border-warning has-indeterminate:shadow-[inset_0_0_0_1px_var(--color-warning)]' },
+    { variant: 'card', state: 'info', class: 'has-checked:border-info has-checked:shadow-[inset_0_0_0_1px_var(--color-info)] has-indeterminate:border-info has-indeterminate:shadow-[inset_0_0_0_1px_var(--color-info)]' },
+
+    // an invalid card shows the error border while unchecked
+    { variant: 'card', class: '[&:has([aria-invalid=true]):not(:has(:checked,:indeterminate))]:border-error' },
+  ],
+  defaultVariants: { variant: 'default', placement: 'start', state: 'default', size: 'md', radius: 'none' },
 })
 
 const styles = cva(
@@ -133,8 +184,6 @@ const styles = cva(
     'transition-[background-color,border-color,box-shadow] duration-120 group-hover/checkbox:duration-150',
     // unchecked only: a checked box keeps the border of its fill
     'group-hover/checkbox:[&:not(:has(:checked,:indeterminate))]:border-foreground-muted',
-    // focus: a 2px ring 2px off the box, drawn at once
-    'has-focus-visible:outline-2 has-focus-visible:outline-solid has-focus-visible:outline-offset-2 has-focus-visible:outline-foreground-primary',
     // an invalid field shows the error border while unchecked
     '[&:has([aria-invalid=true]):not(:has(:checked,:indeterminate))]:border-error',
     // checked or mixed: filled like a solid button
@@ -156,12 +205,13 @@ const styles = cva(
       },
     },
     compoundVariants: [
+      // the mark colour (text) is set in every state, not only when checked, so a mark wiping back keeps its colour
       // ─── state: default (dark in light mode, light in dark mode) ──────────────
       {
         state: 'default',
         class: [
-          'has-checked:bg-eclipse has-checked:border-eclipse has-checked:text-snow dark:has-checked:bg-snow dark:has-checked:border-snow dark:has-checked:text-eclipse',
-          'has-indeterminate:bg-eclipse has-indeterminate:border-eclipse has-indeterminate:text-snow dark:has-indeterminate:bg-snow dark:has-indeterminate:border-snow dark:has-indeterminate:text-eclipse',
+          'has-checked:bg-eclipse has-checked:border-eclipse text-snow dark:has-checked:bg-snow dark:has-checked:border-snow dark:text-eclipse',
+          'has-indeterminate:bg-eclipse has-indeterminate:border-eclipse dark:has-indeterminate:bg-snow dark:has-indeterminate:border-snow',
           'group-hover/checkbox:has-checked:bg-eclipse/90 dark:group-hover/checkbox:has-checked:bg-snow/90 group-hover/checkbox:has-indeterminate:bg-eclipse/90 dark:group-hover/checkbox:has-indeterminate:bg-snow/90',
         ],
       },
@@ -169,8 +219,8 @@ const styles = cva(
       {
         state: 'brand',
         class: [
-          'has-checked:bg-brand has-checked:border-brand has-checked:text-brand-foreground',
-          'has-indeterminate:bg-brand has-indeterminate:border-brand has-indeterminate:text-brand-foreground',
+          'has-checked:bg-brand has-checked:border-brand text-brand-foreground',
+          'has-indeterminate:bg-brand has-indeterminate:border-brand',
           'group-hover/checkbox:has-checked:bg-brand-hover group-hover/checkbox:has-indeterminate:bg-brand-hover',
         ],
       },
@@ -178,8 +228,8 @@ const styles = cva(
       {
         state: 'error',
         class: [
-          'has-checked:bg-error has-checked:border-error has-checked:text-error-foreground',
-          'has-indeterminate:bg-error has-indeterminate:border-error has-indeterminate:text-error-foreground',
+          'has-checked:bg-error has-checked:border-error text-error-foreground',
+          'has-indeterminate:bg-error has-indeterminate:border-error',
           'group-hover/checkbox:has-checked:bg-error-hover group-hover/checkbox:has-indeterminate:bg-error-hover',
         ],
       },
@@ -187,8 +237,8 @@ const styles = cva(
       {
         state: 'success',
         class: [
-          'has-checked:bg-success has-checked:border-success has-checked:text-success-foreground',
-          'has-indeterminate:bg-success has-indeterminate:border-success has-indeterminate:text-success-foreground',
+          'has-checked:bg-success has-checked:border-success text-success-foreground',
+          'has-indeterminate:bg-success has-indeterminate:border-success',
           'group-hover/checkbox:has-checked:bg-success-hover group-hover/checkbox:has-indeterminate:bg-success-hover',
         ],
       },
@@ -196,8 +246,8 @@ const styles = cva(
       {
         state: 'warning',
         class: [
-          'has-checked:bg-warning has-checked:border-warning has-checked:text-warning-foreground',
-          'has-indeterminate:bg-warning has-indeterminate:border-warning has-indeterminate:text-warning-foreground',
+          'has-checked:bg-warning has-checked:border-warning text-warning-foreground',
+          'has-indeterminate:bg-warning has-indeterminate:border-warning',
           'group-hover/checkbox:has-checked:bg-warning-hover group-hover/checkbox:has-indeterminate:bg-warning-hover',
         ],
       },
@@ -205,8 +255,8 @@ const styles = cva(
       {
         state: 'info',
         class: [
-          'has-checked:bg-info has-checked:border-info has-checked:text-info-foreground',
-          'has-indeterminate:bg-info has-indeterminate:border-info has-indeterminate:text-info-foreground',
+          'has-checked:bg-info has-checked:border-info text-info-foreground',
+          'has-indeterminate:bg-info has-indeterminate:border-info',
           'group-hover/checkbox:has-checked:bg-info-hover group-hover/checkbox:has-indeterminate:bg-info-hover',
         ],
       },

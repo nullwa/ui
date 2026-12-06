@@ -7,6 +7,8 @@ export const story = defineStory({
     initial: {
       label: 'Email me about product updates',
       description: 'One message a month. Unsubscribe at any time.',
+      variant: 'default',
+      placement: 'start',
       state: 'default',
       size: 'md',
       radius: 'none',

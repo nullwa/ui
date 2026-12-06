@@ -172,12 +172,11 @@ const TokenCard = ({ token }: { token: ColorToken }) => {
 }
 
 // resolved values
-type Resolved = { hex: string; raw: string }
 
 /** Reads the color the browser actually applied (after var() and theme resolution) and formats it as hex. */
 const useResolvedColor = <T extends HTMLElement>(property: 'color' | 'backgroundColor') => {
   const ref = useRef<T>(null)
-  const [value, setValue] = useState<Resolved>()
+  const [value, setValue] = useState<{ hex: string; raw: string }>()
 
   useEffect(() => {
     if (!ref.current) return

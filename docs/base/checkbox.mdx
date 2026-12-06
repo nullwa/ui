@@ -26,6 +26,24 @@ export function Example() {
 }
 ```
 
+## Examples
+
+### Card
+
+`variant='card'` makes the whole option a bordered card. The card fills its container, the entire card toggles the checkbox, and a checked card takes the state colour as its border.
+
+```tsx
+<Checkbox variant='card' label='Push notifications' description='Alerts on your phone as they happen.' state='brand' />
+```
+
+### Box after the label
+
+`placement='end'` puts the box after the label. In a card, the box moves to the far edge.
+
+```tsx
+<Checkbox variant='card' placement='end' label='Weekly report' description='Sent every Monday at 9:00.' />
+```
+
 ## Props
 
 | Prop            | Type                                                                  | Default     | Description                                           |
@@ -33,9 +51,11 @@ export function Example() {
 | `label`         | `string`                                                              | none        | Text beside the box. The first letter is capitalized. |
 | `description`   | `string`                                                              | none        | A muted line under the label.                         |
 | `indeterminate` | `boolean`                                                             | `false`     | Shows a dash for a partly selected set.               |
-| `state`         | `'default' \| 'brand' \| 'error' \| 'success' \| 'warning' \| 'info'` | `'default'` | Fill colour when checked.                             |
+| `variant`       | `'default' \| 'card'`                                                 | `'default'` | A plain checkbox, or a bordered card around it.       |
+| `placement`     | `'start' \| 'end'`                                                    | `'start'`   | The box before the label, or after it.                |
+| `state`         | `'default' \| 'brand' \| 'error' \| 'success' \| 'warning' \| 'info'` | `'default'` | Fill colour when checked, and a checked card's border. |
 | `size`          | `'sm' \| 'md' \| 'lg'`                                                | `'md'`      | Box size: 14px, 16px, or 20px.                        |
-| `radius`        | `'none' \| 'sm' \| 'md' \| 'lg'`                                      | `'none'`    | Corner radius of the box.                             |
+| `radius`        | `'none' \| 'sm' \| 'md' \| 'lg'`                                      | `'none'`    | Corner radius of the box. A card is one step rounder.  |
 | `className`     | `string`                                                              | none        | Additional classes merged onto the root `<label>`.    |
 
 Every other attribute goes to the `<input>`, including `ref`.
