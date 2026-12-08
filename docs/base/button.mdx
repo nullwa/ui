@@ -1,36 +1,243 @@
 ---
 title: Button
-description: A clickable element used to trigger an action or event.
+description: Buttons let people take an action, such as saving, submitting or deleting, with a single click.
 icon: MousePointerClick
 ---
 
 import { story } from '@/components/stories/button.story'
 
-A flexible button for triggering actions, submitting forms, and navigating flows.
-It supports seven colour states, five visual variants, three sizes, icon slots, and a built-in loading mode.
-
-- Icon-only mode is automatic: omit `label` (or pass a blank string) and the button becomes square.
-- While `loading`, the content is hidden behind a centered spinner (keeping the width stable), `aria-busy` is set, and the button is disabled.
-- Accepts every native `<button>` attribute, and `className` is merged with `tailwind-merge`.
-- Requires the `shadow-skeuomorphic` utility and the `brand`, `brand-alt` and `error` tokens in `theme.css`.
-
 <story.WithControl />
-
-### How to use
-
-- Primary actions: use `solid` with `default` or `brand`.
-- Secondary or cancel actions: use `outline`, `filled`, or `ghost`.
-- Destructive actions: use `state='error'`, and pair it with an `outline` button for the safe choice.
-- Inline or low-emphasis actions: use `link`.
-- Async actions (save, submit, export): set `loading` while the request is in flight.
 
 ```tsx
 import { Button } from '@/core/ui/button'
-;<Button label='Publish' state='brand' prefix={<PaperPlaneTilt weight='bold' />} />
 ```
 
-Icon-only buttons need an accessible name:
+## Overview
+
+A button tells people what will happen when they click it, and makes it happen. It renders a native `<button>`, so the keyboard, forms and screen readers work with no extra code.
+
+### When to use
+
+- To start an action on the current page: save, submit, delete, open a dialog, start a download.
+- To finish or move through a flow: "Continue", "Create account", "Confirm payment".
+
+### When not to use
+
+- **To go to another page.** Use a link (`<a>` or Next.js `<Link>`). Links can be opened in a new tab and are announced as links.
+- **To turn a setting on or off.** Use a [Switch](/base/switch).
+- **To pick one option from a few.** Use a [Radio](/base/radio) group, or a [Button Group](/base/button-group) for a compact segmented control.
+
+## Anatomy
+
+A button has up to four parts. Only the container is always present.
+
+| Part         | Prop      | Notes                                                                          |
+| ------------ | --------- | ------------------------------------------------------------------------------ |
+| Container    | none      | Holds the fill, border and focus ring. Its look comes from `variant` and `state`. |
+| Leading icon | `prefix`  | Shown before the label. Supports the meaning of the label.                    |
+| Label        | `label`   | Says what the button does. The first letter is capitalized.                    |
+| Trailing icon| `suffix`  | Shown after the label. Use for direction, such as an arrow or a chevron.       |
+
+While `loading`, a spinner is drawn over all of them, centered.
+
+## Emphasis
+
+Each screen or dialog has one main action. The rest step down in emphasis, so people see at once what you expect them to do.
+
+<story.WithExample.Hierarchy />
+
+| Emphasis  | Use for                                         | Props                                            |
+| --------- | ----------------------------------------------- | ------------------------------------------------ |
+| Primary   | The single main action of a view.               | `variant='solid'` with `state='brand'` or `'default'` |
+| Secondary | Other actions that matter, such as "Save draft". | `variant='outline'` or `'filled'`, `state='neutral'` |
+| Tertiary  | Optional or dismissive actions, such as "Cancel". | `variant='ghost'`                                |
+| Inline    | Actions inside text or dense layouts.           | `variant='link'`                                 |
+
+<Callout type='info'>
+  Two primary buttons side by side compete with each other. If both actions really matter, make one of them secondary.
+</Callout>
+
+## Examples
+
+### Variants
+
+`variant` sets the visual weight, from a full fill (`solid`) to an underlined label (`link`).
+
+<story.WithExample.Variants />
+
+### Colour states
+
+`state` sets the colour. Use `brand` or `default` for primary actions, `neutral` for secondary ones and `error` for destructive ones. Keep `success`, `warning` and `info` for actions tied to a message of the same kind, such as "Retry" in a warning banner.
+
+<story.WithExample.States />
+
+### Sizes
+
+`size` sets the height. Use one size for all buttons in a row.
+
+| Size | Height | Icon | Use for                                       |
+| ---- | ------ | ---- | --------------------------------------------- |
+| `sm` | 28px   | 14px | Dense layouts: tables, toolbars, cards.       |
+| `md` | 32px   | 16px | The default for most forms and dialogs.       |
+| `lg` | 36px   | 18px | Main actions on marketing and sign-in pages.  |
+
+<story.WithExample.Sizes />
+
+### Corner radius
+
+`radius` rounds the corners, and `rounded` makes a pill. Match the radius of the inputs and cards around the button.
+
+<story.WithExample.Radius />
+
+### With an icon
+
+Pass an icon to `prefix` to show it before the label, or to `suffix` to show it after. The icon is sized by the button, so pass it without a size.
+
+<story.WithExample.WithIcon />
+
+### Icon only
+
+Leave out `label` and the button becomes square. It must then have an `aria-label`: TypeScript reports an error without one. Pass a single icon, to `prefix` or `suffix`.
+
+<story.WithExample.IconOnly />
+
+<Callout type='warn'>
+  Use icon-only buttons only for icons people know without a label, such as add, settings or delete. For anything else, show the label.
+</Callout>
+
+### Loading
+
+Set `loading` while the action waits on the network, for example `loading={isSaving}`. The spinner covers the content without changing the width, so the layout doesn't jump. The button sets `aria-busy` and ignores further clicks, so the action can't be sent twice.
+
+<story.WithExample.Loading />
+
+### Disabled
+
+`disabled` dims the button, stops clicks and removes it from the Tab order.
+
+<story.WithExample.Disabled />
+
+<Callout type='warn'>
+  A disabled button doesn't say why it is disabled. For a submit button, prefer to keep it enabled and show what is missing when it is clicked.
+</Callout>
+
+### Destructive actions
+
+Use `state='error'` for actions that delete data or can't be undone, and put a safe, lower-emphasis choice beside it. Name the object in the label: "Delete project", not "Delete".
+
+<story.WithExample.Destructive />
+
+### Full width
+
+`className` is merged with `tailwind-merge`, so layout classes such as `w-full` work as expected. Use full-width buttons on narrow screens and in sign-in forms.
+
+<story.WithExample.FullWidth />
+
+### In a form
+
+The button defaults to `type='button'`, so it never submits a form by accident. Set `type='submit'` on the button that should submit it.
 
 ```tsx
-;<Button prefix={<Trash weight='bold' />} state='error' aria-label='Delete' />
+<form onSubmit={createAccount}>
+  {/* fields */}
+  <Button label='Cancel' variant='ghost' state='neutral' onClick={close} />
+  <Button label='Create account' state='brand' type='submit' loading={isPending} />
+</form>
 ```
+
+## Content
+
+Write the label as a verb that names the result. People should know what happens before they click.
+
+| Do                                  | Don't                         |
+| ----------------------------------- | ----------------------------- |
+| "Save changes"                      | "OK", "Submit"                |
+| "Delete project"                    | "Yes", "Delete"               |
+| "Create account"                    | "Click here"                  |
+| Sentence case: "Add team member"    | Title Case: "Add Team Member" |
+| One to three words                  | A full sentence               |
+
+## Behavior
+
+| State    | What happens                                                                                       |
+| -------- | -------------------------------------------------------------------------------------------------- |
+| Hover    | The fill or text darkens over 150ms.                                                               |
+| Pressed  | The button shrinks to 98.5% for 90ms. With reduced motion turned on, it darkens instead.           |
+| Focus    | Keyboard focus draws a 2px ring, 2px outside the button. A mouse click doesn't show the ring.      |
+| Loading  | A spinner covers the content. The width stays the same, and clicks are ignored.                   |
+| Disabled | The button is shown at 60% opacity, ignores clicks and is skipped by the Tab key.                  |
+
+## Accessibility
+
+The button is a native `<button>`, so it gets the right role, focus and keyboard support without extra attributes.
+
+| Key           | Action                                 |
+| ------------- | -------------------------------------- |
+| `Tab`         | Moves focus to the next button.        |
+| `Shift + Tab` | Moves focus to the previous button.    |
+| `Enter`       | Activates the button.                  |
+| `Space`       | Activates the button.                  |
+
+- **Accessible name.** It comes from `label`. An icon-only button needs an `aria-label` that names the action ("Delete"), not the icon ("Trash").
+- **Loading.** `aria-busy='true'` tells screen readers the action is in progress.
+- **Motion.** The press animation respects `prefers-reduced-motion`.
+- **Contrast.** Each fill is paired with its own `-foreground` token. If you change the tokens, check that the label still has at least 4.5:1 contrast with its fill.
+
+## API
+
+| Prop         | Type                                                                                | Default     | Description                                                                 |
+| ------------ | ----------------------------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------- |
+| `label`      | `string`                                                                            | none        | Text of the button. Leave it out, or pass a blank string, for an icon-only button. |
+| `aria-label` | `string`                                                                            | none        | Accessible name. Required when `label` is left out.                         |
+| `variant`    | `'solid' \| 'filled' \| 'outline' \| 'ghost' \| 'link'`                             | `'solid'`   | Visual weight.                                                              |
+| `state`      | `'default' \| 'neutral' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'default'` | Colour.                                                                     |
+| `size`       | `'sm' \| 'md' \| 'lg'`                                                              | `'md'`      | Height: 28px, 32px or 36px.                                                 |
+| `radius`     | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'`                                       | `'none'`    | Corner radius. `rounded` makes a pill.                                      |
+| `prefix`     | `ReactNode`                                                                         | none        | Icon or element before the label.                                           |
+| `suffix`     | `ReactNode`                                                                         | none        | Icon or element after the label.                                            |
+| `loading`    | `boolean`                                                                           | `false`     | Shows a spinner, sets `aria-busy` and disables the button.                  |
+| `disabled`   | `boolean`                                                                           | `false`     | Dims the button and stops clicks and focus.                                 |
+| `type`       | `'button' \| 'submit' \| 'reset'`                                                   | `'button'`  | Native button type.                                                         |
+| `className`  | `string`                                                                            | none        | Extra classes, merged with `tailwind-merge`.                                |
+
+Every other `<button>` attribute is passed through, including `ref`, `onClick`, `form` and `name`.
+
+Inside a [Button Group](/base/button-group), `size`, `state` and `variant` default to the group's values. A prop set on the button still wins.
+
+## Design tokens
+
+The button reads these tokens from `theme.css`. Change them there to restyle every button at once.
+
+| Token                                   | Used for                                              |
+| --------------------------------------- | ----------------------------------------------------- |
+| `--color-<state>`                       | Fill and border of `solid`, border of `outline`.      |
+| `--color-<state>-hover`                 | Hover fill of `solid`, hover text of `link`.          |
+| `--color-<state>-foreground`            | Text and icons on `solid`.                            |
+| `--color-<state>-alt`                   | Fill of `filled`.                                     |
+| `--color-<state>-alt-hover`             | Hover fill of `filled`, `outline` and `ghost`.        |
+| `--color-<state>-alt-foreground`        | Text and icons of `filled`, `outline`, `ghost` and `link`. |
+| `--color-snow`, `--color-eclipse`       | The `default` state, inverted in dark mode.           |
+| `--shadow-skeuomorphic`                 | The inner highlight of `solid` buttons.               |
+
+`<state>` is one of `brand`, `info`, `success`, `warning` or `error`. The `neutral` state uses the surface tokens (`--color-default`, `--color-surface-*`, `--color-border`, `--color-foreground-*`).
+
+## FAQ
+
+### How do I make a link look like a button?
+
+Button always renders a `<button>`. For navigation, use a link and give it the look you need with classes, so it keeps link behavior such as opening in a new tab.
+
+### Why doesn't my button submit the form?
+
+The default `type` is `'button'`. Set `type='submit'`.
+
+### Can I show both a leading and a trailing icon?
+
+Yes, when the button has a label. An icon-only button takes a single icon, and logs a warning in development if it gets both.
+
+## Related
+
+<Cards>
+  <Card title='Button Group' href='/base/button-group' description='Join related buttons into one control.' />
+  <Card title='Loader' href='/base/loader' description='Show progress outside a button.' />
+</Cards>
