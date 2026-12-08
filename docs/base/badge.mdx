@@ -1,0 +1,154 @@
+---
+title: Badge
+description: Badges are short labels that show status, a count or a category.
+icon: Tag
+---
+
+import { story } from '@/components/stories/badge.story'
+
+<story.WithControl />
+
+```tsx
+import { Badge } from '@/core/ui/badge'
+```
+
+## Overview
+
+A badge labels an item with something people should notice: its status, how many new things it has, or which category it is in. It is read-only: it doesn't react to clicks.
+
+### When to use
+
+- To show the status of an item: "Active", "Pending", "Failed".
+- To show a count: unread messages, open issues.
+- To tag an item with a short category or a "New" marker.
+
+### When not to use
+
+- **For actions.** Use a [Button](/base/button). A badge can't be clicked.
+- **For long messages.** Use a callout or an alert. Keep a badge to one or two words.
+- **For an image of a person.** Use an [Avatar](/base/avatar).
+
+## Anatomy
+
+| Part          | Prop     | Notes                                                                 |
+| ------------- | -------- | --------------------------------------------------------------------- |
+| Container     | none     | Its look comes from `variant` and `state`.                             |
+| Leading icon  | `prefix` | Shown before the text. Supports the meaning of the label.             |
+| Label         | `label`  | The text. The first letter is capitalized. With a `max-w-*` class, long text is cut with an ellipsis. |
+| Count         | `count`  | A number after the label, in tabular figures so digits don't shift.    |
+| Trailing icon | `suffix` | Shown after the text.                                                 |
+
+The badge renders nothing when `label`, `count`, `prefix` and `suffix` are all empty.
+
+## Examples
+
+### Variants
+
+`variant` sets the visual weight. `filled` is the most common for status. Keep `solid` for the few badges that must stand out.
+
+<story.WithExample.Variants />
+
+### Colour states
+
+`state` sets the colour. Match it to the meaning: `success` for done or healthy, `warning` for needs attention, `error` for failed, `info` for neutral news, `brand` for highlights.
+
+<story.WithExample.States />
+
+### Status
+
+Pair an icon with the word, so the status doesn't depend on colour alone.
+
+<story.WithExample.Status />
+
+### Dot
+
+Pass a small dot as the `prefix` for presence and live states.
+
+<story.WithExample.Dot />
+
+### Counts
+
+Pass a number to `count`. A single digit makes a square badge, and longer numbers widen it. Use `radius='rounded'` for the familiar notification pill.
+
+<story.WithExample.Counts />
+
+### Sizes
+
+| Size | Height | Icon | Use for                                 |
+| ---- | ------ | ---- | --------------------------------------- |
+| `sm` | 20px   | 12px | Inside buttons, tables and dense lists. |
+| `md` | 24px   | 14px | The default.                            |
+| `lg` | 28px   | 16px | Headers and large cards.                |
+
+<story.WithExample.Sizes />
+
+### Corner radius
+
+<story.WithExample.Radius />
+
+### In a button
+
+A badge can be a button's `suffix`, for example to show a count on "Inbox".
+
+<story.WithExample.InButton />
+
+## Content
+
+| Do                                  | Don't                                   |
+| ----------------------------------- | --------------------------------------- |
+| One or two words: "Pending".        | A sentence: "This item is pending review". |
+| An icon or word that says the status. | Colour alone to tell statuses apart.  |
+| "99+" for very large counts.        | Exact large numbers that widen the badge. |
+| The same word for the same status everywhere. | "Done" in one place and "Complete" in another. |
+
+## Accessibility
+
+- **It is plain text.** A badge is a `<span>`, read as part of the surrounding content. It is not focusable.
+- **Counts need context.** "12" alone means nothing to a screen reader. Put the count next to a label ("Unread 12"), or add visually hidden text such as `<span className='sr-only'>unread messages</span>`.
+- **Don't rely on colour.** Pair each status colour with a word or an icon.
+- **Live updates.** If a count changes while the page is open, announce the change in an `aria-live` region nearby. The badge doesn't announce it.
+
+## API
+
+| Prop        | Type                                                                                | Default     | Description                                                        |
+| ----------- | ----------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------ |
+| `label`     | `string`                                                                            | none        | The text. The first letter is capitalized.                         |
+| `count`     | `number`                                                                            | none        | A number shown after the label, in tabular figures.                |
+| `prefix`    | `ReactNode`                                                                         | none        | Icon or element before the text.                                   |
+| `suffix`    | `ReactNode`                                                                         | none        | Icon or element after the text.                                    |
+| `variant`   | `'solid' \| 'filled' \| 'outline' \| 'ghost'`                                       | `'solid'`   | Visual weight.                                                     |
+| `state`     | `'default' \| 'neutral' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'default'` | Colour.                                                            |
+| `size`      | `'sm' \| 'md' \| 'lg'`                                                              | `'md'`      | Height: 20px, 24px or 28px.                                        |
+| `radius`    | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'`                                       | `'none'`    | Corner radius. `rounded` makes a pill.                             |
+| `className` | `string`                                                                            | none        | Extra classes, merged with `tailwind-merge`. Set a `max-w-*` to cut long labels. |
+
+Every other `<span>` attribute is passed to the root element.
+
+## Design tokens
+
+| Token                            | Used for                                          |
+| -------------------------------- | ------------------------------------------------- |
+| `--color-<state>`                | Fill and border of `solid`, border of `outline`.  |
+| `--color-<state>-foreground`     | Text and icons on `solid`.                        |
+| `--color-<state>-alt`            | Fill of `filled`.                                 |
+| `--color-<state>-alt-foreground` | Text and icons of `filled`, `outline` and `ghost`. |
+| `--color-snow`, `--color-eclipse` | The `default` state, inverted in dark mode.      |
+
+`<state>` is one of `brand`, `info`, `success`, `warning` or `error`. The `neutral` state uses the surface tokens (`--color-default`, `--color-surface-*`, `--color-border`, `--color-foreground-primary`).
+
+## FAQ
+
+### How do I show "99+"?
+
+Pass it as a label: `<Badge label={count > 99 ? '99+' : String(count)} />`. `count` only takes a number.
+
+### Can a badge be clickable, for example to remove a filter?
+
+No. A badge is not interactive. For a removable filter, use a small [Button](/base/button) with a close icon as its `suffix`.
+
+## Related
+
+<Cards>
+  <Card title='Button' href='/base/button' description='Show a count on a button with a badge as its suffix.' />
+  <Card title='Avatar' href='/base/avatar' description='Show who an item belongs to.' />
+</Cards>

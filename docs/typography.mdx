@@ -1,0 +1,76 @@
+---
+title: Typography
+description: Tailwind's type scale, shifted down by 2px.
+icon: Type
+---
+
+The type scale is **Tailwind's own scale, shifted down by 2px**: `text-base` is 14px instead of 16px, `text-sm` is 12px instead of 14px, and so on. Because the utility names don't change:
+
+- You write standard Tailwind (`text-sm`, `text-2xl`), with no new vocabulary to learn.
+- `tailwind-merge` understands every size without extra configuration.
+- Fumadocs uses the same utilities, so the docs UI (TOC, search, callouts) follows the scale automatically.
+
+## Scale
+
+| Utility     | Tailwind default | Shifted | rem      |
+| ----------- | ---------------- | ------- | -------- |
+| `text-xs`   | 12px             | 10px    | 0.625rem |
+| `text-sm`   | 14px             | 12px    | 0.75rem  |
+| `text-base` | 16px             | 14px    | 0.875rem |
+| `text-lg`   | 18px             | 16px    | 1rem     |
+| `text-xl`   | 20px             | 18px    | 1.125rem |
+| `text-2xl`  | 24px             | 22px    | 1.375rem |
+| `text-3xl`  | 30px             | 28px    | 1.75rem  |
+| `text-4xl`  | 36px             | 34px    | 2.125rem |
+| `text-5xl`  | 48px             | 46px    | 2.875rem |
+| `text-6xl`  | 60px             | 58px    | 3.625rem |
+| `text-7xl`  | 72px             | 70px    | 4.375rem |
+| `text-8xl`  | 96px             | 94px    | 5.875rem |
+| `text-9xl`  | 128px            | 126px   | 7.875rem |
+
+Only the sizes are overridden; Tailwind's default line heights still apply.
+
+## Defaults
+
+- `body` is `text-base` (14px).
+- `h1`–`h6` map to `text-4xl` … `text-base`, with weight 600 and tight tracking.
+
+## Tailwind overrides
+
+Tailwind v4 reads the scale from the `@theme` block. Redefining an existing `--text-*` variable changes what that utility produces everywhere, including in Fumadocs.
+
+```css
+@theme {
+  --text-xs: 0.625rem;
+  --text-sm: 0.75rem;
+  --text-base: 0.875rem;
+  --text-lg: 1rem;
+  --text-xl: 1.125rem;
+  --text-2xl: 1.375rem;
+  --text-3xl: 1.75rem;
+  --text-4xl: 2.125rem;
+  /* … 5xl to 9xl, each 2px smaller */
+}
+```
+
+<Callout>
+  Don't set `html { font-size: 14px }`. Every `rem` in Tailwind (spacing, radii, breakpoints) would shrink with it. Only the font-size tokens are shifted.
+</Callout>
+
+## What still needs an override
+
+A few Fumadocs styles don't use the tokens, so `styles/overrides.css` shifts them by hand:
+
+- **MDX prose** has a hardcoded 16px base. Setting it to `text-base` shifts the headings, margins, and code inside it too, because they are sized in `em`.
+- **Sidebar, tabs, and accordions** use hardcoded `text-[0.9375rem]` (15px) and `text-[0.8125rem]` (13px). These are shifted to 13px and 11px.
+
+## Choosing a size
+
+| You need…                          | Use                      |
+| ---------------------------------- | ------------------------ |
+| Page title or hero                 | `text-4xl` or `text-3xl` |
+| Section heading                    | `text-2xl`               |
+| Card or dialog title               | `text-xl` or `text-lg`   |
+| Paragraphs, docs, controls         | `text-base`              |
+| Table cells, secondary text, menus | `text-sm`                |
+| Fine print                         | `text-xs`                |

@@ -1,44 +1,45 @@
-<p align="center">
-  <img src="public/icon-blue.svg" alt="Neue UI Logo" height="100" />
-</p>
+# docs
 
-# Neue UI
+This is a Next.js application generated with
+[Create Fumadocs](https://github.com/fuma-nama/fumadocs).
 
-**Neue UI** is an open-source **React component library** built with **TypeScript** and **Tailwind CSS**. It gives you **ready-to-use, responsive, and accessible components** so you can build modern web apps **faster and smarter**.
-
-Forget boilerplate code — **copy, paste, and go**.
-
-## Key Features
-
-- ⚡ **Direct Integration**: Drop components directly into your project
-- 🛠 **Fully Customizable**: Adjust styles, behavior, and structure
-- 🎨 **Tailwind-Powered**: Responsive and theme-friendly design
-- ✅ **Accessible by Default**: Built with ARIA standards
-- 📦 **TypeScript Support**: Strong typing and IntelliSense out-of-the-box
-- 🏗 **Ready for Production**: Designed for real-world projects
-
-## Getting Started
-
-1. **Clone the repo**:
+Run development server:
 
 ```bash
-git clone https://github.com/nullwa/neue-ui
+npm run dev
+# or
+pnpm dev
+# or
+yarn dev
 ```
 
-2. **Copy the component you need** into your project:
+Open http://localhost:3000 with your browser to see the result.
 
-```tsx
-import { Button } from '@/core/components/Button'
+## Explore
 
-function App() {
-  return <Button variant='primary'>Click Me</Button>
-}
-```
+In the project, you can see:
 
-3. **Customize** and integrate — it’s yours to control.
+- `lib/source.ts`: Code for content source adapter, [`loader()`](https://fumadocs.dev/docs/headless/source-api) provides the interface to access your content.
+- `lib/layout.shared.tsx`: Shared options for layouts, optional but preferred to keep.
 
-## Ideal For
+| Route                     | Description                                            |
+| ------------------------- | ------------------------------------------------------ |
+| `app/(home)`              | The route group for your landing page and other pages. |
+| `app/docs`                | The documentation layout and pages.                    |
+| `app/api/search/route.ts` | The Route Handler for search.                          |
 
-- Developers who want **fast, maintainable UI**
-- Teams needing **scalable, reusable components**
-- Projects that value **accessibility, performance, and simplicity**
+### Fumadocs MDX
+
+Collections are defined with the [Macro API](https://fumadocs.dev/docs/mdx/macro) in `lib/source.ts`.
+
+Read the [Introduction](https://fumadocs.dev/docs/mdx) for further details.
+
+## Learn More
+
+To learn more about Next.js and Fumadocs, take a look at the following
+resources:
+
+- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js
+  features and API.
+- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- [Fumadocs](https://fumadocs.dev) - learn about Fumadocs

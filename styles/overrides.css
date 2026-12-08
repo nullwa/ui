@@ -1,0 +1,28 @@
+/* ============================================================
+   Fumadocs pieces that don't use Tailwind's font-size tokens,
+   so they don't follow the shifted scale in theme.css by themselves.
+   Unlayered on purpose, so these beat Fumadocs' layered styles.
+   ============================================================ */
+
+/* MDX prose has a hardcoded 16px base; headings, margins and code inside it
+   are sized in `em`, so shifting the base shifts all of them. */
+.prose {
+  font-size: var(--text-base); /* 14px */
+  line-height: 1.6; /* ≈22px; paragraphs and list items inherit this */
+}
+
+/* Sidebar: desktop sets `text-sm` (now 12px) on the container and items inherit it;
+   mobile uses a hardcoded 15px. Keep both at 14px. */
+#nd-sidebar,
+#nd-sidebar-mobile {
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+}
+
+/* Other hardcoded sizes (tabs, accordions, sidebar title), shifted down by 2px. */
+.text-\[0\.9375rem\] {
+  font-size: 0.8125rem; /* 15px → 13px */
+}
+.text-\[0\.8125rem\] {
+  font-size: 0.6875rem; /* 13px → 11px */
+}

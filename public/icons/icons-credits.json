@@ -1,0 +1,50 @@
+[
+ {
+  "file": "figma.svg",
+  "icon": "logos:figma",
+  "name": "Figma",
+  "kind": "colour",
+  "source": "gilbarbara/logos@d6960edc1b7309d392c76e40d3a320df7f9ff85c",
+  "author": "Gil Barbara",
+  "licence": "CC0-1.0",
+  "url": "https://github.com/gilbarbara/logos",
+  "trademark": true,
+  "markUrl": "https://www.figma.com/"
+ },
+ {
+  "file": "react.svg",
+  "icon": "logos:react",
+  "name": "React",
+  "kind": "colour",
+  "source": "gilbarbara/logos@d6960edc1b7309d392c76e40d3a320df7f9ff85c",
+  "author": "Gil Barbara",
+  "licence": "CC0-1.0",
+  "url": "https://github.com/gilbarbara/logos",
+  "trademark": true,
+  "markUrl": "https://facebook.github.io/react/"
+ },
+ {
+  "file": "tailwindcss.svg",
+  "icon": "logos:tailwindcss-icon",
+  "name": "Tailwind CSS",
+  "kind": "colour",
+  "source": "gilbarbara/logos@d6960edc1b7309d392c76e40d3a320df7f9ff85c",
+  "author": "Gil Barbara",
+  "licence": "CC0-1.0",
+  "url": "https://github.com/gilbarbara/logos",
+  "trademark": true,
+  "markUrl": "https://tailwindcss.com/"
+ },
+ {
+  "file": "typescript.svg",
+  "icon": "logos:typescript-icon",
+  "name": "Typescript",
+  "kind": "colour",
+  "source": "gilbarbara/logos@d6960edc1b7309d392c76e40d3a320df7f9ff85c",
+  "author": "Gil Barbara",
+  "licence": "CC0-1.0",
+  "url": "https://github.com/gilbarbara/logos",
+  "trademark": true,
+  "markUrl": "https://www.typescriptlang.org/"
+ }
+]

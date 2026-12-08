@@ -1,0 +1,165 @@
+---
+title: Button Group
+description: Button groups join related buttons into one control, such as a time range, a toolbar or a pager.
+icon: Columns3
+---
+
+import { story } from '@/components/stories/button-group.story'
+
+<story.WithControl />
+
+```tsx
+import { Button } from '@/core/ui/button'
+import { ButtonGroup } from '@/core/ui/button-group'
+```
+
+## Overview
+
+A button group sets a few related buttons side by side as a single unit. Inner corners are square and touching borders merge into one line, so the set reads as one control.
+
+### When to use
+
+- For a short set of related actions: text alignment, zoom in and out.
+- For a segmented control that switches a view: day, week, month.
+- For a pager, or a split button that pairs an action with a menu of related ones.
+
+### When not to use
+
+- **For unrelated actions**, such as "Save" and "Delete". Use separate [Buttons](/base/button) with space between them.
+- **For a form choice that is sent with the form.** Use a [Radio](/base/radio) group.
+- **For more than about five items.** Use a select or a menu.
+
+## Anatomy
+
+| Part    | Notes                                                                                    |
+| ------- | ---------------------------------------------------------------------------------------- |
+| Group   | A `<div role='group'>`. Rounds the outer corners with `radius`, and passes `size`, `state` and `variant` to the buttons. |
+| Buttons | Ordinary [Buttons](/base/button). Inner corners are square, and touching borders overlap by 1px. |
+
+## Examples
+
+### Basic
+
+Set `state` and `variant` once on the group. `outline` and `filled` work best, because their borders show where one button ends and the next begins.
+
+<story.WithExample.Basic />
+
+### Selected segment
+
+The group doesn't track which button is picked. Give the picked button its own `variant` and `state` (a prop on a button wins over the group's), and set `aria-pressed` on every button so screen readers know which one is on.
+
+<story.WithExample.Selected />
+
+```tsx
+const [range, setRange] = useState('week')
+
+<ButtonGroup aria-label='Time range' state='neutral' variant='outline'>
+  {['day', 'week', 'month'].map((value) => (
+    <Button
+      key={value}
+      label={value}
+      aria-pressed={range === value}
+      variant={range === value ? 'solid' : undefined}
+      state={range === value ? 'default' : undefined}
+      onClick={() => setRange(value)}
+    />
+  ))}
+</ButtonGroup>
+```
+
+### Toolbar
+
+Icon-only buttons make compact toolbars. Each one needs its own `aria-label`, and each group needs an `aria-label` that names the set.
+
+<story.WithExample.Toolbar />
+
+### Pager
+
+Mark the current page with `aria-current='page'`.
+
+<story.WithExample.Pager />
+
+### Split button
+
+The main action, with a second button that opens a menu of related actions.
+
+<story.WithExample.SplitButton />
+
+### Vertical
+
+`orientation='vertical'` stacks the buttons, and they stretch to the widest one.
+
+<story.WithExample.Vertical />
+
+### Corner radius
+
+`radius` rounds only the outer corners. A vertical group can't be a pill, so `rounded` uses `lg` corners there.
+
+<story.WithExample.Radius />
+
+### Sizes
+
+`size` on the group sets the height of every button: 28px, 32px or 36px.
+
+<story.WithExample.Sizes />
+
+## Content
+
+| Do                                          | Don't                                          |
+| ------------------------------------------- | ---------------------------------------------- |
+| Two to five buttons that belong together.   | A whole toolbar in one group.                  |
+| Labels of similar length: "Day", "Week".    | "Day" next to "Custom date range".             |
+| Only icons, or only labels, in one group.   | Some buttons with labels and some without.     |
+
+## Behavior
+
+| State   | What happens                                                                         |
+| ------- | ------------------------------------------------------------------------------------ |
+| Hover   | The hovered button is raised above its neighbours, so its whole border shows.        |
+| Pressed | The button darkens instead of shrinking, so it doesn't pull away from its neighbours. |
+| Focus   | The focused button is raised to the top, so its focus ring is never hidden.          |
+
+## Accessibility
+
+| Key           | Action                                    |
+| ------------- | ----------------------------------------- |
+| `Tab`         | Moves focus to the next button in the group. |
+| `Shift + Tab` | Moves focus to the previous button.       |
+| `Enter`       | Activates the focused button.             |
+| `Space`       | Activates the focused button.             |
+
+- **Name the group.** The group has `role='group'`. Give it an `aria-label` that names the set, such as "Text alignment".
+- **Selection.** For a segmented control, set `aria-pressed` on every button.
+- **Current page.** In a pager, set `aria-current='page'` on the current page.
+- Each button is a native `<button>`, so focus moves through them with `Tab` one by one.
+
+## API
+
+| Prop          | Type                                                                                | Default        | Description                                                   |
+| ------------- | ----------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------- |
+| `aria-label`  | `string`                                                                            | none           | Names the group for screen readers.                           |
+| `orientation` | `'horizontal' \| 'vertical'`                                                        | `'horizontal'` | Lays the buttons out in a row or a column.                    |
+| `radius`      | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'`                                       | `'none'`       | Radius of the outer corners. Vertical `rounded` uses `lg`.    |
+| `size`        | `'sm' \| 'md' \| 'lg'`                                                              | none           | Default `size` of the buttons inside.                         |
+| `state`       | `'default' \| 'neutral' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | none           | Default `state` of the buttons inside.                        |
+| `variant`     | `'solid' \| 'filled' \| 'outline' \| 'ghost' \| 'link'`                             | none           | Default `variant` of the buttons inside.                      |
+| `className`   | `string`                                                                            | none           | Extra classes, merged with `tailwind-merge`.                  |
+
+Every other `<div>` attribute is passed to the root element. A `size`, `state` or `variant` set on a button wins over the group's.
+
+## FAQ
+
+### Why can't I tell the buttons apart?
+
+`solid` buttons share one fill, so the line between them disappears. Use `outline` or `filled`.
+
+### Can I put something other than a Button in the group?
+
+The group styles its direct children, so other elements get the square corners and overlap too. Only Buttons get the shared `size`, `state` and `variant`.
+
+## Related
+
+<Cards>
+  <Card title='Button' href='/base/button' description='The buttons inside a group.' />
+  <Card title='Radio' href='/base/radio' description='Pick one option in a form.' />
+</Cards>

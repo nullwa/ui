@@ -1,0 +1,161 @@
+---
+title: Tooltip
+description: Tooltips show a short label when a pointer rests on an element, or when it gets keyboard focus.
+icon: MessageSquare
+---
+
+import { story } from '@/components/stories/tooltip.story'
+
+<story.WithControl />
+
+```tsx
+import { Tooltip } from '@/core/ui/tooltip'
+```
+
+## Overview
+
+A tooltip names or explains the element it wraps. It opens when a mouse rests on the element, or at once when the element gets keyboard focus, and closes when either leaves. Wrap any element or component: the tooltip listens for hover and focus itself, so the child needs no ref or extra props.
+
+The bubble opens in the browser's top layer, so a parent's `overflow: hidden` or `z-index` can't clip or cover it. It sits on the side you ask for, and flips to the opposite side when there is no room.
+
+### When to use
+
+- To name an icon-only button: "Copy", "Delete", "Bold".
+- To add a short explanation that isn't needed to use the element, such as why a button is disabled.
+- To show the full text of something truncated.
+
+### When not to use
+
+- **For information people need to complete a task.** Put it on the page, in a description or help text.
+- **For links, buttons or anything to click.** A tooltip closes when the pointer moves away and can't hold controls. Use a popover or a dialog.
+- **On touch screens as the only way to get information.** Touch has no hover, so tooltips don't open there.
+
+## Anatomy
+
+| Part    | Prop       | Notes                                                                 |
+| ------- | ---------- | --------------------------------------------------------------------- |
+| Trigger | `children` | Any element. Wrapped in an inline `<span>`.                           |
+| Bubble  | `content`  | The label. Keep it to a few words, at most one sentence.              |
+| Arrow   | `arrow`    | Points at the centre of the trigger, even when the bubble is shifted. |
+
+## Examples
+
+### Basic
+
+<story.WithExample.Basic />
+
+### Sides
+
+`side` sets the preferred side. Near a window edge the tooltip flips to the opposite side, and it is always kept 8px inside the window.
+
+<story.WithExample.Sides />
+
+### Toolbar
+
+Once one tooltip has closed, the next opens without its delay for 300ms, so moving along a row of buttons feels instant.
+
+<story.WithExample.Toolbar />
+
+### Any child
+
+Badges, avatars, links and your own components all work. An element that can't take focus, such as a badge, is given a focusable wrapper, so keyboard users can open its tooltip too.
+
+<story.WithExample.AnyChild />
+
+### Disabled button
+
+A disabled button can't take focus or receive hover in every browser, so the tooltip makes its wrapper focusable and listens there. Use this to say why the action is unavailable.
+
+<story.WithExample.Disabled />
+
+### Corner radius
+
+<story.WithExample.Radius />
+
+### Without an arrow
+
+<story.WithExample.WithoutArrow />
+
+### Block children
+
+The trigger wrapper is `inline-flex`. For a child that should fill its container, pass `triggerClassName='w-full'` (or `flex`).
+
+```tsx
+<Tooltip content='Your plan renews on 1 March' triggerClassName='w-full'>
+  <Checkbox variant='card' label='Auto-renew' />
+</Tooltip>
+```
+
+## Content
+
+| Do                                   | Don't                                                    |
+| ------------------------------------ | -------------------------------------------------------- |
+| Name the action: "Copy".             | Repeat a visible label: "Save" on a button that says Save. |
+| A few words, sentence case.          | A paragraph, or a full stop after a short label.         |
+| Explain a disabled state: "Upgrade to Pro to export". | Hide information people need in a tooltip. |
+
+## Behavior
+
+| State             | What happens                                                                              |
+| ----------------- | ----------------------------------------------------------------------------------------- |
+| Mouse hover       | Opens after `delay` (400ms by default), with a fade and a 4px slide away from the trigger, over 150ms. |
+| Keyboard focus    | Opens at once. Focus left behind by a mouse click doesn't open it.                         |
+| Moving between    | Within 300ms of one tooltip closing, the next opens without its delay.                    |
+| Pointer leaves    | Closes after 100ms, fading out over 100ms. The pointer can move onto the bubble to keep it open. |
+| Click or tap      | Closes it. Touch never opens it.                                                          |
+| `Escape`          | Closes it.                                                                                |
+| Scroll or resize  | The bubble follows the trigger.                                                           |
+| Reduced motion    | It fades in and out, without the slide.                                                   |
+
+## Accessibility
+
+| Key           | Action                                  |
+| ------------- | --------------------------------------- |
+| `Tab`         | Moves focus to the trigger and opens the tooltip. |
+| `Escape`      | Closes the tooltip. Focus stays on the trigger.   |
+
+- **Role.** The bubble has `role='tooltip'`.
+- **Description.** The first focusable element inside the trigger gets `aria-describedby` pointing at the bubble, so screen readers read the tooltip after the element's name. Existing `aria-describedby` values are kept.
+- **Not a name.** A tooltip describes, it doesn't name. An icon-only button still needs its own `aria-label`.
+- **Hoverable and dismissable.** The pointer can move onto the bubble without closing it, and `Escape` closes it, as WCAG 1.4.13 asks.
+
+## API
+
+| Prop               | Type                                     | Default    | Description                                                    |
+| ------------------ | ---------------------------------------- | ---------- | -------------------------------------------------------------- |
+| `content`          | `ReactNode`                              | required   | What the tooltip says. No links or buttons.                    |
+| `children`         | `ReactNode`                              | required   | The trigger: any element or component.                         |
+| `side`             | `'top' \| 'right' \| 'bottom' \| 'left'` | `'top'`    | The preferred side. Flips when there is no room.               |
+| `align`            | `'start' \| 'center' \| 'end'`           | `'center'` | How the bubble lines up with the trigger along that side.      |
+| `delay`            | `number`                                 | `400`      | Milliseconds a mouse rests before it opens.                    |
+| `arrow`            | `boolean`                                | `true`     | A small arrow pointing at the trigger.                         |
+| `radius`           | `'none' \| 'sm' \| 'md' \| 'lg'`         | `'none'`   | Corner radius of the bubble.                                   |
+| `disabled`         | `boolean`                                | `false`    | Turns the tooltip off, and leaves the trigger as it is.        |
+| `className`        | `string`                                 | none       | Extra classes for the bubble.                                  |
+| `triggerClassName` | `string`                                 | none       | Extra classes for the inline wrapper around the trigger.       |
+
+Every other attribute goes to the bubble element.
+
+## Design tokens
+
+| Token                             | Used for                                       |
+| --------------------------------- | ---------------------------------------------- |
+| `--color-eclipse`, `--color-snow` | The bubble and its text, inverted in dark mode. |
+| `--shadow-md`                     | The bubble's shadow.                           |
+
+## FAQ
+
+### Why does my child get wrapped in a `<span>`?
+
+So the tooltip works with any child, including components that don't pass a ref or event handlers to their element. The wrapper is `inline-flex` and doesn't change how the child looks. Use `triggerClassName` when the child should be a block.
+
+### Can I open it from code?
+
+Not yet. It opens on hover and focus only.
+
+## Related
+
+<Cards>
+  <Card title='Button' href='/base/button' description='Icon-only buttons are the most common tooltip trigger.' />
+  <Card title='Button Group' href='/base/button-group' description='Toolbars of icon buttons, each with its own tooltip.' />
+</Cards>

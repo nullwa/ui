@@ -1,0 +1,7 @@
+{
+  "title": "Base",
+  "defaultOpen": true,
+  "collapsible": true,
+  "icon": "Component",
+  "pages": ["avatar", "badge", "breadcrumb", "button", "button-group", "loader", "checkbox", "radio", "input", "select", "switch", "textarea", "tooltip"]
+}
