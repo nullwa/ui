@@ -1,67 +1,210 @@
 ---
 title: Checkbox
-description: A form control that allows users to select one or more options from a set.
+description: Checkboxes let people turn one option on or off, or pick any number of options from a list.
 icon: SquareCheck
 ---
 
 import { story } from '@/components/stories/checkbox.story'
 
-A checkbox turns a single option on or off, or picks several options from a list.
-It wraps a real `<input type='checkbox'>`, so clicks, the keyboard (Space), forms and screen readers work as they do natively.
-
-- Clicking the label or the description toggles the checkbox.
-- `indeterminate` shows a dash for a partly selected set, and screen readers announce it as "mixed".
-- The tick draws itself when checked, and the dash draws from left to right. With reduced motion turned on, both appear at once.
-- Accepts every native `<input>` attribute, such as `name`, `value`, `checked`, `defaultChecked`, `onChange` and `required`.
-
 <story.WithControl />
-
-## Usage
 
 ```tsx
 import { Checkbox } from '@/core/ui/checkbox'
-
-export function Example() {
-  return <Checkbox label='Remember me' name='remember' />
-}
 ```
+
+## Overview
+
+A checkbox records a yes-or-no choice that takes effect when the form is sent. It wraps a real `<input type='checkbox'>`, so clicks, the keyboard, forms and screen readers work as they do natively. Clicking the label or the description toggles it too.
+
+### When to use
+
+- To pick any number of options from a list, including none.
+- For a single yes-or-no choice in a form: "Remember me", "I accept the terms".
+- To select rows in a table, with a "select all" box in the header.
+
+### When not to use
+
+- **When the change applies at once**, such as turning on Wi-Fi. Use a [Switch](/base/switch).
+- **When exactly one option must be picked.** Use a [Radio](/base/radio) group.
+
+## Anatomy
+
+| Part        | Prop          | Notes                                                                     |
+| ----------- | ------------- | ------------------------------------------------------------------------- |
+| Box         | none          | Draws the state: empty, a tick when checked, a dash when `indeterminate`. |
+| Label       | `label`       | Names the option. The first letter is capitalized.                        |
+| Description | `description` | A muted line under the label, read out after it.                          |
+| Card        | `variant`     | With `variant='card'`, a bordered card around all of the above.           |
 
 ## Examples
 
-### Card
+### Basic
 
-`variant='card'` makes the whole option a bordered card. The card fills its container, the entire card toggles the checkbox, and a checked card takes the state colour as its border.
+<story.WithExample.Basic />
+
+### With a description
+
+Use `description` for detail that helps people decide. Screen readers read it after the label.
+
+<story.WithExample.Description />
+
+### Group
+
+Wrap related checkboxes in a `<fieldset>` with a `<legend>`, so screen readers announce the question before the options. Give them the same `name` and different values, and the form sends every checked value.
+
+<story.WithExample.Group />
+
+### Indeterminate
+
+`indeterminate` shows a dash for a parent whose children are only partly checked. Screen readers announce it as "mixed". You decide when it is set: it is a prop, not something a click produces.
+
+<story.WithExample.Indeterminate />
 
 ```tsx
-<Checkbox variant='card' label='Push notifications' description='Alerts on your phone as they happen.' state='brand' />
+const allChecked = selected.length === files.length
+const someChecked = selected.length > 0 && !allChecked
+
+<Checkbox
+  label='All files'
+  checked={allChecked}
+  indeterminate={someChecked}
+  onChange={() => setSelected(allChecked ? [] : files)}
+/>
 ```
+
+### Card
+
+`variant='card'` makes the whole option a bordered card that fills its container. The entire card toggles the checkbox, and a checked card takes the `state` colour as its border.
+
+<story.WithExample.Card />
 
 ### Box after the label
 
-`placement='end'` puts the box after the label. In a card, the box moves to the far edge.
+`placement='end'` puts the box after the label. In a card, the box moves to the far edge, which suits settings lists.
 
-```tsx
-<Checkbox variant='card' placement='end' label='Weekly report' description='Sent every Monday at 9:00.' />
-```
+<story.WithExample.CardEnd />
 
-## Props
+### Colour states
 
-| Prop            | Type                                                                  | Default     | Description                                           |
-| --------------- | --------------------------------------------------------------------- | ----------- | ----------------------------------------------------- |
-| `label`         | `string`                                                              | none        | Text beside the box. The first letter is capitalized. |
-| `description`   | `string`                                                              | none        | A muted line under the label.                         |
-| `indeterminate` | `boolean`                                                             | `false`     | Shows a dash for a partly selected set.               |
-| `variant`       | `'default' \| 'card'`                                                 | `'default'` | A plain checkbox, or a bordered card around it.       |
-| `placement`     | `'start' \| 'end'`                                                    | `'start'`   | The box before the label, or after it.                |
-| `state`         | `'default' \| 'brand' \| 'error' \| 'success' \| 'warning' \| 'info'` | `'default'` | Fill colour when checked, and a checked card's border. |
-| `size`          | `'sm' \| 'md' \| 'lg'`                                                | `'md'`      | Box size: 14px, 16px, or 20px.                        |
-| `radius`        | `'none' \| 'sm' \| 'md' \| 'lg'`                                      | `'none'`    | Corner radius of the box. A card is one step rounder.  |
-| `className`     | `string`                                                              | none        | Additional classes merged onto the root `<label>`.    |
+`state` sets the fill when checked. Use `default` or `brand` in most forms, and keep the others for options tied to a meaning, such as `error` for "Delete files too".
 
-Every other attribute goes to the `<input>`, including `ref`.
+<story.WithExample.States />
 
-## Guidelines
+### Sizes
 
-- Use a checkbox for options that are independent of each other. For one choice out of several, use radio buttons.
-- Use a switch instead when the change applies at once, such as turning a setting on.
-- Write labels as positive statements ("Email me about updates"), so checked always means yes.
+| Size | Box  | Text | Use for                          |
+| ---- | ---- | ---- | -------------------------------- |
+| `sm` | 14px | 14px | Dense lists and tables.          |
+| `md` | 16px | 16px | The default for forms.           |
+| `lg` | 20px | 16px | Touch screens and large cards.   |
+
+<story.WithExample.Sizes />
+
+### Corner radius
+
+`radius` rounds the box. A card is one step rounder than its box.
+
+<story.WithExample.Radius />
+
+### Disabled
+
+`disabled` dims the checkbox and stops clicks and focus. Say why nearby if it isn't obvious.
+
+<story.WithExample.Disabled />
+
+### Invalid
+
+Set `aria-invalid` when a required box is left unchecked. An unchecked box shows the error border. Link the message with `aria-describedby`, so screen readers read it.
+
+<story.WithExample.Invalid />
+
+### Without a label
+
+When the purpose is clear from the layout, as in a table, leave out `label` and pass an `aria-label`. TypeScript reports an error if both are missing.
+
+<story.WithExample.WithoutLabel />
+
+## Content
+
+| Do                                          | Don't                                         |
+| ------------------------------------------- | --------------------------------------------- |
+| "Email me about updates"                    | "Don't email me about updates"                |
+| A positive statement, so checked means yes. | A negative one, so checked means no.          |
+| Sentence case, without a full stop.         | Title Case, or a full stop after the label.   |
+| A short label and a description for detail. | All the detail in the label.                 |
+
+## Behavior
+
+| State         | What happens                                                                                    |
+| ------------- | ----------------------------------------------------------------------------------------------- |
+| Hover         | The border of an empty box darkens over 150ms. A checked box darkens its fill.                  |
+| Checked       | The box fills with the `state` colour, and the tick draws itself in 220ms.                      |
+| Indeterminate | The dash draws from left to right in 180ms.                                                     |
+| Unchecked     | The mark wipes back in 120ms.                                                                   |
+| Focus         | Keyboard focus draws a 2px ring, 2px outside the box, or around the card.                       |
+| Disabled      | 60% opacity, a not-allowed cursor, and no clicks or focus.                                      |
+| Invalid       | With `aria-invalid`, an unchecked box shows the error border.                                   |
+| Reduced motion | The marks appear and disappear at once.                                                        |
+
+## Accessibility
+
+| Key           | Action                               |
+| ------------- | ------------------------------------ |
+| `Tab`         | Moves focus to the next checkbox.    |
+| `Shift + Tab` | Moves focus to the previous one.     |
+| `Space`       | Checks or unchecks the focused box.  |
+
+- **Native input.** The checkbox is a real `<input type='checkbox'>`, so its role, state and form value need no extra attributes.
+- **Name.** The label names the checkbox. Without one, `aria-label` is required.
+- **Description.** `description` is linked with `aria-describedby`. If you pass your own `aria-describedby`, it replaces that link.
+- **Mixed state.** `indeterminate` is announced as "mixed".
+- **Groups.** Use a `<fieldset>` and `<legend>` to name a group of checkboxes.
+
+## API
+
+| Prop            | Type                                                                  | Default     | Description                                                  |
+| --------------- | --------------------------------------------------------------------- | ----------- | ------------------------------------------------------------ |
+| `label`         | `string`                                                              | none        | Names the option. Leave it out only with `aria-label`.       |
+| `aria-label`    | `string`                                                              | none        | Accessible name. Required when `label` is left out.          |
+| `description`   | `string`                                                              | none        | A muted line under the label.                                |
+| `indeterminate` | `boolean`                                                             | `false`     | Shows a dash, announced as "mixed".                          |
+| `variant`       | `'default' \| 'card'`                                                 | `'default'` | A plain checkbox, or a bordered card around it.              |
+| `placement`     | `'start' \| 'end'`                                                    | `'start'`   | The box before the label, or after it.                       |
+| `state`         | `'default' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'default'` | Fill colour when checked, and a checked card's border.       |
+| `size`          | `'sm' \| 'md' \| 'lg'`                                                | `'md'`      | Box size: 14px, 16px or 20px.                                |
+| `radius`        | `'none' \| 'sm' \| 'md' \| 'lg'`                                      | `'none'`    | Corner radius of the box. A card is one step rounder.        |
+| `className`     | `string`                                                              | none        | Extra classes for the root `<label>`.                        |
+
+Every other attribute goes to the `<input>`, including `checked`, `defaultChecked`, `onChange`, `name`, `value`, `required`, `disabled` and `ref`.
+
+## Design tokens
+
+| Token                          | Used for                                              |
+| ------------------------------ | ----------------------------------------------------- |
+| `--color-<state>`              | Fill and border of a checked box, and a checked card's border. |
+| `--color-<state>-hover`        | Fill of a checked box on hover.                       |
+| `--color-<state>-foreground`   | The tick and the dash.                                |
+| `--color-separator-tertiary`   | Border of an empty box.                               |
+| `--color-foreground-muted`     | Border of an empty box on hover, and the description. |
+| `--color-foreground-primary`   | The label and the focus ring.                         |
+| `--color-surface`, `--color-border` | Background of the box, and the card.             |
+| `--color-error`                | The invalid border.                                   |
+
+`<state>` is one of `brand`, `info`, `success`, `warning` or `error`. The `default` state uses `--color-snow` and `--color-eclipse`, inverted in dark mode.
+
+## FAQ
+
+### How do I use it as a controlled component?
+
+Pass `checked` and `onChange`, as with a native checkbox: `<Checkbox label='Remember me' checked={remember} onChange={(e) => setRemember(e.target.checked)} />`.
+
+### Why doesn't clicking an indeterminate box keep it mixed?
+
+A click checks or unchecks it, as with a native checkbox. Work out `indeterminate` from the children's state on each render.
+
+## Related
+
+<Cards>
+  <Card title='Switch' href='/base/switch' description='For settings that apply at once.' />
+  <Card title='Radio' href='/base/radio' description='For picking exactly one option.' />
+</Cards>

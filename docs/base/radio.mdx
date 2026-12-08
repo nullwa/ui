@@ -1,42 +1,154 @@
 ---
 title: Radio
-description: A form control that picks exactly one option from a set.
+description: Radio groups let people pick exactly one option from a short list.
 icon: CircleDot
 ---
 
 import { story } from '@/components/stories/radio.story'
 
-A radio picks one option from a set. Radios work as a group: wrap them in a `RadioGroup`, which gives them one `name` and one value.
-Each radio is a real `<input type='radio'>`, so clicks, the arrow keys, forms and screen readers work as they do natively.
-
-- `size`, `state`, `variant`, `placement` and `radius` set on the group are passed to every radio inside it. A prop set on a radio still wins.
-- The group renders with `role='radiogroup'`. Give it an `aria-label` that names the set.
-- The dot grows from the centre when picked. With reduced motion turned on, it appears at once.
-
 <story.WithControl />
-
-## Usage
 
 ```tsx
 import { Radio, RadioGroup } from '@/core/ui/radio'
-
-export function Example() {
-  return (
-    <RadioGroup aria-label='Plan' name='plan' defaultValue='pro'>
-      <Radio value='free' label='Free' />
-      <Radio value='pro' label='Pro' />
-      <Radio value='team' label='Team' />
-    </RadioGroup>
-  )
-}
 ```
 
-## Props
+## Overview
+
+A radio group shows every option at once and lets people pick one. Picking another option unpicks the first. Each radio is a real `<input type='radio'>`, so clicks, the arrow keys, forms and screen readers work as they do natively.
+
+`RadioGroup` gives its radios one `name` and one value, and passes its look down to them. A prop set on a radio wins over the group's.
+
+### When to use
+
+- When exactly one option must be picked, and seeing all of them helps people choose: a plan, a delivery method, a theme.
+- For two to about seven options.
+
+### When not to use
+
+- **When people can pick several options.** Use [Checkboxes](/base/checkbox).
+- **For a single on or off setting.** Use a [Switch](/base/switch) or a [Checkbox](/base/checkbox).
+- **For more than about seven options.** Use a select.
+- **To switch a view on the page**, such as day, week, month. Use a [Button Group](/base/button-group).
+
+## Anatomy
+
+| Part        | Component    | Notes                                                                 |
+| ----------- | ------------ | --------------------------------------------------------------------- |
+| Group       | `RadioGroup` | A `<div role='radiogroup'>`. Holds the name, the value and the shared look. |
+| Circle      | `Radio`      | Draws the state. A dot grows in its centre when picked.               |
+| Label       | `label`      | Names the option. The first letter is capitalized.                    |
+| Description | `description`| A muted line under the label, read out after it.                      |
+| Card        | `variant`    | With `variant='card'`, a bordered card around each option.            |
+
+## Examples
+
+### Basic
+
+`defaultValue` picks the first option. Always pick one, so the form never starts with nothing selected.
+
+<story.WithExample.Basic />
+
+### With descriptions
+
+Use `description` for the detail that helps people choose, such as the price or the delivery time.
+
+<story.WithExample.Descriptions />
+
+### Horizontal
+
+`orientation='horizontal'` sets the options in a row. Use it for two or three short options. Longer lists are easier to scan in a column.
+
+<story.WithExample.Horizontal />
+
+### Cards
+
+`variant='card'` makes each option a bordered card. The whole card picks the option, and the picked card takes the `state` colour as its border. Cards suit choices that need a description, such as plans.
+
+<story.WithExample.Cards />
+
+### Cards in a row
+
+Horizontal cards share the row equally. `placement='end'` puts the circle at the far edge.
+
+<story.WithExample.CardsInRow />
+
+### Controlled
+
+Pass `value` and `onValueChange` to keep the picked option in your own state.
+
+```tsx
+const [plan, setPlan] = useState('pro')
+
+<RadioGroup aria-label='Plan' value={plan} onValueChange={setPlan}>
+  <Radio value='free' label='Free' />
+  <Radio value='pro' label='Pro' />
+</RadioGroup>
+```
+
+### Colour states
+
+`state` sets the fill when picked. Set it on the group to colour every radio.
+
+<story.WithExample.States />
+
+### Sizes
+
+| Size | Circle | Text | Use for                         |
+| ---- | ------ | ---- | ------------------------------- |
+| `sm` | 14px   | 14px | Dense forms and tables.         |
+| `md` | 16px   | 16px | The default.                    |
+| `lg` | 20px   | 16px | Touch screens and large cards.  |
+
+<story.WithExample.Sizes />
+
+### Disabled
+
+`disabled` on a radio turns off one option. On the group, it turns off all of them. Say why an option is unavailable in its description.
+
+<story.WithExample.Disabled />
+
+## Content
+
+| Do                                          | Don't                                         |
+| ------------------------------------------- | --------------------------------------------- |
+| Options that don't overlap.                 | "Under 10" and "Under 50".                    |
+| A sensible option picked by default.        | Nothing picked, so the form can't be sent as is. |
+| Short labels, with detail in the description. | All the detail in the label.               |
+| A group name that asks the question: "Delivery". | No name, so screen readers read only the options. |
+
+## Behavior
+
+| State          | What happens                                                                 |
+| -------------- | ---------------------------------------------------------------------------- |
+| Hover          | The border of an empty circle darkens over 150ms. A picked one darkens its fill. |
+| Picked         | The circle fills with the `state` colour, and the dot grows from the centre in 160ms. |
+| Unpicked       | The dot shrinks back in 120ms.                                               |
+| Focus          | Keyboard focus draws a 2px ring, 2px outside the circle, or around the card. |
+| Disabled       | 60% opacity, a not-allowed cursor, and no clicks or focus.                   |
+| Invalid        | With `aria-invalid` on the radios, empty circles show the error border.      |
+| Reduced motion | The dot appears and disappears at once.                                      |
+
+## Accessibility
+
+| Key                        | Action                                                           |
+| -------------------------- | ---------------------------------------------------------------- |
+| `Tab`                      | Moves focus into the group, to the picked radio, and out of it.  |
+| `↓` `→`                    | Picks the next option.                                           |
+| `↑` `←`                    | Picks the previous option.                                       |
+| `Space`                    | Picks the focused option, if it isn't picked yet.                |
+
+- **Native inputs.** Each radio is a real `<input type='radio'>`, and radios with the same `name` work as one group.
+- **Name the group.** The group has `role='radiogroup'`. Give it an `aria-label`, or point `aria-labelledby` at a visible heading.
+- **Name each option.** The label names the radio. Without one, `aria-label` is required.
+- **Description.** `description` is linked with `aria-describedby`.
+
+## API
 
 ### RadioGroup
 
 | Prop            | Type                                                                  | Default      | Description                                             |
 | --------------- | --------------------------------------------------------------------- | ------------ | ------------------------------------------------------- |
+| `aria-label`    | `string`                                                              | none         | Names the group for screen readers.                     |
 | `name`          | `string`                                                              | generated    | Shared by every radio, and sent with the form.          |
 | `value`         | `string`                                                              | none         | The picked value, for a controlled group.               |
 | `defaultValue`  | `string`                                                              | none         | The value picked at first, for an uncontrolled group.   |
@@ -45,24 +157,53 @@ export function Example() {
 | `orientation`   | `'vertical' \| 'horizontal'`                                          | `'vertical'` | Stacks the radios, or sets them in a row.               |
 | `variant`       | `'default' \| 'card'`                                                 | `'default'`  | Plain radios, or a bordered card around each one.       |
 | `placement`     | `'start' \| 'end'`                                                    | `'start'`    | The circle before the label, or after it.               |
-| `state`         | `'default' \| 'brand' \| 'error' \| 'success' \| 'warning' \| 'info'` | `'default'`  | Fill colour when picked, and a picked card's border.    |
-| `size`          | `'sm' \| 'md' \| 'lg'`                                                | `'md'`       | Circle size: 14px, 16px, or 20px.                       |
+| `state`         | `'default' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'default'`  | Fill colour when picked, and a picked card's border.    |
+| `size`          | `'sm' \| 'md' \| 'lg'`                                                | `'md'`       | Circle size: 14px, 16px or 20px.                        |
 | `radius`        | `'none' \| 'sm' \| 'md' \| 'lg'`                                      | `'none'`     | Corner radius of the cards. The circle is always round. |
+| `className`     | `string`                                                              | none         | Extra classes for the group.                            |
 
-Every other `<div>` attribute is passed to the group element.
+Every other `<div>` attribute is passed to the group.
 
 ### Radio
 
 | Prop          | Type     | Default  | Description                                              |
 | ------------- | -------- | -------- | -------------------------------------------------------- |
 | `value`       | `string` | required | The value the group reports when this radio is picked.   |
-| `label`       | `string` | none     | Text beside the circle. The first letter is capitalized. |
+| `label`       | `string` | none     | Names the option. Leave it out only with `aria-label`.   |
+| `aria-label`  | `string` | none     | Accessible name. Required when `label` is left out.      |
 | `description` | `string` | none     | A muted line under the label.                            |
+| `disabled`    | `boolean`| `false`  | Turns off this option.                                   |
+| `className`   | `string` | none     | Extra classes for the root `<label>`.                    |
 
-A radio also takes `variant`, `placement`, `state`, `size` and `radius` to override the group. Every other attribute goes to the `<input>`, including `disabled` and `ref`.
+A radio also takes `variant`, `placement`, `state`, `size` and `radius`, to override the group. Every other attribute goes to the `<input>`, including `ref`.
 
-## Guidelines
+## Design tokens
 
-- Use radios when exactly one option must be picked. For options that are independent of each other, use checkboxes.
-- Pick a sensible default with `defaultValue`, so the form never starts with nothing selected.
-- Keep sets short. For more than about seven options, use a select.
+| Token                          | Used for                                                  |
+| ------------------------------ | --------------------------------------------------------- |
+| `--color-<state>`              | Fill and border of a picked circle, and a picked card's border. |
+| `--color-<state>-hover`        | Fill of a picked circle on hover.                         |
+| `--color-<state>-foreground`   | The dot.                                                  |
+| `--color-separator-tertiary`   | Border of an empty circle.                                |
+| `--color-foreground-muted`     | Border of an empty circle on hover, and the description.  |
+| `--color-foreground-primary`   | The label and the focus ring.                             |
+| `--color-surface`, `--color-border` | Background of the circle, and the card.              |
+
+`<state>` is one of `brand`, `info`, `success`, `warning` or `error`. The `default` state uses `--color-snow` and `--color-eclipse`, inverted in dark mode.
+
+## FAQ
+
+### Can I use a Radio without a RadioGroup?
+
+Yes, as a native radio: give radios that belong together the same `name`. The group is still the easier way, because it handles the name, the value and the shared look.
+
+### How do I let people clear their choice?
+
+A radio group can't be cleared, by design. Add an option such as "None", or use checkboxes.
+
+## Related
+
+<Cards>
+  <Card title='Checkbox' href='/base/checkbox' description='For picking any number of options.' />
+  <Card title='Button Group' href='/base/button-group' description='For switching a view on the page.' />
+</Cards>

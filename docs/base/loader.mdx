@@ -1,44 +1,118 @@
 ---
 title: Loader
-description: Pixel-grid loader with shimmer and elapsed time.
+description: Loaders show that long-running work is in progress, with a label and the time it has taken so far.
 icon: LoaderCircle
 ---
 
 import { story } from '@/components/stories/loader.story'
 
-A pixel-grid loader for long-running work (AI responses, exports, builds).
-It pairs an animated grid with a shimmering label and a live elapsed timer.
-
-- The timer is derived from the clock, not a counter, so it never drifts when the tab is busy.
-- It shows `12.3s` under a minute and `1m 12.3s` after.
-- Requires the `pixel-on` and `shimmer-text` keyframes in `global.css`.
-
 <story.WithControl />
-
-### How to use
-
-- Operations that take more than a few seconds and where elapsed time is useful feedback.
-- Streaming or background tasks with no known progress percentage.
 
 ```tsx
 import { Loader } from '@/core/ui/loader'
-;<Loader label='Generating' variant='drive' />
 ```
 
-### Props
+## Overview
 
-| Prop        | Type                           | Default      | Description                                             |
-| ----------- | ------------------------------ | ------------ | ------------------------------------------------------- |
-| `label`     | `string`                       | `'churning'` | Text shown next to the grid. The first letter is capitalized. |
-| `variant`   | `'drive' \| 'dots' \| 'orbit'` | `'drive'`    | Grid animation pattern.                                 |
-| `className` | `string`                       | none         | Merged onto the root element.                           |
+A loader tells people that work is under way when you can't say how long it will take: an AI response, an export, a build. Its animated grid shows the work is alive, the label says what is happening, and the timer shows how long it has been running.
 
-Other standard `div` attributes (such as `id` or `aria-label`) are passed through to the root element.
+### When to use
+
+- For work that takes more than a few seconds, with no known progress percentage.
+- For streaming or background tasks, where the elapsed time helps people decide whether to wait.
+
+### When not to use
+
+- **For a button's own action.** Set `loading` on the [Button](/base/button) instead.
+- **When you know the progress.** Show a progress bar with the percentage.
+- **For waits under a second.** Show nothing, or a skeleton of the content, so the page doesn't flash.
+
+## Anatomy
+
+| Part   | Prop      | Notes                                                                  |
+| ------ | --------- | ---------------------------------------------------------------------- |
+| Grid   | `variant` | A 3×3 grid of cells that light up in a pattern.                        |
+| Label  | `label`   | What is happening. A light sweeps across it. The first letter is capitalized. |
+| Timer  | none      | The time since the loader appeared: `12.3s`, then `1m 12.3s` after a minute. |
+
+## Examples
 
 ### Variants
 
-| Variant | Description                                                                     |
-| ------- | ------------------------------------------------------------------------------- |
-| `drive` | Square cells, chevron wavefront driving right. Two fronts are always in flight. |
-| `dots`  | Same wavefront with circular cells.                                             |
-| `orbit` | A comet lapping the grid perimeter.                                             |
+| Variant | Pattern                                                       | Cycle  |
+| ------- | ------------------------------------------------------------- | ------ |
+| `drive` | Square cells, a chevron-shaped wave moving right.             | 650ms  |
+| `dots`  | The same wave, with round cells.                              | 650ms  |
+| `orbit` | A light travelling around the edge of the grid.               | 950ms  |
+
+<story.WithExample.Variants />
+
+### Labels
+
+Say what is happening in a few words. Use the same verb people chose: "Exporting" after they clicked "Export".
+
+<story.WithExample.Labels />
+
+### In a card
+
+Put the loader where the result will appear, so people know where to look.
+
+<story.WithExample.InCard />
+
+## Content
+
+| Do                                 | Don't                           |
+| ---------------------------------- | ------------------------------- |
+| "Generating summary"               | "Loading..."                    |
+| "Exporting 1,240 rows"             | "Please wait"                   |
+| Present tense, without an ellipsis. | "Generating summary..."        |
+
+## Behavior
+
+| State          | What happens                                                                         |
+| -------------- | ------------------------------------------------------------------------------------ |
+| Appears        | The timer starts at `0.0s`. Remounting the loader starts it again.                   |
+| Running        | The grid and the label animate. The timer updates every 100ms, from the clock, so it doesn't drift when the tab is busy. |
+| Reduced motion | The grid and the label stop animating. The timer keeps counting.                     |
+
+## Accessibility
+
+- **Role.** The loader has `role='status'`, a polite live region. Some screen readers only announce changes inside a region that was already on the page, so for an important wait, also say it in a status message that is always present.
+- **Timer.** The timer is hidden from screen readers, because a value that changes every 100ms would be read without end.
+- **Motion.** With `prefers-reduced-motion`, the animations stop.
+- **When the work ends.** Remove the loader and show the result. If the result appears elsewhere on the page, move focus to it or announce it.
+
+## API
+
+| Prop        | Type                           | Default      | Description                                         |
+| ----------- | ------------------------------ | ------------ | --------------------------------------------------- |
+| `label`     | `string`                       | `'churning'` | What is happening. The first letter is capitalized. |
+| `variant`   | `'drive' \| 'dots' \| 'orbit'` | `'drive'`    | The grid's animation pattern.                       |
+| `className` | `string`                       | none         | Extra classes, merged with `tailwind-merge`.        |
+
+Every other `<div>` attribute is passed to the root element.
+
+## Design tokens
+
+| Token                        | Used for                                              |
+| ---------------------------- | ----------------------------------------------------- |
+| `--color-foreground-muted`   | The grid cells, the timer, and the label's base colour. |
+| `--color-foreground-primary` | The light that sweeps across the label.               |
+
+The animations need the `pixel-on` and `shimmer-text` keyframes in `global.css`.
+
+## FAQ
+
+### Can I hide the timer?
+
+Not with a prop. The timer is part of the component, because the elapsed time is what makes long waits bearable.
+
+### Why does the timer restart?
+
+It counts from when the loader mounts. If the loader is unmounted and mounted again, for example when its parent re-renders with a new `key`, it starts from zero.
+
+## Related
+
+<Cards>
+  <Card title='Button' href='/base/button' description='Use `loading` for an action started by a button.' />
+</Cards>

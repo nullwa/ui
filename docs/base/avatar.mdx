@@ -1,37 +1,139 @@
 ---
 title: Avatar
-description: A user image with initials or other fallback content.
+description: Avatars show a person, team or product as a small image, or as initials when there is no image.
 icon: CircleUser
 ---
 
 import { story } from '@/components/stories/avatar.story'
 
-A compact image for representing a person or other entity. If the image URL is
-missing or fails to load, the avatar displays the supplied fallback instead.
-
 <story.WithControl />
-
-### How to use
-
-- Use an image URL when one is available, and provide fallback text for cases where it is not.
-- Corners are sharp by default (`radius='none'`). Use `rounded` for profile pictures, or `sm`, `md` or `lg` for other entities.
 
 ```tsx
 import { Avatar } from '@/core/ui/avatar'
-;<Avatar src={IMAGE} alt='Wales Smith' fallback='WS' size='md' />
 ```
 
-### Props
+## Overview
 
-| Prop        | Type                     | Default     | Description                                                      |
-| ----------- | ------------------------ | ----------- | ---------------------------------------------------------------- |
-| `src`       | `string`                 | none        | Image URL. The fallback is shown if omitted or if loading fails. |
-| `alt`       | `string`                 | required    | Alternative text for the image.                                  |
-| `fallback`  | `string`                 | required    | Text displayed when there is no usable image.                    |
-| `size`      | `'sm' \| 'md' \| 'lg'`   | `'md'`      | Avatar dimensions: 28px, 32px, or 36px.                          |
-| `radius`    | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'` | `'none'` | Corner radius. `rounded` makes a circle.                         |
-| `className` | `string`                 | none        | Additional classes merged onto the root element.                 |
+An avatar helps people recognise who or what an item belongs to at a glance: the author of a comment, the members of a team, the owner of a project. It shows an image when one is available, and initials when it is not.
 
-Other standard `div` attributes (such as `id`, `title`, or `onClick`) are passed
-through to the root element, so they apply whether the image or the fallback is shown.
-While the image loads, the avatar shows its tinted background.
+### When to use
+
+- Next to a person's name, in comments, lists, tables and menus.
+- To show who is in a group, as a stack of avatars.
+- To represent a team, product or organization with its logo.
+
+### When not to use
+
+- **For decorative images or illustrations.** Use an `<img>`.
+- **For status or counts.** Use a [Badge](/base/badge).
+
+## Anatomy
+
+| Part      | Prop       | Notes                                                                                 |
+| --------- | ---------- | ------------------------------------------------------------------------------------- |
+| Container | none       | A tinted square. Its size comes from `size` and its corners from `radius`.            |
+| Image     | `src`      | Covers the container, cropped to fit. Shown while it loads and after it has loaded.   |
+| Fallback  | `fallback` | Centered text, usually initials. Shown when there is no `src`, or the image fails.     |
+
+## Examples
+
+### Initials
+
+With no `src`, the avatar shows `fallback`. Use one or two letters: the initials of the first and last name.
+
+<story.WithExample.Initials />
+
+### Image
+
+Pass the image URL to `src`. `fallback` is still required: it is shown if the image fails to load, and a new `src` gets a fresh attempt.
+
+<story.WithExample.Image />
+
+### Sizes
+
+| Size | Dimensions | Text | Use for                                         |
+| ---- | ---------- | ---- | ----------------------------------------------- |
+| `sm` | 28px       | 12px | Dense lists, tables and mentions inside text.   |
+| `md` | 32px       | 14px | The default for comments, menus and headers.    |
+| `lg` | 36px       | 16px | A person's row with name and email.             |
+
+<story.WithExample.Sizes />
+
+### Shape
+
+`radius` sets the shape. A common convention is `rounded` (a circle) for people and `md` for teams, products and organizations, so people can tell them apart.
+
+<story.WithExample.Radius />
+
+### Group
+
+Overlap avatars with negative spacing, and ring each one in the page colour so the edges stay clear. Show three or four, then a count of the rest.
+
+<story.WithExample.Group />
+
+### With a name
+
+When the name is shown beside the avatar, add `aria-hidden` to the avatar. Otherwise screen readers read the name twice.
+
+<story.WithExample.WithName />
+
+## Content
+
+| Do                                       | Don't                                    |
+| ---------------------------------------- | ---------------------------------------- |
+| Two initials: "SW" for Sam Wells.        | The full name, or more than two letters. |
+| `alt` with the person's name: "Sam Wells". | `alt` describing the photo: "Smiling man". |
+| A square image, at least twice the display size. | A wide image: it is cropped to the centre. |
+
+## Behavior
+
+| State          | What happens                                                                 |
+| -------------- | ---------------------------------------------------------------------------- |
+| Loading        | The tinted background shows until the image arrives.                         |
+| Image fails    | The fallback is shown. A different `src` is tried again.                     |
+| No `src`       | The fallback is shown at once.                                               |
+
+The avatar can't be selected or dragged, and isn't focusable. To make it open a profile, wrap it in a link or a button.
+
+## Accessibility
+
+- **Name.** `alt` is required. It is the image's alternative text, or the accessible name of the fallback (`role='img'`).
+- **Next to a visible name.** Add `aria-hidden` so the name isn't read twice.
+- **Interactive avatars.** Wrap the avatar in a link or button, and give that element the accessible name, such as "Open Sam Wells's profile".
+
+## API
+
+| Prop        | Type                                          | Default  | Description                                                         |
+| ----------- | --------------------------------------------- | -------- | ------------------------------------------------------------------- |
+| `alt`       | `string`                                      | required | The person or entity's name. Used as alt text and accessible name.  |
+| `fallback`  | `string`                                      | required | Text shown when there is no usable image, usually initials.         |
+| `src`       | `string`                                      | none     | Image URL.                                                          |
+| `size`      | `'sm' \| 'md' \| 'lg'`                        | `'md'`   | 28px, 32px or 36px square.                                          |
+| `radius`    | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'` | `'none'` | Corner radius. `rounded` makes a circle.                            |
+| `className` | `string`                                      | none     | Extra classes, merged with `tailwind-merge`.                        |
+
+Every other `<div>` attribute is passed to the root element, such as `id`, `title` and `aria-hidden`.
+
+## Design tokens
+
+| Token                        | Used for                          |
+| ---------------------------- | --------------------------------- |
+| `--color-default`            | The tinted background.            |
+| `--color-default-foreground` | The fallback text.                |
+
+## FAQ
+
+### Why is `fallback` required when I pass an image?
+
+Images fail: a deleted file, a slow network, a blocked domain. The fallback means the avatar is never empty.
+
+### How do I make an avatar clickable?
+
+Wrap it in a link or a button. The avatar itself is not interactive.
+
+## Related
+
+<Cards>
+  <Card title='Badge' href='/base/badge' description='Show a status or count next to an avatar.' />
+  <Card title='Button' href='/base/button' description='Wrap an avatar to make it open a menu or profile.' />
+</Cards>

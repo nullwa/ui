@@ -1,47 +1,180 @@
 ---
 title: Switch
-description: A control that turns a setting on or off at once.
+description: Switches turn a single setting on or off, and the change applies at once.
 icon: ToggleRight
 ---
 
 import { story } from '@/components/stories/switch.story'
 
-A switch turns a single setting on or off, and the change applies immediately.
-It wraps a real `<input type='checkbox' role='switch'>`, so clicks, the keyboard (Space) and forms work natively, and screen readers announce it as on or off.
-
-- Clicking the label or the description toggles the switch.
-- The knob slides across, and stretches toward its new side while you press it. With reduced motion turned on, it jumps and does not stretch.
-- Accepts every native `<input>` attribute, such as `name`, `checked`, `defaultChecked`, `onChange` and `disabled`.
-
 <story.WithControl />
-
-## Usage
 
 ```tsx
 import { Switch } from '@/core/ui/switch'
-
-export function Example() {
-  return <Switch label='Wi-Fi' defaultChecked />
-}
 ```
 
-## Props
+## Overview
+
+A switch works like a light switch: flip it, and the setting changes straight away, with no save button. It wraps a real `<input type='checkbox' role='switch'>`, so clicks, the keyboard and forms work natively, and screen readers announce it as on or off. Clicking the label or the description flips it too.
+
+### When to use
+
+- For a setting that applies as soon as it is changed: Wi-Fi, notifications, dark mode.
+- In settings pages, with one switch per setting.
+
+### When not to use
+
+- **When the change waits for a submit button.** Use a [Checkbox](/base/checkbox).
+- **To pick one of several options.** Use a [Radio](/base/radio) group.
+- **To start an action**, such as "Sync now". Use a [Button](/base/button).
+
+## Anatomy
+
+| Part        | Prop          | Notes                                                                 |
+| ----------- | ------------- | --------------------------------------------------------------------- |
+| Track       | none          | Grey when off, filled with the `state` colour when on.                |
+| Knob        | none          | Slides to the end of the track when on.                               |
+| Label       | `label`       | Names the setting. The first letter is capitalized.                   |
+| Description | `description` | A muted line under the label, read out after it.                      |
+| Card        | `variant`     | With `variant='card'`, a bordered card around all of the above.       |
+
+## Examples
+
+### Basic
+
+<story.WithExample.Basic />
+
+### With a description
+
+Use `description` to say what the setting does, or what changes when it is on.
+
+<story.WithExample.Description />
+
+### Settings list
+
+Cards with `placement='end'` put each switch at the far edge, lined up down the page, as in a phone's settings.
+
+<story.WithExample.Settings />
+
+### Controlled
+
+When turning the setting on calls your server, keep the value in state and update it when the request succeeds.
+
+```tsx
+const [enabled, setEnabled] = useState(false)
+
+<Switch label='Two-factor authentication' checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
+```
+
+### Colour states
+
+`state` sets the track colour when on. Use `default` or `brand` for most settings. Keep `error` for switches that turn on something risky.
+
+<story.WithExample.States />
+
+### Sizes
+
+| Size | Track    | Text | Use for                          |
+| ---- | -------- | ---- | -------------------------------- |
+| `sm` | 24×14px  | 14px | Dense lists and tables.          |
+| `md` | 28×16px  | 16px | The default.                     |
+| `lg` | 36×20px  | 16px | Touch screens and large cards.   |
+
+<story.WithExample.Sizes />
+
+### Corner radius
+
+`radius` rounds the track and the knob. `rounded` makes the familiar pill with a round knob.
+
+<story.WithExample.Radius />
+
+### Disabled
+
+`disabled` dims the switch and stops clicks and focus. Say why in the label or description, for example when a setting is managed by an administrator.
+
+<story.WithExample.Disabled />
+
+### Without a label
+
+When the purpose is clear from the layout, leave out `label` and pass an `aria-label`. TypeScript reports an error if both are missing.
+
+<story.WithExample.WithoutLabel />
+
+## Content
+
+| Do                                           | Don't                                     |
+| -------------------------------------------- | ----------------------------------------- |
+| Name the setting: "Wi-Fi".                   | Name the action: "Turn on Wi-Fi".         |
+| The same label whether on or off.            | A label that changes: "Wi-Fi is on".      |
+| A positive setting, so on means yes.         | "Disable notifications".                  |
+
+## Behavior
+
+| State          | What happens                                                                          |
+| -------------- | ------------------------------------------------------------------------------------- |
+| Hover          | An off track darkens over 150ms. An on track darkens its fill.                        |
+| Pressed        | The knob stretches toward the side it will move to, for 90ms.                         |
+| On or off      | The knob slides across in 180ms, and the track fills with the `state` colour.         |
+| Focus          | Keyboard focus draws a 2px ring, 2px outside the track, or around the card.           |
+| Disabled       | 60% opacity, a not-allowed cursor, and no clicks or focus.                            |
+| Invalid        | With `aria-invalid`, an off track shows the error border.                             |
+| Reduced motion | The knob jumps across, and doesn't stretch.                                           |
+
+## Accessibility
+
+| Key           | Action                               |
+| ------------- | ------------------------------------ |
+| `Tab`         | Moves focus to the next switch.      |
+| `Shift + Tab` | Moves focus to the previous one.     |
+| `Space`       | Turns the focused switch on or off.  |
+
+- **Role.** The input has `role='switch'`, so screen readers say "on" and "off" instead of "checked".
+- **Name.** The label names the switch. Without one, `aria-label` is required.
+- **Description.** `description` is linked with `aria-describedby`.
+- **Immediate effect.** If turning a switch on changes other parts of the page, make sure focus stays on the switch.
+
+## API
 
 | Prop          | Type                                                                  | Default     | Description                                                  |
 | ------------- | --------------------------------------------------------------------- | ----------- | ------------------------------------------------------------ |
-| `label`       | `string`                                                              | none        | Text beside the switch. The first letter is capitalized.     |
+| `label`       | `string`                                                              | none        | Names the setting. Leave it out only with `aria-label`.      |
+| `aria-label`  | `string`                                                              | none        | Accessible name. Required when `label` is left out.          |
 | `description` | `string`                                                              | none        | A muted line under the label.                                |
 | `variant`     | `'default' \| 'card'`                                                 | `'default'` | A plain switch, or a bordered card around it.                |
 | `placement`   | `'start' \| 'end'`                                                    | `'start'`   | The switch before the label, or after it.                    |
-| `state`       | `'default' \| 'brand' \| 'error' \| 'success' \| 'warning' \| 'info'` | `'default'` | Track colour when on, and the border of a card that is on.   |
-| `size`        | `'sm' \| 'md' \| 'lg'`                                                | `'md'`      | Track size: 24×14px, 28×16px, or 36×20px.                    |
+| `state`       | `'default' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'default'` | Track colour when on, and the border of a card that is on.   |
+| `size`        | `'sm' \| 'md' \| 'lg'`                                                | `'md'`      | Track size: 24×14px, 28×16px or 36×20px.                     |
 | `radius`      | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'`                         | `'none'`    | Corner radius of the track and knob. `rounded` makes a pill. |
-| `className`   | `string`                                                              | none        | Additional classes merged onto the root `<label>`.           |
+| `className`   | `string`                                                              | none        | Extra classes for the root `<label>`.                        |
 
-Every other attribute goes to the `<input>`, including `ref`.
+Every other attribute goes to the `<input>`, including `checked`, `defaultChecked`, `onChange`, `name`, `disabled` and `ref`.
 
-## Guidelines
+## Design tokens
 
-- Use a switch when the change applies at once, such as turning a setting on. For a choice that is confirmed later with a submit button, use a checkbox.
-- Name the setting, not the action: "Wi-Fi", not "Turn on Wi-Fi".
-- Keep the label the same in both positions. The switch shows whether it is on.
+| Token                          | Used for                                          |
+| ------------------------------ | ------------------------------------------------- |
+| `--color-<state>`              | The track when on, and the border of a card that is on. |
+| `--color-<state>-hover`        | The track when on, on hover.                      |
+| `--color-<state>-foreground`   | The knob when on.                                 |
+| `--color-separator-secondary`  | The track when off.                               |
+| `--color-separator-tertiary`   | The track when off, on hover.                     |
+| `--color-foreground-primary`   | The label and the focus ring.                     |
+| `--color-surface`, `--color-border` | The card.                                    |
+
+`<state>` is one of `brand`, `info`, `success`, `warning` or `error`. The `default` state uses `--color-snow` and `--color-eclipse`, inverted in dark mode. The knob is white when off.
+
+## FAQ
+
+### Should a switch be inside a form with a submit button?
+
+Usually not. People expect a switch to take effect at once. If the change waits for a submit button, use a checkbox.
+
+### What does the form send?
+
+Like a checkbox: the switch's `value` (or `on`) under its `name` when on, and nothing when off.
+
+## Related
+
+<Cards>
+  <Card title='Checkbox' href='/base/checkbox' description='For choices that are sent with a form.' />
+  <Card title='Radio' href='/base/radio' description='For picking one option from a set.' />
+</Cards>
