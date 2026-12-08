@@ -1,0 +1,225 @@
+---
+title: Input
+description: Inputs let people type a short value, such as a name, an email or a number.
+icon: TextCursorInput
+---
+
+import { story } from '@/components/stories/input.story'
+
+<story.WithControl />
+
+```tsx
+import { Input } from '@/core/ui/input'
+```
+
+## Overview
+
+An input is a single-line text field with its label, a hint and an error message. It wraps a real `<input>`, so every `type`, autofill, the keyboard and forms work natively. It has the same sizes and corners as a [Button](/base/button), so a field and a button line up in one row.
+
+### When to use
+
+- For short, free-form values: a name, an email, a password, a quantity.
+- In forms, one field per value.
+
+### When not to use
+
+- **For more than one line of text.** Use a Textarea.
+- **To pick from a short list of known options.** Use a [Radio](/base/radio) group or a Select.
+- **For yes or no.** Use a [Checkbox](/base/checkbox) or a [Switch](/base/switch).
+
+## Anatomy
+
+| Part        | Prop          | Notes                                                                       |
+| ----------- | ------------- | --------------------------------------------------------------------------- |
+| Label       | `label`       | Above the field. A red `*` is added when the field is `required`.           |
+| Prefix      | `prefix`      | An icon or text inside the field, before the value.                         |
+| Value       | none          | What the person types. `placeholder` shows an example while it is empty.    |
+| Suffix      | `suffix`      | An icon, text or small button inside the field, after the value.            |
+| Stepper     | `stepper`     | − and + buttons, on `type='number'` only.                                   |
+| Description | `description` | A muted hint under the field.                                               |
+| Message     | `error`       | Replaces the hint while the value is invalid.                               |
+
+## Examples
+
+### Basic
+
+<story.WithExample.Basic />
+
+### With a description
+
+Use `description` for the rule the value must follow, so people get it right the first time.
+
+<story.WithExample.Description />
+
+### Prefix and suffix
+
+`prefix` and `suffix` take any element: an icon, a unit, a protocol. Clicking them puts the cursor in the field.
+
+<story.WithExample.Affixes />
+
+### Number
+
+A `type='number'` field gets − and + buttons. They step by `step`, are disabled at `min` and `max`, and keep counting while held down. The arrow keys do the same from the keyboard. Pass `stepper={false}` to hide them.
+
+<story.WithExample.Number />
+
+### Validation
+
+The field uses the browser's own checks: `required`, `type='email'`, `minLength`, `min`, `max`, `pattern` and so on. Submit the form below empty, or with a short password.
+
+<story.WithExample.Validation />
+
+- A message appears after the person has typed in a field and left it, or tried to submit the form. Tabbing through an empty field shows nothing.
+- On submit, the first invalid field gets focus, and the browser's own bubble is replaced by the message under the field.
+- Once a message shows, it updates as the person types, and disappears as soon as the value is valid.
+- Resetting the form clears every message.
+
+### Your own rules
+
+`validate` gets the value and returns a message to block it, or nothing to accept it. The form treats its answer like any built-in check, so it also stops the submit.
+
+```tsx
+'use client'
+
+<Input label='Username' name='username' required validate={(value) => (/^[a-z0-9-]+$/.test(value) ? null : 'Use lowercase letters, numbers and dashes only.')} />
+```
+
+### Errors from the server
+
+Pass `error` to show a message from outside, such as the server's answer after a submit. It shows at once, and stays until you clear it.
+
+<story.WithExample.Error />
+
+```tsx
+const [error, setError] = useState<string>()
+
+<Input label='Username' name='username' error={error} onChange={() => setError(undefined)} />
+```
+
+### Loading
+
+`loading` shows a spinner in place of the suffix while a value is being checked, for example whether a username is free.
+
+<story.WithExample.Loading />
+
+### Variants
+
+`outline` is the default. `filled` has no border at rest, for fields on a busy page or inside a card.
+
+<story.WithExample.Variants />
+
+### Colour states
+
+`state` colours the border while the field is focused. `success`, `warning` and `info` colour it at rest too. An invalid field always shows the error colour, whatever its `state`.
+
+<story.WithExample.States />
+
+### Sizes
+
+| Size | Height | Text | Use for                          |
+| ---- | ------ | ---- | -------------------------------- |
+| `sm` | 28px   | 12px | Dense forms, filters and tables. |
+| `md` | 32px   | 14px | The default.                     |
+| `lg` | 36px   | 14px | Sign-in pages and touch screens. |
+
+<story.WithExample.Sizes />
+
+### Corner radius
+
+<story.WithExample.Radius />
+
+### Disabled
+
+`disabled` dims the field, label and all, and the value is not sent with the form. To show a value that can't be changed but must be sent, use `readOnly` instead.
+
+<story.WithExample.Disabled />
+
+## Content
+
+| Do                                                 | Don't                                            |
+| -------------------------------------------------- | ------------------------------------------------ |
+| A short label that names the value: "Email".       | A question: "What is your email?"                |
+| The rule in the description, before they type.    | The rule only in the error, after they fail.     |
+| An error that says how to fix it: "Use 8 characters or more." | An error that only blames: "Invalid password." |
+| A placeholder that shows an example.               | A placeholder in place of a label.               |
+
+## Behavior
+
+| State          | What happens                                                                          |
+| -------------- | ------------------------------------------------------------------------------------- |
+| Hover          | The border darkens over 150ms (`outline`), or the fill darkens (`filled`).            |
+| Focus          | The border takes the `state` colour and a soft 3px ring appears around the field.     |
+| Invalid        | The border turns red and the message replaces the description.                       |
+| Loading        | A spinner replaces the suffix. The field can still be typed in.                       |
+| Disabled       | 60% opacity, a not-allowed cursor, and no typing or focus.                            |
+| Stepper held   | One step at once, then a step every 60ms after 400ms, until released or at a bound.   |
+
+## Accessibility
+
+| Key                     | Action                                        |
+| ----------------------- | --------------------------------------------- |
+| `Tab`                   | Moves focus to the field.                     |
+| `Up` / `Down`           | On a number field, steps the value up or down. |
+| `Enter`                 | Submits the form.                             |
+
+- **Name.** The label is a real `<label>`. Without one, `aria-label` or `aria-labelledby` is required.
+- **Hint and message.** Both are linked with `aria-describedby`, so they are read after the label.
+- **Invalid.** An invalid field gets `aria-invalid`, and its message is announced when it appears.
+- **Required.** The `*` is hidden from screen readers. They announce "required" from the input itself.
+- **Stepper.** The − and + buttons aren't tab stops, because the arrow keys already do the same.
+
+## API
+
+| Prop          | Type                                                                  | Default     | Description                                                       |
+| ------------- | --------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------- |
+| `label`       | `string`                                                              | none        | Names the field. Leave it out only with `aria-label`.             |
+| `aria-label`  | `string`                                                              | none        | Accessible name. Required when `label` is left out.               |
+| `description` | `string`                                                              | none        | A hint under the field.                                           |
+| `error`       | `string`                                                              | none        | A message from outside. Shown at once, and marks the field invalid. |
+| `validate`    | `(value: string) => string \| null \| undefined`                      | none        | Your own rule. Return a message to block the value.               |
+| `prefix`      | `ReactNode`                                                           | none        | An icon or text before the value.                                 |
+| `suffix`      | `ReactNode`                                                           | none        | An icon, text or small button after the value.                    |
+| `loading`     | `boolean`                                                             | `false`     | A spinner in place of the suffix.                                 |
+| `stepper`     | `boolean`                                                             | `true`      | − and + buttons on a `type='number'` field.                       |
+| `variant`     | `'outline' \| 'filled'`                                               | `'outline'` | A bordered field, or a filled one without a border.               |
+| `state`       | `'default' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'default'` | The border colour on focus, and at rest for the last four.        |
+| `size`        | `'sm' \| 'md' \| 'lg'`                                                | `'md'`      | Height: 28, 32 or 36px, like a Button.                            |
+| `radius`      | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'`                         | `'none'`    | Corner radius. `rounded` makes a pill.                            |
+| `className`   | `string`                                                              | none        | Extra classes for the root, for example a width.                  |
+
+Every other attribute goes to the `<input>`, including `type`, `name`, `value`, `defaultValue`, `onChange`, `placeholder`, `required`, `min`, `max`, `step`, `pattern`, `autoComplete` and `ref`.
+
+## Design tokens
+
+| Token                          | Used for                                              |
+| ------------------------------ | ----------------------------------------------------- |
+| `--color-field-background`     | The `outline` field.                                  |
+| `--color-field-hover`          | The `filled` field on hover, and the stepper on hover. |
+| `--color-field-focus`          | The `filled` field while focused.                     |
+| `--color-field-foreground`     | The value.                                            |
+| `--color-field-placeholder`    | The placeholder.                                      |
+| `--color-separator-tertiary`   | The border at rest.                                   |
+| `--color-foreground-muted`     | The border on hover, the prefix, suffix and hint.     |
+| `--color-<state>`              | The border on focus, and its ring at 20%.             |
+| `--color-error-alt-foreground` | The message and the `*`.                              |
+
+## FAQ
+
+### Why doesn't the message show while I type the first time?
+
+Telling people a value is wrong before they have finished typing it is noisy. The message waits until they leave the field or submit. After that, it follows every keystroke, so it disappears the moment the value is right.
+
+### Can I pass `validate` from a server component?
+
+No. Functions can't be passed from a server component to a client one. Put the form in a file that starts with `'use client'`, or use the built-in checks such as `pattern`, which are plain attributes.
+
+### How do I add a clear or show-password button?
+
+Pass a button as the `suffix`. It is kept clickable, and clicking the rest of the field still focuses the input.
+
+## Related
+
+<Cards>
+  <Card title='Button' href='/base/button' description='The same sizes and corners, to sit beside a field.' />
+  <Card title='Checkbox' href='/base/checkbox' description='For yes or no values in a form.' />
+</Cards>
