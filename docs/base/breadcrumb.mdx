@@ -1,0 +1,182 @@
+---
+title: Breadcrumb
+description: Breadcrumbs show where a page sits in the site, with a link to each level above it.
+icon: ChevronsRight
+---
+
+import { story } from '@/components/stories/breadcrumb.story'
+
+<story.WithControl />
+
+```tsx
+import { Breadcrumb } from '@/core/ui/breadcrumb'
+```
+
+## Overview
+
+A breadcrumb is a trail from the top of the site down to the current page. Every level above the current page is a link, so people can jump back up in one click. Long trails collapse their middle levels into a "…" button; clicking it shows them in place.
+
+### When to use
+
+- In sites and apps with three or more levels of pages, such as docs, file browsers and settings.
+- Above the page title, so people see where they are before they read.
+
+### When not to use
+
+- **In flat sites** with one or two levels. The navigation already shows where people are.
+- **As a step indicator** for a checkout or a wizard. Steps are an order of tasks, not a place in the site.
+- **As the only navigation.** It shows the path to this page, not the rest of the site.
+
+## Anatomy
+
+| Part         | Prop        | Notes                                                              |
+| ------------ | ----------- | ------------------------------------------------------------------ |
+| Level        | `items`     | A link to a page above the current one.                            |
+| Current page | `items`     | The last item. Never a link, marked with `aria-current='page'`.    |
+| Separator    | `separator` | A chevron, a slash or your own element. Hidden from screen readers. |
+| More button  | `maxItems`  | The "…" button that stands in for the collapsed levels.            |
+| Icon         | `icon`      | An optional icon before a label, usually a home icon on the first. |
+
+## Examples
+
+### Basic
+
+<story.WithExample.Basic />
+
+### Collapsed
+
+With more levels than `maxItems` (4 by default), the middle collapses into "…". Hover it to see the hidden labels, and click it to show them in place. Keyboard focus moves to the first level that appeared.
+
+<story.WithExample.Collapsed />
+
+### Choosing what stays visible
+
+`itemsBefore` (1 by default) and `itemsAfter` (2 by default, the current page included) set how many levels stay on each side of "…". A trail only collapses when it would hide at least two levels.
+
+<story.WithExample.KeepMore />
+
+### With an icon
+
+<story.WithExample.WithIcon />
+
+### Separators
+
+<story.WithExample.Separators />
+
+### Sizes
+
+<story.WithExample.Sizes />
+
+### Long labels
+
+Labels longer than 192px are cut with an ellipsis. The full label shows on hover.
+
+<story.WithExample.LongLabels />
+
+### Custom labels
+
+`label` takes any element, such as an avatar for a workspace or a badge for a beta page. Text labels are cut at 192px; an element keeps its own layout. Give the item a `title` too: it becomes the hover title, and names the level in the "…" button's list of hidden levels.
+
+<story.WithExample.CustomLabels />
+
+A level with an `href` is a link, so its label must not contain buttons or other links. For an interactive label, such as a workspace menu, leave out `href`.
+
+### Navigating with Next.js
+
+Links are plain `<a>` elements by default, which load a new page. Pass `linkAs={Link}` from `next/link`, or any router's link component, to navigate on the client.
+
+Breadcrumb is a client component, and a server component can't pass a component to it. Set `linkAs` from a client component, such as the one that builds your page header:
+
+```tsx
+'use client'
+
+import Link from 'next/link'
+import { Breadcrumb, type BreadcrumbItem } from '@/core/ui/breadcrumb'
+
+export function PageBreadcrumb({ items }: { items: BreadcrumbItem[] }) {
+  return <Breadcrumb linkAs={Link} items={items} />
+}
+```
+
+## Content
+
+| Do                                                  | Don't                                         |
+| --------------------------------------------------- | --------------------------------------------- |
+| Use each page's own title as its label.             | Shorten or rename levels in the breadcrumb.   |
+| Start at the top of the site, or of the app section. | Start somewhere in the middle.               |
+| End with the current page.                          | Link the current page to itself.              |
+
+## Behavior
+
+| State           | What happens                                                                      |
+| --------------- | --------------------------------------------------------------------------------- |
+| Hover a level   | The muted label turns to the primary text colour over 150ms.                       |
+| Hover "…"       | A soft background, and a tooltip listing the hidden levels.                        |
+| Click "…"       | The hidden levels appear in place, each fading in and sliding 4px over 200ms. Focus moves to the first one. |
+| Too long a trail | The levels wrap onto a second line.                                               |
+| Focus           | Keyboard focus draws a 2px ring, 2px outside the level or the button.              |
+| Reduced motion  | Revealed levels fade in without the slide.                                         |
+
+## Accessibility
+
+| Key             | Action                                       |
+| --------------- | -------------------------------------------- |
+| `Tab`           | Moves to the next level or the "…" button.   |
+| `Enter`         | Follows the focused link, or presses "…".    |
+| `Space`         | Presses the "…" button.                      |
+
+- **Landmark.** The breadcrumb is a `<nav>` named "Breadcrumb", so screen reader users can jump to it. Pass `aria-label` to rename it.
+- **List.** The levels are an ordered list, so screen readers announce how many there are.
+- **Current page.** The last level has `aria-current='page'`.
+- **Separators.** Hidden from screen readers.
+- **More button.** Named "Show 3 more levels", with the count of hidden levels.
+
+## API
+
+| Prop          | Type                                     | Default        | Description                                                       |
+| ------------- | ---------------------------------------- | -------------- | ----------------------------------------------------------------- |
+| `items`       | `BreadcrumbItem[]`                       | required       | The levels, from the top of the site down to the current page.    |
+| `maxItems`    | `number`                                 | `4`            | The most levels shown before the middle collapses into "…".       |
+| `itemsBefore` | `number`                                 | `1`            | Levels kept at the start when collapsed.                          |
+| `itemsAfter`  | `number`                                 | `2`            | Levels kept at the end when collapsed, the current page included. |
+| `separator`   | `'chevron' \| 'slash' \| ReactNode`      | `'chevron'`    | What sits between levels.                                         |
+| `size`        | `'sm' \| 'md'`                           | `'md'`         | Text size: 14px or 16px.                                          |
+| `linkAs`      | `ElementType`                            | `'a'`          | The element or component used for links, such as `Link`.         |
+| `aria-label`  | `string`                                 | `'Breadcrumb'` | The name of the navigation landmark.                              |
+| `className`   | `string`                                 | none           | Extra classes for the `<nav>`.                                    |
+
+Every other attribute goes to the `<nav>`.
+
+### BreadcrumbItem
+
+| Field   | Type        | Description                                                  |
+| ------- | ----------- | ------------------------------------------------------------ |
+| `label` | `ReactNode` | The level's name, usually the page title. Text or any element. |
+| `title` | `string`    | Plain text for the hover title and the "…" list. Defaults to `label` when it is a string. |
+| `href`  | `string`    | Where the level links to. Ignored on the last item.          |
+| `icon`  | `ReactNode` | An optional icon before the label.                           |
+
+## Design tokens
+
+| Token                          | Used for                                            |
+| ------------------------------ | --------------------------------------------------- |
+| `--color-foreground-muted`     | Levels above the current page, and the separators.  |
+| `--color-foreground-primary`   | The current page, hovered levels and the focus ring. |
+| `--color-surface-secondary`    | The "…" button on hover.                            |
+
+## FAQ
+
+### Why can't I pass `linkAs` from a server component?
+
+Breadcrumb is a client component, because the "…" button keeps state. React can't send a component, such as `Link`, from the server to a client component. Pass it from a client component instead, as in [Navigating with Next.js](#navigating-with-nextjs). Plain `<a>` links work everywhere.
+
+### Does it collapse again after navigating?
+
+Yes. Each page renders its breadcrumb collapsed. Expanding only lasts until the next page.
+
+## Related
+
+<Cards>
+  <Card title='Button' href='/base/button' description='For actions, not navigation.' />
+  <Card title='Tooltip' href='/base/tooltip' description='For naming icon-only controls.' />
+</Cards>
