@@ -1,0 +1,210 @@
+---
+title: Slider
+description: One bar for three jobs. Show progress, pick a value, or pick a range.
+icon: SlidersHorizontal
+---
+
+import { story } from '@/components/stories/slider.story'
+
+<story.WithControl />
+
+```tsx
+import { Slider } from '@/core/ui/slider'
+```
+
+## Overview
+
+Progress bars, sliders and range pickers all draw the same thing: a track with a filled part. `Slider` draws it once, and `mode` decides what it does:
+
+| `mode`     | What it does                                    | Role          |
+| ---------- | ----------------------------------------------- | ------------- |
+| `slider`   | One handle, to pick a value. The default.       | `slider`      |
+| `range`    | Two handles, to pick a span between them.       | `slider` × 2  |
+| `progress` | Read-only. Shows how far a task has come.       | `progressbar` |
+
+All three share the same label row, sizes, corners and colour states, so a progress bar and a slider on one page match.
+
+### When to use
+
+- **`slider`** for a value where the rough position matters more than the exact number, such as volume or brightness.
+- **`range`** to filter between two bounds, such as a price or a date span.
+- **`progress`** for work that takes more than a second or two, such as an upload or an export.
+
+### When not to use
+
+- **For an exact number,** such as an age or a quantity. Use an [Input](/base/input) with `type='number'`.
+- **For a few named options.** Use a [Radio](/base/radio) group.
+- **For a short wait with nothing to measure.** Use a [Loader](/base/loader).
+
+## Anatomy
+
+| Part    | Prop                  | Notes                                                                 |
+| ------- | --------------------- | --------------------------------------------------------------------- |
+| Label   | `label`               | Above the track. Names the control.                                   |
+| Value   | `showValue`, `format` | At the end of the label row: "64%", "40", "€200 – €800".              |
+| Track   | none                  | The full span from `min` to `max`.                                    |
+| Fill    | `state`               | The chosen part, in the state colour.                                 |
+| Handles | none                  | One for `slider`, two for `range`, none for `progress`.               |
+| Marks   | `marks`               | Notches on the track, with optional captions under it.                |
+
+## Examples
+
+### Slider
+
+Drag the handle, click anywhere on the track, or use the arrow keys.
+
+<story.WithExample.Basic />
+
+### Range
+
+Two handles that can't pass each other. `minDistance` keeps them apart, here by €50. `format` writes the numbers, here as euros.
+
+<story.WithExample.Range />
+
+### Progress
+
+`mode='progress'` is read-only. By default the value is shown as a percentage of `max`. Pass `format` to show the value itself, as with the storage bar below.
+
+<story.WithExample.Progress />
+
+### Unknown length
+
+Leave out `value` when you can't measure the work. The bar sweeps across until you pass one.
+
+<story.WithExample.Indeterminate />
+
+### Marks
+
+`marks` puts notches on the track. Give a mark a `label` to caption it. With `step` set to the same interval, the handle snaps to each mark.
+
+<story.WithExample.Marks />
+
+### Controlled
+
+`onValueChange` fires on every move. `onValueCommit` fires once, when the handle is let go or a key is pressed, so use it to save or to fetch filtered results.
+
+```tsx
+const [price, setPrice] = useState<[number, number]>([200, 800])
+
+<Slider mode='range' label='Price' value={price} onValueChange={setPrice} onValueCommit={(v) => fetchResults(v)} max={1000} />
+```
+
+To update a progress bar, pass the new `value` as the work advances.
+
+```tsx
+<Slider mode='progress' label='Uploading' value={uploaded} max={fileSize} showValue />
+```
+
+### Colour states
+
+`state` colours the fill and the handles.
+
+<story.WithExample.States />
+
+### Sizes
+
+| Size | Track | Handle | Use for                         |
+| ---- | ----- | ------ | ------------------------------- |
+| `sm` | 4px   | 14px   | Dense panels and tables.        |
+| `md` | 6px   | 16px   | The default.                    |
+| `lg` | 8px   | 20px   | Touch screens and media players. |
+
+<story.WithExample.Sizes />
+
+### Corner radius
+
+`rounded` makes a pill track and round handles.
+
+<story.WithExample.Radius />
+
+### Disabled
+
+<story.WithExample.Disabled />
+
+### In a form
+
+`name` sends the value with the form. A range sends two fields with the same name, the lower first. On the server, read them with `formData.getAll('budget')`.
+
+<story.WithExample.Form />
+
+## Behavior
+
+| State          | What happens                                                                         |
+| -------------- | ------------------------------------------------------------------------------------ |
+| Hover          | A soft halo in the state colour appears around the handle.                           |
+| Click on track | The nearest handle glides to that point in 150ms.                                    |
+| Drag           | The handle follows the pointer exactly, and grows a little while held.               |
+| Focus          | Keyboard focus draws a 2px ring, 2px outside the handle.                             |
+| Progress       | The fill grows to each new value over 300ms.                                         |
+| Unknown length | A bar sweeps across the track every 1.4s.                                            |
+| Disabled       | 60% opacity, a not-allowed cursor, and the handles can't be moved or focused.        |
+| Reduced motion | Nothing glides. An unknown-length bar is shown as a still, faded full bar.           |
+
+## Accessibility
+
+| Key                       | Action                                 |
+| ------------------------- | -------------------------------------- |
+| `Right` / `Up`            | Increases the value by one `step`.     |
+| `Left` / `Down`           | Decreases the value by one `step`.     |
+| `Shift` + arrow, `Page Up` / `Page Down` | Moves by a tenth of the track. |
+| `Home` / `End`            | Moves to `min` or `max`.               |
+| `Tab`                     | Moves to the next handle.              |
+
+- **Handles** have `role='slider'` with their value, minimum and maximum. `aria-valuetext` reads the formatted value, such as "€200".
+- **Range handles** are named "minimum" and "maximum" after the label, such as "Price, minimum". Each handle's limits are the other handle's value.
+- **Progress** has `role='progressbar'`. With no value, it is marked busy and has no `aria-valuenow`, as the spec asks.
+- **Name.** The label names the control. Without one, `aria-label` is required.
+
+## API
+
+| Prop            | Type                                                                  | Default     | Description                                                    |
+| --------------- | --------------------------------------------------------------------- | ----------- | -------------------------------------------------------------- |
+| `mode`          | `'slider' \| 'range' \| 'progress'`                                   | `'slider'`  | One handle, two handles, or read-only progress.                |
+| `label`         | `string`                                                              | none        | Names the control. Leave it out only with `aria-label`.        |
+| `aria-label`    | `string`                                                              | none        | Accessible name. Required when `label` is left out.            |
+| `value`         | `number` (slider, progress), `[number, number]` (range)               | none        | The value, when you control it. Progress without one loops.    |
+| `defaultValue`  | `number` (slider), `[number, number]` (range)                         | `min`, or `[min, max]` | The value at first.                                 |
+| `onValueChange` | `(value) => void`                                                     | none        | Every change, in the same shape as `value`.                    |
+| `onValueCommit` | `(value) => void`                                                     | none        | Once, when the handle is let go or a key is pressed.           |
+| `min`           | `number`                                                              | `0`         | The start of the track.                                        |
+| `max`           | `number`                                                              | `100`       | The end of the track.                                          |
+| `step`          | `number`                                                              | `1`         | The value snaps to multiples of it, from `min`.                |
+| `minDistance`   | `number`                                                              | `0`         | Range only: the smallest gap between the handles.              |
+| `marks`         | `(number \| { value: number; label?: string })[]`                     | none        | Notches on the track, with optional captions.                  |
+| `showValue`     | `boolean`                                                             | `false`     | Shows the value at the end of the label row.                   |
+| `format`        | `Intl.NumberFormatOptions`                                            | none        | How numbers are written: currency, units, compact.             |
+| `locale`        | `string`                                                              | `'en-US'`   | The locale numbers are written in.                             |
+| `name`          | `string`                                                              | none        | Sends the value with a form.                                   |
+| `disabled`      | `boolean`                                                             | `false`     | Dims the control and stops it from moving.                     |
+| `state`         | `'default' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'default'` | The colour of the fill and the handles.                        |
+| `size`          | `'sm' \| 'md' \| 'lg'`                                                | `'md'`      | Track height and handle size.                                  |
+| `radius`        | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'`                         | `'none'`    | Corner radius of the track and the handles.                    |
+| `className`     | `string`                                                              | none        | Extra classes for the root, for example a width.               |
+
+## Design tokens
+
+| Token                          | Used for                                          |
+| ------------------------------ | ------------------------------------------------- |
+| `--color-<state>`              | The fill, the handle border and its halo at 20%.  |
+| `--color-separator-secondary`  | The empty track.                                  |
+| `--color-foreground-primary`   | The label and the focus ring.                     |
+| `--color-foreground-muted`     | The value, the mark captions and the marks.       |
+
+`<state>` is one of `brand`, `info`, `success`, `warning` or `error`. The `default` state uses `--color-eclipse`, and `--color-snow` in dark mode. Handles are white.
+
+## FAQ
+
+### Why is the locale fixed to `en-US`?
+
+The page is first drawn on the server, which doesn't know the reader's language. If the server and the browser wrote a number differently, React would report a mismatch. Pass `locale` to write numbers your way.
+
+### Can I show the value on the handle while dragging?
+
+Not built in. Put the value next to the control with `showValue`, so a finger doesn't cover it.
+
+## Related
+
+<Cards>
+  <Card title='Input' href='/base/input' description='For typing an exact number.' />
+  <Card title='Loader' href='/base/loader' description='For a short wait with nothing to measure.' />
+</Cards>

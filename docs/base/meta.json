@@ -3,5 +3,5 @@
   "defaultOpen": true,
   "collapsible": true,
   "icon": "Component",
-  "pages": ["accordion", "avatar", "badge", "breadcrumb", "button", "button-group", "loader", "checkbox", "radio", "input", "select", "switch", "textarea", "tooltip"]
+  "pages": ["accordion", "avatar", "badge", "breadcrumb", "button", "button-group", "loader", "checkbox", "radio", "input", "select", "slider", "switch", "textarea", "tooltip"]
 }
