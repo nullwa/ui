@@ -40,10 +40,16 @@ const Tooltip: FC<Props> = ({ content, children, side = 'top', align = 'center',
     let y: number
     if (vertical) {
       y = finalSide === 'top' ? t.top - b.height - GAP : t.bottom + GAP
-      x = align === 'start' ? t.left : align === 'end' ? t.right - b.width : t.left + t.width / 2 - b.width / 2
+      x =
+        align === 'start' ? t.left
+        : align === 'end' ? t.right - b.width
+        : t.left + t.width / 2 - b.width / 2
     } else {
       x = finalSide === 'left' ? t.left - b.width - GAP : t.right + GAP
-      y = align === 'start' ? t.top : align === 'end' ? t.bottom - b.height : t.top + t.height / 2 - b.height / 2
+      y =
+        align === 'start' ? t.top
+        : align === 'end' ? t.bottom - b.height
+        : t.top + t.height / 2 - b.height / 2
     }
     // keep the bubble inside the window
     x = clamp(x, EDGE, vw - b.width - EDGE)
@@ -144,26 +150,9 @@ const Tooltip: FC<Props> = ({ content, children, side = 'top', align = 'center',
   const onFocus = (e: FocusEvent) => (e.target as HTMLElement).matches(':focus-visible') && show()
 
   return (
-    <span
-      ref={wrapper}
-      data-slot='tooltip-trigger'
-      className={tm('inline-flex w-fit', triggerClassName)}
-      onPointerEnter={onPointerEnter}
-      onPointerLeave={scheduleHide}
-      onPointerDown={hide}
-      onFocus={onFocus}
-      onBlur={hide}>
+    <span ref={wrapper} data-slot='tooltip-trigger' className={tm('inline-flex w-fit', triggerClassName)} onPointerEnter={onPointerEnter} onPointerLeave={scheduleHide} onPointerDown={hide} onFocus={onFocus} onBlur={hide}>
       {children}
-      <span
-        ref={bubble}
-        id={id}
-        role='tooltip'
-        popover='manual'
-        data-slot='tooltip'
-        onPointerEnter={() => clearTimeout(closeTimer.current)}
-        onPointerLeave={scheduleHide}
-        className={tm(styles({ radius }), className)}
-        {...rest}>
+      <span ref={bubble} id={id} role='tooltip' popover='manual' data-slot='tooltip' onPointerEnter={() => clearTimeout(closeTimer.current)} onPointerLeave={scheduleHide} className={tm(styles({ radius }), className)} {...rest}>
         {content}
         {arrow && <span aria-hidden='true' className={ARROW} />}
       </span>

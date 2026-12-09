@@ -102,7 +102,12 @@ const Slider: FC<Props> = (props) => {
     const v = valueAt(e.clientX)
     const [a, b] = latest.current
     // the handle nearest the press; when both sit on one spot, the side pressed decides
-    const index = !isRange ? 0 : v < a ? 0 : v > b ? 1 : Math.abs(v - a) <= Math.abs(v - b) ? 0 : 1
+    const index =
+      !isRange ? 0
+      : v < a ? 0
+      : v > b ? 1
+      : Math.abs(v - a) <= Math.abs(v - b) ? 0
+      : 1
     active.current = index
     e.currentTarget.setPointerCapture(e.pointerId)
     setDragging(true)
@@ -155,7 +160,12 @@ const Slider: FC<Props> = (props) => {
 
   // ─── the readout: "64%", "40", or "20 – 80" ─────────────────────────────────
   const progressValue = typeof value === 'number' ? value : null
-  const readout = isProgress ? (progressValue === null ? null : format ? show(progressValue) : `${Math.round(ratio(progressValue) * 100)}%`) : values.map(show).join(' – ')
+  const readout =
+    isProgress ?
+      progressValue === null ? null
+      : format ? show(progressValue)
+      : `${Math.round(ratio(progressValue) * 100)}%`
+    : values.map(show).join(' – ')
 
   const header = (label || showValue) && (
     <div className={tm('flex items-baseline justify-between gap-3', size === 'sm' ? 'text-sm' : 'text-base')}>
@@ -185,7 +195,7 @@ const Slider: FC<Props> = (props) => {
           className={track({ size, radius })}>
           <div
             ref={fillRef}
-            className={tm(fill({ state }), 'inset-y-0 start-0', indeterminate ? 'w-2/5 motion-reduce:w-full motion-reduce:opacity-40' : 'motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-out')}
+            className={tm(fill({ state }), 'inset-y-0 inset-s-0', indeterminate ? 'w-2/5 motion-reduce:w-full motion-reduce:opacity-40' : 'motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-out')}
             style={indeterminate ? undefined : { width: `${ratio(progressValue!) * 100}%` }}
           />
         </div>
@@ -205,18 +215,13 @@ const Slider: FC<Props> = (props) => {
     <div data-slot='slider' data-mode={mode} data-disabled={disabled || undefined} className={tm('flex w-full flex-col gap-2 data-disabled:opacity-60', className)} {...rest}>
       {header}
 
-      <div
-        ref={trackRef}
-        data-dragging={dragging || undefined}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-        className={area({ size, disabled: !!disabled })}>
+      <div ref={trackRef} data-dragging={dragging || undefined} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} className={area({ size, disabled: !!disabled })}>
         <div className={track({ size, radius })}>
           {/* one handle fills from the track's edge, a range from handle to handle; it glides on a click, but sticks to the pointer while dragging */}
-          <div className={tm(fill({ state }), 'inset-y-0 motion-safe:transition-[left,width] motion-safe:duration-150 motion-safe:ease-out in-data-dragging:transition-none')}
-            style={isRange ? { left: centre(from), width: `calc(${centre(to)} - ${centre(from)})` } : { left: 0, width: centre(to) }} />
+          <div
+            className={tm(fill({ state }), 'inset-y-0 motion-safe:transition-[left,width] motion-safe:duration-150 motion-safe:ease-out in-data-dragging:transition-none')}
+            style={isRange ? { left: centre(from), width: `calc(${centre(to)} - ${centre(from)})` } : { left: 0, width: centre(to) }}
+          />
         </div>
 
         {markList.map((m) => (
@@ -231,8 +236,19 @@ const Slider: FC<Props> = (props) => {
             }}
             role='slider'
             tabIndex={disabled ? -1 : 0}
-            aria-labelledby={label ? (isRange ? `${labelId} ${id}-thumb-${i}` : labelId) : undefined}
-            aria-label={label ? undefined : isRange ? `${ariaLabel}, ${i === 0 ? 'minimum' : 'maximum'}` : ariaLabel}
+            aria-labelledby={
+              label ?
+                isRange ?
+                  `${labelId} ${id}-thumb-${i}`
+                : labelId
+              : undefined
+            }
+            aria-label={
+              label ? undefined
+              : isRange ?
+                `${ariaLabel}, ${i === 0 ? 'minimum' : 'maximum'}`
+              : ariaLabel
+            }
             aria-valuemin={isRange && i === 1 ? values[0] : min}
             aria-valuemax={isRange && i === 0 ? values[1] : max}
             aria-valuenow={v}
@@ -258,7 +274,15 @@ const Slider: FC<Props> = (props) => {
             (m) =>
               m.label && (
                 // the end captions line up with the track's ends instead of hanging past them
-                <span key={m.value} className={tm('absolute whitespace-nowrap', m.value > min && m.value < max && '-translate-x-1/2')} style={m.value <= min ? { left: 0 } : m.value >= max ? { right: 0 } : { left: centre(m.value) }}>
+                <span
+                  key={m.value}
+                  className={tm('absolute whitespace-nowrap', m.value > min && m.value < max && '-translate-x-1/2')}
+                  style={
+                    m.value <= min ? { left: 0 }
+                    : m.value >= max ?
+                      { right: 0 }
+                    : { left: centre(m.value) }
+                  }>
                   {m.label}
                 </span>
               )
@@ -329,14 +353,14 @@ type Props = Base &
 /** every prop of every mode, as optional: what the body reads */
 type AllProps = Omit<Base, 'label' | 'aria-label'> &
   Interactive & {
-    mode?: 'progress' | 'slider' | 'range'
-    label?: string
+    'mode'?: 'progress' | 'slider' | 'range'
+    'label'?: string
     'aria-label'?: string
-    value?: number | [number, number] | null
-    defaultValue?: number | [number, number]
-    onValueChange?: (value: never) => void
-    onValueCommit?: (value: never) => void
-    minDistance?: number
+    'value'?: number | [number, number] | null
+    'defaultValue'?: number | [number, number]
+    'onValueChange'?: (value: never) => void
+    'onValueCommit'?: (value: never) => void
+    'minDistance'?: number
   }
 
 // consts
@@ -354,7 +378,12 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
  * from it to `max`, and a range given to a slider keeps its first value. Every value is kept within the track.
  */
 const toList = (v: number | number[] | null | undefined, range: boolean, min: number, max: number): number[] => {
-  const list = (Array.isArray(v) ? v : typeof v === 'number' ? [v] : []).filter((n) => Number.isFinite(n)).map((n) => clamp(n, min, max))
+  const list = (
+    Array.isArray(v) ? v
+    : typeof v === 'number' ? [v]
+    : [])
+    .filter((n) => Number.isFinite(n))
+    .map((n) => clamp(n, min, max))
   if (!range) return [list[0] ?? min]
   if (list.length >= 2) return [Math.min(list[0], list[1]), Math.max(list[0], list[1])]
   if (list.length === 1) return list[0] < max ? [list[0], max] : [min, list[0]]

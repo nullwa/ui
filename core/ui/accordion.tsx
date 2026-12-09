@@ -53,7 +53,10 @@ const Accordion: FC<Props> = ({ type = 'single', value, defaultValue, onValueCha
     if (target.dataset.slot !== 'accordion-trigger' || target.closest('[data-slot=accordion]') !== root) return
     const triggers = [...root.querySelectorAll<HTMLButtonElement>('[data-slot=accordion-trigger]:not(:disabled)')].filter((t) => t.closest('[data-slot=accordion]') === root)
     const at = triggers.indexOf(target as HTMLButtonElement)
-    const next = e.key === 'Home' ? 0 : e.key === 'End' ? triggers.length - 1 : (at + (e.key === 'ArrowDown' ? 1 : -1) + triggers.length) % triggers.length
+    const next =
+      e.key === 'Home' ? 0
+      : e.key === 'End' ? triggers.length - 1
+      : (at + (e.key === 'ArrowDown' ? 1 : -1) + triggers.length) % triggers.length
     e.preventDefault()
     triggers[next]?.focus()
   }
@@ -99,7 +102,11 @@ const AccordionItem: FC<ItemProps> = ({ value, title, description, prefix, disab
             <span className='font-medium text-foreground-primary first-letter:uppercase'>{title}</span>
             {description && <span className='text-sm font-normal text-foreground-muted'>{description}</span>}
           </span>
-          <span className='flex h-lh shrink-0 items-center text-foreground-muted transition-colors duration-120 group-hover/trigger:text-foreground-primary'>{indicator === 'plus' ? <Plus /> : <Chevron />}</span>
+          <span className='flex h-lh shrink-0 items-center text-foreground-muted transition-colors duration-120 group-hover/trigger:text-foreground-primary'>
+            {indicator === 'plus' ?
+              <Plus />
+            : <Chevron />}
+          </span>
         </button>
       </Heading>
 
@@ -177,10 +184,21 @@ type Shared = Look & {
 const AccordionContext = createContext<Shared | null>(null)
 
 // functions
-const toList = (value: string | string[] | null | undefined): string[] => (value == null ? [] : Array.isArray(value) ? value : [value])
+const toList = (value: string | string[] | null | undefined): string[] =>
+  value == null ? []
+  : Array.isArray(value) ? value
+  : [value]
 
 const Chevron = () => (
-  <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true' className='size-4 motion-safe:transition-transform motion-safe:duration-220 motion-safe:ease-out group-data-open/item:rotate-180'>
+  <svg
+    viewBox='0 0 16 16'
+    fill='none'
+    stroke='currentColor'
+    strokeWidth='1.5'
+    strokeLinecap='round'
+    strokeLinejoin='round'
+    aria-hidden='true'
+    className='size-4 motion-safe:transition-transform motion-safe:duration-220 motion-safe:ease-out group-data-open/item:rotate-180'>
     <path d='m4 6 4 4 4-4' />
   </svg>
 )
