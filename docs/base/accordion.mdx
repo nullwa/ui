@@ -1,0 +1,196 @@
+---
+title: Accordion
+description: Accordions stack headings that each show or hide a section of content.
+icon: ChevronsUpDown
+---
+
+import { story } from '@/components/stories/accordion.story'
+
+<story.WithControl />
+
+```tsx
+import { Accordion, AccordionItem } from '@/core/ui/accordion'
+```
+
+## Overview
+
+An accordion keeps a long page short: people scan the headings and open only what they need. `Accordion` holds which items are open and sets the look; each `AccordionItem` is one heading and its content.
+
+Each heading is a real `<button>` inside an `<h3>`, so it works with the keyboard and screen readers, and a closed panel is `inert`, so nothing inside it can be focused.
+
+### When to use
+
+- For FAQs, help pages and long settings pages.
+- When people need one or two sections out of many, not all of them.
+
+### When not to use
+
+- **When people need to read everything,** such as terms they must accept. Show the text.
+- **To switch between views of the same thing.** Use tabs.
+- **For a single section.** One heading with hidden content is easy to miss; show it, or use a link.
+
+## Anatomy
+
+| Part        | Prop          | Notes                                                                 |
+| ----------- | ------------- | --------------------------------------------------------------------- |
+| Item        | `value`       | One heading and its panel. `value` names it for `defaultValue`.       |
+| Prefix      | `prefix`      | An icon before the title.                                             |
+| Title       | `title`       | The heading. Text or any element. The first letter is capitalized.    |
+| Description | `description` | A muted line under the title, always visible.                        |
+| Indicator   | `indicator`   | A chevron that turns, or a plus that becomes a minus.                 |
+| Panel       | `children`    | The content, shown when the item is open.                             |
+
+## Examples
+
+### Basic
+
+One item open at a time. Opening another closes the first; clicking the open one closes it.
+
+<story.WithExample.Basic />
+
+### Several open at once
+
+`type='multiple'` lets people keep several items open, to compare them.
+
+<story.WithExample.Multiple />
+
+### Card
+
+`variant='card'` puts the items in one bordered box. Add `description` for a summary people can read without opening the item, and `prefix` for an icon.
+
+<story.WithExample.Card />
+
+### Separated
+
+`variant='separated'` makes each item its own card. Here with `indicator='plus'`.
+
+<story.WithExample.Separated />
+
+### Indicator placement
+
+`placement='start'` puts the indicator before the title, as in a file tree. The content lines up under the title.
+
+<story.WithExample.Placement />
+
+### Always one open
+
+With `collapsible={false}`, the open item can't be closed, only replaced by another. Use it for steps, where something should always be showing.
+
+<story.WithExample.AlwaysOpen />
+
+### Custom titles and disabled items
+
+`title` takes any element, such as a [Badge](/base/badge). `disabled` dims an item and keeps it closed.
+
+<story.WithExample.CustomTitle />
+
+### Controlled
+
+Keep the open item in state to open it from elsewhere, for example from a link on the page. A single accordion passes one value or `null`; a multiple one passes a list.
+
+```tsx
+const [open, setOpen] = useState<string | null>('shipping')
+
+<Accordion value={open} onValueChange={setOpen}>…</Accordion>
+```
+
+### Sizes
+
+| Size | Title | Row padding | Use for                         |
+| ---- | ----- | ----------- | ------------------------------- |
+| `sm` | 12px  | 10px        | Sidebars and dense panels.      |
+| `md` | 14px  | 14px        | The default.                    |
+| `lg` | 16px  | 18px        | FAQs and marketing pages.       |
+
+<story.WithExample.Sizes />
+
+## Content
+
+| Do                                                      | Don't                                         |
+| ------------------------------------------------------- | --------------------------------------------- |
+| Titles people would search for: "Can I return an item?" | Vague titles: "More information".             |
+| Short panels, a paragraph or two.                       | A whole page inside one item.                 |
+| Put what everyone needs outside the accordion.         | Hide the one thing every reader looks for.    |
+
+## Behavior
+
+| State          | What happens                                                                         |
+| -------------- | ------------------------------------------------------------------------------------ |
+| Hover          | The indicator darkens. In `card` and `separated`, the row is tinted too.             |
+| Open           | The panel grows to its height in 220ms and fades in; the chevron turns over.         |
+| Close          | The panel shrinks in 160ms, a little faster than it opened.                          |
+| Focus          | Keyboard focus draws a 2px ring just inside the row.                                 |
+| Disabled       | 60% opacity, a not-allowed cursor, and the item can't be opened.                     |
+| Reduced motion | Panels open and close at once, and the icon doesn't animate.                         |
+
+## Accessibility
+
+| Key                  | Action                                         |
+| -------------------- | ---------------------------------------------- |
+| `Tab`                | Moves to the next heading, or into an open panel. |
+| `Enter` or `Space`   | Opens or closes the focused item.              |
+| `Down` / `Up`        | Moves to the next or previous heading.         |
+| `Home` / `End`       | Moves to the first or last heading.            |
+
+- **Headings.** Titles are `<h3>` by default. Set `headingLevel` so they fit the page's outline.
+- **State.** Each heading has `aria-expanded` and `aria-controls`, and each panel is a `region` named by its heading.
+- **Closed panels** are `inert`: their links and fields are skipped by `Tab` until the item is opened.
+- **Always one open.** With `collapsible={false}`, the open heading is announced as unavailable, since clicking it does nothing.
+
+## API
+
+### Accordion
+
+| Prop            | Type                                                        | Default     | Description                                                   |
+| --------------- | ----------------------------------------------------------- | ----------- | ------------------------------------------------------------- |
+| `type`          | `'single' \| 'multiple'`                                    | `'single'`  | One item open at a time, or any number.                       |
+| `value`         | `string \| null` (single), `string[]` (multiple)            | none        | The open item or items, when you control them.                |
+| `defaultValue`  | `string \| null` (single), `string[]` (multiple)            | none        | The items open at first.                                      |
+| `onValueChange` | `(value) => void`                                           | none        | Called with the new value, in the same shape as `value`.      |
+| `collapsible`   | `boolean`                                                   | `true`      | Single only: whether the open item can be closed.             |
+| `variant`       | `'default' \| 'card' \| 'separated'`                        | `'default'` | Lines between rows, one box, or one card per item.            |
+| `size`          | `'sm' \| 'md' \| 'lg'`                                      | `'md'`      | Text size and padding.                                        |
+| `radius`        | `'none' \| 'sm' \| 'md' \| 'lg'`                            | `'none'`    | Corner radius of the box or the cards.                        |
+| `placement`     | `'end' \| 'start'`                                          | `'end'`     | The indicator after the title, or before it.                  |
+| `indicator`     | `'chevron' \| 'plus'`                                       | `'chevron'` | A chevron that turns, or a plus that becomes a minus.         |
+| `headingLevel`  | `2 \| 3 \| 4 \| 5 \| 6`                                     | `3`         | The heading level of every title.                             |
+| `className`     | `string`                                                    | none        | Extra classes for the root, for example a width.              |
+
+### AccordionItem
+
+| Prop          | Type        | Default   | Description                                       |
+| ------------- | ----------- | --------- | ------------------------------------------------- |
+| `title`       | `ReactNode` | none      | The heading. Required.                            |
+| `value`       | `string`    | generated | Names the item for `value` and `defaultValue`.    |
+| `description` | `ReactNode` | none      | A muted line under the title.                     |
+| `prefix`      | `ReactNode` | none      | An icon before the title.                         |
+| `disabled`    | `boolean`   | `false`   | Dims the item and keeps it closed.                |
+| `children`    | `ReactNode` | none      | The content of the panel.                         |
+
+## Design tokens
+
+| Token                          | Used for                                            |
+| ------------------------------ | --------------------------------------------------- |
+| `--color-separator`            | The lines between rows in `default`.                |
+| `--color-border`               | The box, the cards and the lines inside the box.    |
+| `--color-surface`              | The box and the cards.                              |
+| `--color-surface-secondary`    | Rows on hover, in `card` and `separated`.           |
+| `--color-foreground-primary`   | Titles, and the indicator on hover.                 |
+| `--color-foreground-muted`     | The content, descriptions, prefix and indicator.    |
+
+## FAQ
+
+### Can I put an accordion inside another?
+
+Yes. The arrow keys only move between the headings of the same accordion. Keep it to two levels; deeper ones are hard to follow.
+
+### Is the content in the page when an item is closed?
+
+Yes. It is rendered and only hidden, so search engines read it. It is `inert` while closed, so browser find-in-page skips it.
+
+## Related
+
+<Cards>
+  <Card title='Breadcrumb' href='/base/breadcrumb' description='Shows where a page sits, and collapses long trails.' />
+  <Card title='Tooltip' href='/base/tooltip' description='A short hint on hover or focus.' />
+</Cards>
