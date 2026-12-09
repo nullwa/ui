@@ -1,45 +1,104 @@
-# docs
+<p align="center">
+  <img src="public/brand/byrsa-logo-brand.png" alt="BYRSA logo" width="72" />
+</p>
 
-This is a Next.js application generated with
-[Create Fumadocs](https://github.com/fuma-nama/fumadocs).
+<h1 align="center">BYRSA</h1>
 
-Run development server:
+<p align="center">
+  React components and design tokens for BYRSA interfaces.<br />
+  Semantic colour tokens, a 14px type scale, and light and dark themes from one file.
+</p>
+
+---
+
+## Components
+
+Each component is a single file in [`core/ui`](core/ui). Copy the file and it works, with nothing else to install from this repo beyond the shared setup below.
+
+| Component    | What it does                                                                  |
+| ------------ | ----------------------------------------------------------------------------- |
+| Accordion    | Headings that show or hide sections. One or several open, three looks.        |
+| Avatar       | An image for a person, team or product, with initials when there is none.     |
+| Badge        | A short label or count, in every colour state.                                |
+| Breadcrumb   | Where a page sits. Long trails collapse and expand on click.                  |
+| Button       | Solid, filled, outline, ghost and link, with icons and a loading state.       |
+| Button group | Joins buttons into one control, and shares their size, state and variant.     |
+| Checkbox     | Animated tick and dash, an indeterminate state, and a card layout.            |
+| Input        | Prefix and suffix, number stepper, and the browser's own form validation.     |
+| Loader       | Shows long-running work in progress, with a label and the time taken so far.  |
+| Radio        | One choice from a set, as a list or as cards.                                 |
+| Slider       | Progress bar, slider and range picker in one component.                       |
+| Switch       | An on/off setting that applies at once.                                       |
+| Tooltip      | A short hint for any element, on hover or keyboard focus.                     |
+
+Every component takes the same props for its look, so they line up on a page:
+
+- `state`: `default`, `brand`, `info`, `success`, `warning` or `error`.
+- `size`: `sm`, `md` or `lg`. Fields and buttons share heights: 28, 32 and 36px.
+- `radius`: `none` (the default), `sm`, `md`, `lg`, and `rounded` where it fits.
+
+They are built on native elements (`<button>`, `<input>`, `role='slider'`…), work with the keyboard and screen readers, and respect reduced motion.
+
+## Using a component in your project
+
+The components need React 19, Tailwind CSS v4, and these two packages:
 
 ```bash
-npm run dev
-# or
-pnpm dev
-# or
-yarn dev
+npm install class-variance-authority tailwind-merge
 ```
 
-Open http://localhost:3000 with your browser to see the result.
+Then copy three things:
 
-## Explore
+1. **The tokens.** [`styles/theme.css`](styles/theme.css) defines the colours, type scale and dark theme. Import it after Tailwind in your global CSS.
+2. **The class helper.** [`core/utils/tw-merge.ts`](core/utils/tw-merge.ts), which every component imports from `@/core/utils/tw-merge`. Keep that path, or change the import.
+3. **The component.** Any file from [`core/ui`](core/ui).
 
-In the project, you can see:
+```tsx
+import { Button } from '@/core/ui/button'
 
-- `lib/source.ts`: Code for content source adapter, [`loader()`](https://fumadocs.dev/docs/headless/source-api) provides the interface to access your content.
-- `lib/layout.shared.tsx`: Shared options for layouts, optional but preferred to keep.
+<Button label='Save changes' state='brand' />
+```
 
-| Route                     | Description                                            |
-| ------------------------- | ------------------------------------------------------ |
-| `app/(home)`              | The route group for your landing page and other pages. |
-| `app/docs`                | The documentation layout and pages.                    |
-| `app/api/search/route.ts` | The Route Handler for search.                          |
+Every component starts with `'use client'`, so it can be imported straight into a Next.js server component. The Loader also needs the `pixel-on` and `shimmer-text` keyframes from [`styles/global.css`](styles/global.css).
 
-### Fumadocs MDX
+## Running the docs
 
-Collections are defined with the [Macro API](https://fumadocs.dev/docs/mdx/macro) in `lib/source.ts`.
+The docs site is built with [Next.js](https://nextjs.org) and [Fumadocs](https://fumadocs.dev). Every component page has a live playground, examples with their code, and the full API.
 
-Read the [Introduction](https://fumadocs.dev/docs/mdx) for further details.
+```bash
+npm install
+npm run dev
+```
 
-## Learn More
+Open http://localhost:3000.
 
-To learn more about Next.js and Fumadocs, take a look at the following
-resources:
+| Script                | What it does                          |
+| --------------------- | ------------------------------------- |
+| `npm run dev`         | Starts the docs with hot reload.      |
+| `npm run build`       | Builds the site for production.       |
+| `npm run start`       | Serves the production build.          |
+| `npm run types:check` | Generates route types and runs `tsc`. |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js
-  features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-- [Fumadocs](https://fumadocs.dev) - learn about Fumadocs
+Set `NEXT_PUBLIC_SITE_URL` in production, so social preview images get absolute URLs.
+
+> The playground's controls are read from the components' TypeScript types once, when the dev server starts. After changing a component's props, restart the dev server to see the new controls.
+
+## Project structure
+
+| Path                                     | What it holds                                                   |
+| ---------------------------------------- | --------------------------------------------------------------- |
+| [`core/ui`](core/ui)                     | The components, one file each.                                  |
+| [`core/utils`](core/utils)               | `tm()`, the Tailwind class merger, and `cva` for variants.      |
+| [`styles`](styles)                       | `theme.css` (tokens), `global.css` (keyframes), `overrides.css`. |
+| [`docs`](docs)                           | The docs pages, in MDX. `docs/base` has one page per component. |
+| [`components/stories`](components/stories) | The playground and examples for each component.               |
+| [`components`](components)               | Docs-only pieces: the landing page, colour swatches, previews.  |
+| [`app`](app)                             | The Next.js app: docs routes, search, social images, icons.     |
+| [`public/brand`](public/brand)           | The BYRSA logo, in colour and mono.                             |
+
+## Adding a component
+
+1. **Write it in one file** in `core/ui`, so it can be copied alone. Use `cva` for its variants, with `state`, `size` and `radius` like the others, and `radius: 'none'` by default.
+2. **Export its parts by name** (`Accordion` and `AccordionItem`), not as `Accordion.Item`: Next.js server components can't read properties of a client component.
+3. **Add a story** in `components/stories/<name>.story.tsx`, with `defineStory` from `@/lib/story`. Examples render on the server, so they can't use hooks or pass functions.
+4. **Add a docs page** in `docs/base/<name>.mdx`, and list it in `docs/base/meta.json`.
