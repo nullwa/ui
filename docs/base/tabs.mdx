@@ -1,0 +1,209 @@
+---
+title: Tabs
+description: Tabs switch between views of the same thing, showing one at a time.
+icon: PanelsTopLeft
+---
+
+import { story } from '@/components/stories/tabs.story'
+
+<story.WithControl />
+
+```tsx
+import { Tabs, Tab } from '@/core/ui/tabs'
+```
+
+## Overview
+
+Tabs split one subject into views that people move between without leaving the page: a project's overview, its activity and its settings. `Tabs` draws the row of tabs and shows one panel at a time. Each `Tab` gives its tab a label and holds the panel shown when it is chosen.
+
+When the chosen tab changes, an indicator slides from the old tab to the new one, and the new panel fades in.
+
+### When to use
+
+- For views of the same subject that people compare or move between.
+- For settings split into sections.
+- As a filter over one list, with tabs that have no panel.
+
+### When not to use
+
+- **For steps people go through in order.** Use a stepper, so they can't skip ahead.
+- **For content people need to read all of.** Show it on the page, one section after another.
+- **To move to another page.** Use links in the navigation. Tabs change the view, not the URL.
+
+## Anatomy
+
+| Part      | Prop                | Notes                                                 |
+| --------- | ------------------- | ----------------------------------------------------- |
+| Row       | `variant`, `size`   | The tablist. Scrolls sideways when it doesn't fit.    |
+| Tab       | `label`             | Text or any element. The first letter is capitalized. |
+| Prefix    | `prefix`            | An icon before the label.                             |
+| Suffix    | `suffix`            | A count or a badge after the label.                   |
+| Indicator | `state`             | Marks the chosen tab, and slides to the next one.     |
+| Panel     | `children` of `Tab` | Shown while its tab is chosen.                        |
+
+## Examples
+
+### Basic
+
+Click a tab, or Tab to the row and use the arrow keys. The row is one Tab stop: `Tab` again moves into the panel.
+
+<story.WithExample.Basic />
+
+### Segment
+
+`variant='segment'` puts the tabs in a tray, with a tile that slides to the chosen one. Use it for 2 to 4 short options, such as a billing period.
+
+<story.WithExample.Segment />
+
+### Pill
+
+`variant='pill'` fills the chosen tab with the state colour. A tab with no children has no panel, which suits filters over one list. Read the choice with `onValueChange`.
+
+<story.WithExample.Pill />
+
+### Icons and counts
+
+`prefix` puts an icon before the label, and `suffix` a count or a [Badge](/base/badge) after it.
+
+<story.WithExample.Icons />
+
+### Full width
+
+`fullWidth` shares the row's width equally between the tabs.
+
+<story.WithExample.FullWidth />
+
+### Vertical
+
+`orientation='vertical'` puts the tabs down the side and the panel beside them. The up and down arrow keys move between them. Disabled tabs are skipped.
+
+<story.WithExample.Vertical />
+
+### Controlled
+
+Keep the chosen tab in state to change it from elsewhere, for example from the URL.
+
+```tsx
+const [tab, setTab] = useState('overview')
+
+<Tabs value={tab} onValueChange={setTab} aria-label='Project'>…</Tabs>
+```
+
+### Colour states
+
+`state` colours the underline and the pill. The segment's tile is always the surface colour.
+
+<story.WithExample.States />
+
+### Sizes
+
+| Size | Tab height (underline, pill) | Text | Use for                  |
+| ---- | ---------------------------- | ---- | ------------------------ |
+| `sm` | 32px, 28px                   | 12px | Inside cards and panels. |
+| `md` | 36px, 32px                   | 14px | The default.             |
+| `lg` | 40px, 36px                   | 14px | Page-level sections.     |
+
+A segment tray keeps the size's height, 28, 32 or 36px, with its tabs one step shorter inside.
+
+<story.WithExample.Sizes />
+
+### Overflow
+
+When the tabs don't fit, the row scrolls sideways with no scrollbar, and the chosen tab scrolls into view.
+
+<story.WithExample.Overflow />
+
+## Content
+
+| Do                                     | Don't                                           |
+| -------------------------------------- | ----------------------------------------------- |
+| One or two words: "Activity".          | Sentences: "See the recent activity".           |
+| Nouns for views, all of the same kind. | A mix of nouns and actions: "Overview", "Edit". |
+| 2 to 7 tabs.                           | A dozen tabs; use a select or a side menu.      |
+
+## Behavior
+
+| State          | What happens                                                                           |
+| -------------- | -------------------------------------------------------------------------------------- |
+| Hover          | The label darkens. A pill tab is tinted.                                               |
+| Chosen         | The indicator slides and resizes to the new tab in 200ms. The panel fades in in 150ms. |
+| Focus          | Keyboard focus draws a 2px ring just inside the tab, and around a focused panel.       |
+| Disabled       | 50% opacity and a not-allowed cursor. The arrow keys skip it.                          |
+| Overflow       | The row scrolls sideways, and the chosen tab scrolls into view.                        |
+| Reduced motion | The indicator jumps, and the panel appears at once.                                    |
+
+## Accessibility
+
+| Key                                       | Action                                               |
+| ----------------------------------------- | ---------------------------------------------------- |
+| `Tab`                                     | Moves to the chosen tab, then into its panel.        |
+| `Right` / `Left` (`Down` / `Up` vertical) | Moves to the next or previous tab, wrapping round.   |
+| `Home` / `End`                            | Moves to the first or last tab.                      |
+| `Enter` / `Space`                         | Chooses the focused tab, with `activation='manual'`. |
+
+- **Roles.** The row is a `tablist`, each tab a `tab` with `aria-selected`, and each panel a `tabpanel` named by its tab.
+- **Activation.** By default the arrow keys show each panel as they reach its tab. If a panel is slow to load, use `activation='manual'`, so people can move along the row and choose with `Enter`.
+- **Name.** Name the row with `aria-label`, such as "Project" or "Account settings".
+- **Panels** can take focus, so a panel with no links or fields can still be reached and read.
+
+## API
+
+### Tabs
+
+| Prop            | Type                                                                  | Default        | Description                                                               |
+| --------------- | --------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------- |
+| `children`      | `<Tab>` elements                                                      | none           | The tabs. Only `Tab` elements, directly inside.                           |
+| `value`         | `string`                                                              | none           | The chosen tab, when you control it.                                      |
+| `defaultValue`  | `string`                                                              | first enabled  | The tab chosen at first.                                                  |
+| `onValueChange` | `(value: string) => void`                                             | none           | Called with the newly chosen tab.                                         |
+| `variant`       | `'underline' \| 'segment' \| 'pill'`                                  | `'underline'`  | A line under the tab, a tile in a tray, or a filled pill.                 |
+| `state`         | `'default' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'default'`    | The colour of the underline and the pill.                                 |
+| `size`          | `'sm' \| 'md' \| 'lg'`                                                | `'md'`         | Tab height and text size.                                                 |
+| `radius`        | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'`                         | `'none'`       | Corners of the pill and the segment's tile. The tray is one step rounder. |
+| `orientation`   | `'horizontal' \| 'vertical'`                                          | `'horizontal'` | Tabs in a row, or down the side.                                          |
+| `activation`    | `'auto' \| 'manual'`                                                  | `'auto'`       | Whether the arrow keys show panels, or only move focus.                   |
+| `fullWidth`     | `boolean`                                                             | `false`        | The tabs share the row's width.                                           |
+| `aria-label`    | `string`                                                              | none           | Names the row for screen readers.                                         |
+| `listClassName` | `string`                                                              | none           | Extra classes for the row of tabs.                                        |
+| `className`     | `string`                                                              | none           | Extra classes for the root.                                               |
+
+### Tab
+
+| Prop        | Type        | Default | Description                                      |
+| ----------- | ----------- | ------- | ------------------------------------------------ |
+| `value`     | `string`    | none    | Names the tab. Required.                         |
+| `label`     | `ReactNode` | none    | The tab's text, or any element. Required.        |
+| `prefix`    | `ReactNode` | none    | An icon before the label.                        |
+| `suffix`    | `ReactNode` | none    | A count or badge after the label.                |
+| `disabled`  | `boolean`   | `false` | Shown, but can't be chosen.                      |
+| `children`  | `ReactNode` | none    | The panel. Leave it out for a tab with no panel. |
+| `className` | `string`    | none    | Extra classes for the panel.                     |
+
+## Design tokens
+
+| Token                        | Used for                                             |
+| ---------------------------- | ---------------------------------------------------- |
+| `--color-separator`          | The underline's base line.                           |
+| `--color-surface-secondary`  | The segment's tray, and a pill on hover.             |
+| `--color-surface`            | The segment's tile.                                  |
+| `--color-<state>`            | The underline and the chosen pill.                   |
+| `--color-<state>-foreground` | The label on a chosen pill.                          |
+| `--color-foreground-muted`   | Labels at rest.                                      |
+| `--color-foreground-primary` | Labels on hover and when chosen, and the focus ring. |
+
+## FAQ
+
+### Why must `Tab` be directly inside `Tabs`?
+
+`Tabs` reads each `Tab`'s props to draw the row and the panels. A `Tab` wrapped in your own component isn't seen. To build the tabs from data, map over it inside `Tabs`.
+
+### Are hidden panels still on the page?
+
+Yes. Every panel is rendered and the others are hidden, so a form in a hidden tab keeps what was typed in it.
+
+## Related
+
+<Cards>
+  <Card title='Accordion' href='/base/accordion' description='For sections people open one by one, down the page.' />
+  <Card title='Button group' href='/base/button-group' description='For actions side by side, not views.' />
+</Cards>
