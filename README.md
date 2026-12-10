@@ -25,7 +25,7 @@ Each component is a single file in [`core/ui`](core/ui). Copy the file and it wo
 | Button group | Joins buttons into one control, and shares their size, state and variant.     |
 | Checkbox     | Animated tick and dash, an indeterminate state, and a card layout.            |
 | Input        | Prefix and suffix, number stepper, and the browser's own form validation.     |
-| Loader       | Shows long-running work in progress, with a label and the time taken so far.  |
+| Loader       | A small animated grid, or a label with the time taken so far.                 |
 | Radio        | One choice from a set, as a list or as cards.                                 |
 | Slider       | Progress bar, slider and range picker in one component.                       |
 | Switch       | An on/off setting that applies at once.                                       |
@@ -59,7 +59,7 @@ import { Button } from '@/core/ui/button'
 <Button label='Save changes' state='brand' />
 ```
 
-Every component starts with `'use client'`, so it can be imported straight into a Next.js server component. The Loader also needs the `pixel-on` and `shimmer-text` keyframes from [`styles/global.css`](styles/global.css).
+Every component starts with `'use client'`, so it can be imported straight into a Next.js server component.
 
 ## Running the docs
 
@@ -89,7 +89,7 @@ Set `NEXT_PUBLIC_SITE_URL` in production, so social preview images get absolute 
 | ---------------------------------------- | --------------------------------------------------------------- |
 | [`core/ui`](core/ui)                     | The components, one file each.                                  |
 | [`core/utils`](core/utils)               | `tm()`, the Tailwind class merger, and `cva` for variants.      |
-| [`styles`](styles)                       | `theme.css` (tokens), `global.css` (keyframes), `overrides.css`. |
+| [`styles`](styles)                       | `theme.css` (tokens), `global.css` (docs styles), `overrides.css`. |
 | [`docs`](docs)                           | The docs pages, in MDX. `docs/base` has one page per component. |
 | [`components/stories`](components/stories) | The playground and examples for each component.               |
 | [`components`](components)               | Docs-only pieces: the landing page, colour swatches, previews.  |

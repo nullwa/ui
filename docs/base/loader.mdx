@@ -1,6 +1,6 @@
 ---
 title: Loader
-description: Loaders show that long-running work is in progress, with a label and the time it has taken so far.
+description: Loaders show that work is in progress, as a small animated grid, or with a label and the time it has taken so far.
 icon: LoaderCircle
 ---
 
@@ -14,7 +14,7 @@ import { Loader } from '@/core/ui/loader'
 
 ## Overview
 
-A loader tells people that work is under way when you can't say how long it will take: an AI response, an export, a build. Its animated grid shows the work is alive, the label says what is happening, and the timer shows how long it has been running.
+A loader tells people that work is under way when you can't say how long it will take: an AI response, an export, a build. Its animated grid shows the work is alive. On its own, the grid is a small spinner. Add a `label` to say what is happening, and a timer appears beside it to show how long it has been running.
 
 ### When to use
 
@@ -31,11 +31,17 @@ A loader tells people that work is under way when you can't say how long it will
 
 | Part   | Prop      | Notes                                                                  |
 | ------ | --------- | ---------------------------------------------------------------------- |
-| Grid   | `variant` | A 3×3 grid of cells that light up in a pattern.                        |
-| Label  | `label`   | What is happening. A light sweeps across it. The first letter is capitalized. |
-| Timer  | none      | The time since the loader appeared: `12.3s`, then `1m 12.3s` after a minute. |
+| Grid   | `variant`, `size`, `state` | A 3×3 grid of cells that light up in a pattern.       |
+| Label  | `label`   | Optional. What is happening. A light sweeps across it. The first letter is capitalized. |
+| Timer  | `timer`, `since` | The time since the work started: `12.3s`, then `1m 12.3s` after a minute. Shown with a label by default. |
 
 ## Examples
+
+### On its own
+
+With no `label`, the loader is just the grid. Screen readers still hear "Loading", or your `aria-label`.
+
+<story.WithExample.Basic />
 
 ### Variants
 
@@ -49,9 +55,45 @@ A loader tells people that work is under way when you can't say how long it will
 
 ### Labels
 
-Say what is happening in a few words. Use the same verb people chose: "Exporting" after they clicked "Export".
+Say what is happening in a few words. Use the same verb people chose: "Exporting" after they clicked "Export". The timer comes with the label; pass `timer={false}` to hide it.
 
 <story.WithExample.Labels />
+
+### Sizes
+
+| Size | Grid | Text | Use for                                      |
+| ---- | ---- | ---- | -------------------------------------------- |
+| `sm` | 11px | 12px | Inline, next to small text or in a table.    |
+| `md` | 15px | 12px | The default.                                 |
+| `lg` | 22px | 14px | A whole panel or page waiting.               |
+
+<story.WithExample.Sizes />
+
+### Colour states
+
+`state` colours the grid. `current` takes the colour of the text around it.
+
+<story.WithExample.States />
+
+### A waiting panel
+
+For a whole panel, centre a large grid where the content will appear.
+
+<story.WithExample.Panel />
+
+### Keeping time across a remount
+
+The timer counts from when the loader appears. If the loader can be unmounted while the work goes on, pass `since`, the time the work started, so the count carries on.
+
+```tsx
+<Loader label='Building project' since={job.startedAt} />
+```
+
+### In a button
+
+A button has its own spinner. Set `loading` on the [Button](/base/button) instead of putting a Loader inside it.
+
+<story.WithExample.WithButton />
 
 ### In a card
 
@@ -71,7 +113,7 @@ Put the loader where the result will appear, so people know where to look.
 
 | State          | What happens                                                                         |
 | -------------- | ------------------------------------------------------------------------------------ |
-| Appears        | The timer starts at `0.0s`. Remounting the loader starts it again.                   |
+| Appears        | The timer starts at `0.0s`, or at the time since `since`.                            |
 | Running        | The grid and the label animate. The timer updates every 100ms, from the clock, so it doesn't drift when the tab is busy. |
 | Reduced motion | The grid and the label stop animating. The timer keeps counting.                     |
 
@@ -84,11 +126,16 @@ Put the loader where the result will appear, so people know where to look.
 
 ## API
 
-| Prop        | Type                           | Default      | Description                                         |
-| ----------- | ------------------------------ | ------------ | --------------------------------------------------- |
-| `label`     | `string`                       | `'churning'` | What is happening. The first letter is capitalized. |
-| `variant`   | `'drive' \| 'dots' \| 'orbit'` | `'drive'`    | The grid's animation pattern.                       |
-| `className` | `string`                       | none         | Extra classes, merged with `tailwind-merge`.        |
+| Prop         | Type                                                                                | Default               | Description                                             |
+| ------------ | ----------------------------------------------------------------------------------- | --------------------- | ------------------------------------------------------- |
+| `label`      | `string`                                                                            | none                  | What is happening. Leave it out for the grid alone.     |
+| `aria-label` | `string`                                                                            | `'Loading'`           | What screen readers hear when there is no `label`.      |
+| `timer`      | `boolean`                                                                           | `true` with a label   | Shows the time since the loader appeared.               |
+| `since`      | `Date \| number`                                                                    | none                  | When the work started, so the timer survives a remount. |
+| `variant`    | `'drive' \| 'dots' \| 'orbit'`                                                      | `'drive'`             | The grid's animation pattern.                           |
+| `size`       | `'sm' \| 'md' \| 'lg'`                                                              | `'md'`                | Grid of 11, 15 or 22px, and the text size.              |
+| `state`      | `'default' \| 'current' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'default'`           | The grid's colour. `current` follows the text around it. |
+| `className`  | `string`                                                                            | none                  | Extra classes, merged with `tailwind-merge`.            |
 
 Every other `<div>` attribute is passed to the root element.
 
@@ -96,20 +143,21 @@ Every other `<div>` attribute is passed to the root element.
 
 | Token                        | Used for                                              |
 | ---------------------------- | ----------------------------------------------------- |
-| `--color-foreground-muted`   | The grid cells, the timer, and the label's base colour. |
+| `--color-foreground-muted`   | The grid in the `default` state, the timer, and the label's base colour. |
+| `--color-<state>`            | The grid in the other states.                         |
 | `--color-foreground-primary` | The light that sweeps across the label.               |
 
-The animations need the `pixel-on` and `shimmer-text` keyframes in `global.css`.
+The animations run from the Web Animations API, so the file needs no CSS keyframes.
 
 ## FAQ
 
 ### Can I hide the timer?
 
-Not with a prop. The timer is part of the component, because the elapsed time is what makes long waits bearable.
+Yes, with `timer={false}`. Keep it for waits longer than a few seconds: the elapsed time is what makes long waits bearable.
 
 ### Why does the timer restart?
 
-It counts from when the loader mounts. If the loader is unmounted and mounted again, for example when its parent re-renders with a new `key`, it starts from zero.
+It counts from when the loader mounts. If the loader is unmounted and mounted again, for example when its parent re-renders with a new `key`, it starts from zero. Pass `since` to count from when the work started instead.
 
 ## Related
 

@@ -27,26 +27,6 @@ html > body[data-scroll-locked] {
 /* #endregion */
 
 /* #region Keyframes */
-@keyframes pixel-on {
-  0% {
-    opacity: 0.15;
-  }
-  12% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0.15;
-  }
-}
-@keyframes shimmer-text {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
-}
-
 /* docs home: the hero enters once on load */
 @keyframes landing-rise {
   from {
@@ -76,7 +56,6 @@ html > body[data-scroll-locked] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-loader-anim],
   .landing-enter,
   .landing-pop {
     animation: none !important;
