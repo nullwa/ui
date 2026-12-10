@@ -1,0 +1,285 @@
+---
+title: Select
+description: One list for picking a value, filtering as you type, or running an action from a menu.
+icon: ChevronsUpDown
+---
+
+import { story } from '@/components/stories/select.story'
+
+<story.WithControl />
+
+```tsx
+import { Select } from '@/core/ui/select'
+```
+
+## Overview
+
+A select, a combobox and a dropdown menu all open a list under a field. `Select` draws that list once, and `mode` decides what the field does:
+
+| `mode`     | The field is            | Use it to                                                   | Role                |
+| ---------- | ----------------------- | ----------------------------------------------------------- | ------------------- |
+| `select`   | A button. The default.  | Pick from a known list. Add `searchable` for long lists.    | `combobox`, `listbox` |
+| `combobox` | A text field.           | Filter as you type. Add `creatable` to accept new values.   | `combobox`, `listbox` |
+| `menu`     | A button with text.     | Run an action or open a link. It holds no value.            | `menu`              |
+
+Any `select` or `combobox` takes `multiple`. Options are plain data, and a label can be any element. The list opens in the browser's top layer, so no `overflow: hidden` or `z-index` of a parent can clip it, and it flips above the field when there is no room below.
+
+### When to use
+
+- **`select`** for one or more choices from a list of 5 or more.
+- **`combobox`** when the list is long and people know what they are looking for, such as a country or a person.
+- **`menu`** for actions on an item, such as Edit, Duplicate and Delete.
+
+### When not to use
+
+- **For 2 to 4 options.** Show them all with a [Radio](/base/radio) group or checkboxes.
+- **For free text with no list.** Use an [Input](/base/input).
+- **For the main action on a page.** Use a [Button](/base/button), not a menu item.
+
+## Anatomy
+
+| Part        | Prop                   | Notes                                                                   |
+| ----------- | ---------------------- | ----------------------------------------------------------------------- |
+| Label       | `label`                | Above the field. A red `*` is added when `required`.                    |
+| Field       | `variant`, `size`      | Shows the pick, the chips, or the text being typed.                     |
+| Clear       | `clearable`            | A × that empties the field.                                             |
+| Search      | `searchable`           | A search box at the top of the list.                                    |
+| Option      | `options`              | A label, with an optional prefix, description, suffix and check mark.   |
+| Group       | `options[].group`      | Named in a list, separated by a line in a menu.                         |
+| Description | `description`          | A muted hint under the field.                                           |
+| Message     | `error`, `required`    | Replaces the hint while the field is invalid.                           |
+
+## Examples
+
+### Select
+
+Click the field, or focus it and press `Down`. Typing a letter jumps to the first option that starts with it.
+
+<story.WithExample.Basic />
+
+### Searchable, with groups
+
+`searchable` adds a search box at the top of the list. Options with the same `group` are listed together under its name. Disabled options are skipped by the keyboard. `clearable` adds a × to empty the field.
+
+<story.WithExample.Searchable />
+
+### Multiple
+
+`multiple` keeps the list open after each pick, and shows the picks as chips: two, then a count.
+
+<story.WithExample.Multiple />
+
+### Combobox
+
+`mode='combobox'` is a text field that filters the list as you type. `Enter` picks the highlighted option, and `Escape` closes the list, then clears the text.
+
+<story.WithExample.Combobox />
+
+### Tags
+
+A multiple combobox shows its picks as removable chips. `creatable` offers to add what was typed when nothing matches. `Backspace` in the empty field removes the last chip.
+
+<story.WithExample.Tags />
+
+### Custom options
+
+`label` takes any element: a coloured dot, a badge, an avatar. Give such options a `textValue`, the plain text used by the search, by typing a letter, and by the field of a multiple select. `prefix` and `description` cover the common cases without custom markup.
+
+<story.WithExample.CustomOptions />
+
+From a client component, `renderOption` draws every option's content yourself, and knows whether it is selected or active:
+
+```tsx
+'use client'
+
+<Select
+  label='Plan'
+  options={plans}
+  renderOption={(option, { selected }) => (
+    <span className='flex justify-between'>
+      {option.label}
+      <span className={selected ? 'text-brand' : 'text-foreground-muted'}>{prices[option.value]}</span>
+    </span>
+  )}
+/>
+```
+
+### Menu
+
+`mode='menu'` opens a list of actions. `trigger` sets the button's content. An option with `href` is a real link. An option with `onSelect` runs it. `destructive` shows it in the error colour. `suffix` can show a keyboard shortcut.
+
+<story.WithExample.Menu />
+
+```tsx
+'use client'
+
+<Select
+  mode='menu'
+  aria-label='Project actions'
+  trigger='Options'
+  options={[
+    { value: 'edit', label: 'Edit', onSelect: () => setEditing(true) },
+    { value: 'delete', label: 'Delete', destructive: true, onSelect: remove },
+  ]}
+/>
+```
+
+For an icon-only menu in a toolbar, pass an icon as `trigger` with `variant='ghost'`, and name it with `aria-label`.
+
+### Loading options from a server
+
+Set `filter={false}` and load the options yourself as the person types. `loading` shows a spinner in the list.
+
+```tsx
+'use client'
+
+const [query, setQuery] = useState('')
+const { data, isLoading } = useSWR(`/api/users?q=${query}`)
+
+<Select mode='combobox' label='User' filter={false} onSearchChange={setQuery} loading={isLoading} options={data ?? []} />
+```
+
+### Validation
+
+`required` uses the form's own check. Submit the form below without picking. The message appears under the field, the first invalid field gets focus, and a pick clears the message. `name` sends the value with the form: one field per pick.
+
+<story.WithExample.Validation />
+
+### Errors from outside
+
+<story.WithExample.Error />
+
+### Variants
+
+`outline` is the default. `filled` has no border at rest. `ghost` has no frame until hovered, for menus in toolbars.
+
+<story.WithExample.Variants />
+
+### Sizes
+
+The same heights as [Input](/base/input) and [Button](/base/button): 28, 32 and 36px.
+
+<story.WithExample.Sizes />
+
+### Disabled
+
+<story.WithExample.Disabled />
+
+## Content
+
+| Do                                                      | Don't                                         |
+| ------------------------------------------------------- | --------------------------------------------- |
+| Sort options in an order people expect: A to Z, by size. | A random order.                              |
+| A placeholder that says what to do: "Pick a country".   | A placeholder in place of a label.            |
+| Menu items that start with a verb: "Duplicate".         | Nouns: "Duplication".                         |
+| Put destructive actions last, in their own group.      | "Delete" next to "Edit".                      |
+
+## Behavior
+
+| State          | What happens                                                                        |
+| -------------- | ----------------------------------------------------------------------------------- |
+| Open           | The list fades in and slides 4px toward its place in 150ms. The chevron turns over. |
+| Placement      | Under the field, as wide as it. Above it when there is more room there.             |
+| Hover          | The option under the pointer is highlighted. There is one highlight at a time.      |
+| Pick (single)  | The list closes and focus returns to the field.                                     |
+| Pick (multiple)| The list stays open. A check box shows each pick.                                  |
+| Press outside  | The list closes, and the value stays as it is.                                      |
+| Invalid        | The border turns red and the message replaces the description.                     |
+| Reduced motion | The list appears and disappears at once.                                            |
+
+## Accessibility
+
+| Key                  | Action                                                       |
+| -------------------- | ------------------------------------------------------------ |
+| `Down` / `Up`        | Opens the list, then moves through the options.              |
+| `Home` / `End`       | Moves to the first or last option.                           |
+| `Enter`              | Picks the highlighted option, or runs the menu item.         |
+| `Space`              | Picks the highlighted option (not in a text field).          |
+| A letter             | Jumps to the next option that starts with it.                |
+| `Escape`             | Closes the list. In a combobox, a second press clears the text. |
+| `Tab`                | Closes the list and moves on.                                |
+| `Backspace`          | In an empty multiple combobox, removes the last pick.         |
+
+- **Roles.** A select or combobox has `role='combobox'` with `aria-expanded`, and opens a `listbox`. A menu opens a `menu` of `menuitem`s.
+- **Highlight.** The highlighted option is set with `aria-activedescendant`, so screen readers read it while focus stays put.
+- **Selection.** Options have `aria-selected`. A multiple list has `aria-multiselectable`.
+- **Name.** The label names the field and the list. Without one, `aria-label` is required.
+- **Custom labels** should have a `textValue`, so search and typing to jump work.
+
+## API
+
+| Prop             | Type                                                                  | Default      | Description                                                    |
+| ---------------- | --------------------------------------------------------------------- | ------------ | -------------------------------------------------------------- |
+| `mode`           | `'select' \| 'combobox' \| 'menu'`                                    | `'select'`   | A field with a list, a text field that filters, or a menu.     |
+| `options`        | `Option[]`                                                            | none         | The options. Required. See below.                              |
+| `label`          | `string`                                                              | none         | Names the field. Leave it out only with `aria-label`.          |
+| `multiple`       | `boolean`                                                             | `false`      | Any number of picks. Not in a menu.                            |
+| `value`          | `string \| null`, or `string[]` with `multiple`                       | none         | The picks, when you control them.                              |
+| `defaultValue`   | `string \| null`, or `string[]` with `multiple`                       | none         | The picks at first.                                            |
+| `onValueChange`  | `(value) => void`                                                     | none         | The new picks, in the same shape as `value`. In a menu, the item's value. |
+| `placeholder`    | `string`                                                              | `'Select…'`  | Shown while nothing is picked.                                 |
+| `searchable`     | `boolean`                                                             | `false`      | A search box at the top of the list.                           |
+| `creatable`      | `boolean`                                                             | `false`      | Combobox: offers to add what was typed.                        |
+| `clearable`      | `boolean`                                                             | `false`      | A × to empty the field.                                        |
+| `filter`         | `boolean`                                                             | `true`       | Filters the options by the search. Turn off to filter yourself. |
+| `onSearchChange` | `(query: string) => void`                                             | none         | What was typed, for loading options.                           |
+| `loading`        | `boolean`                                                             | `false`      | A spinner in the list.                                         |
+| `emptyText`      | `string`                                                              | `'No results'` | Shown when nothing matches.                                  |
+| `renderOption`   | `(option, { selected, active }) => ReactNode`                         | none         | Draws each option's content. Client components only.           |
+| `trigger`        | `ReactNode`                                                           | none         | Menu: the button's content.                                    |
+| `description`    | `string`                                                              | none         | A hint under the field.                                        |
+| `error`          | `string`                                                              | none         | A message from outside, shown at once.                         |
+| `name`           | `string`                                                              | none         | Sends the value with a form.                                   |
+| `required`       | `boolean`                                                             | `false`      | The form won't submit until something is picked.               |
+| `disabled`       | `boolean`                                                             | `false`      | Dims the field and stops it from opening.                      |
+| `onOpenChange`   | `(open: boolean) => void`                                             | none         | Called when the list opens or closes.                          |
+| `maxHeight`      | `number`                                                              | `288`        | The list's tallest height in px. It shrinks to fit the window. |
+| `variant`        | `'outline' \| 'filled' \| 'ghost'`                                    | `'outline'`  | A bordered field, a filled one, or none until hovered.         |
+| `state`          | `'default' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'default'`  | The border colour on focus, and at rest for the last four.     |
+| `size`           | `'sm' \| 'md' \| 'lg'`                                                | `'md'`       | Height: 28, 32 or 36px.                                        |
+| `radius`         | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'`                         | `'none'`     | Corner radius of the field. The list is one step rounder.      |
+| `className`      | `string`                                                              | none         | Extra classes for the root, for example a width.               |
+
+### Option
+
+| Field         | Type         | Description                                                                 |
+| ------------- | ------------ | --------------------------------------------------------------------------- |
+| `value`       | `string`     | Identifies the option. Required.                                            |
+| `label`       | `ReactNode`  | Text or any element. Required.                                              |
+| `textValue`   | `string`     | Plain text for search and typing. Defaults to `label` when it is a string.  |
+| `description` | `ReactNode`  | A muted line under the label.                                               |
+| `prefix`      | `ReactNode`  | An icon or avatar before the label.                                         |
+| `suffix`      | `ReactNode`  | Text after the label, such as a shortcut.                                   |
+| `group`       | `string`     | Options with the same group are listed together.                            |
+| `disabled`    | `boolean`    | Shown, but can't be picked.                                                 |
+| `href`        | `string`     | Menu: opens the link.                                                       |
+| `onSelect`    | `() => void` | Menu: runs when the item is chosen. Client components only.                 |
+| `destructive` | `boolean`    | Menu: shown in the error colour.                                            |
+
+## Design tokens
+
+| Token                          | Used for                                              |
+| ------------------------------ | ----------------------------------------------------- |
+| `--color-field-*`              | The field, as in Input.                               |
+| `--color-surface`              | The list.                                             |
+| `--color-surface-secondary`    | The highlighted option, and the chips.                |
+| `--color-border`               | The list's border, group lines and chips.             |
+| `--color-<state>`              | The field's border on focus, and its ring at 20%.     |
+| `--color-error-alt-foreground` | The message, the `*`, and destructive menu items.     |
+
+## FAQ
+
+### Why is `textValue` needed for custom labels?
+
+Search and typing a letter compare text. An element like `<span><Dot />In progress</span>` has no text the component can read reliably, so `textValue` gives it one.
+
+### Can I use `onSelect` or `renderOption` from a server component?
+
+No. Functions can't be passed from a server component to a client one. Put the select in a file that starts with `'use client'`. Plain data, links and element labels work anywhere.
+
+## Related
+
+<Cards>
+  <Card title='Input' href='/base/input' description='For free text with no list.' />
+  <Card title='Radio' href='/base/radio' description='For 2 to 4 options, all shown at once.' />
+</Cards>

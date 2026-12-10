@@ -1,7 +1,7 @@
 ---
 title: Accordion
 description: Accordions stack headings that each show or hide a section of content.
-icon: ChevronsUpDown
+icon: ListCollapse
 ---
 
 import { story } from '@/components/stories/accordion.story'
@@ -31,14 +31,14 @@ Each heading is a real `<button>` inside an `<h3>`, so it works with the keyboar
 
 ## Anatomy
 
-| Part        | Prop          | Notes                                                                 |
-| ----------- | ------------- | --------------------------------------------------------------------- |
-| Item        | `value`       | One heading and its panel. `value` names it for `defaultValue`.       |
-| Prefix      | `prefix`      | An icon before the title.                                             |
-| Title       | `title`       | The heading. Text or any element. The first letter is capitalized.    |
-| Description | `description` | A muted line under the title, always visible.                        |
-| Indicator   | `indicator`   | A chevron that turns, or a plus that becomes a minus.                 |
-| Panel       | `children`    | The content, shown when the item is open.                             |
+| Part        | Prop          | Notes                                                              |
+| ----------- | ------------- | ------------------------------------------------------------------ |
+| Item        | `value`       | One heading and its panel. `value` names it for `defaultValue`.    |
+| Prefix      | `prefix`      | An icon before the title.                                          |
+| Title       | `title`       | The heading. Text or any element. The first letter is capitalized. |
+| Description | `description` | A muted line under the title, always visible.                      |
+| Indicator   | `indicator`   | A chevron that turns, or a plus that becomes a minus.              |
+| Panel       | `children`    | The content, shown when the item is open.                          |
 
 ## Examples
 
@@ -96,41 +96,41 @@ const [open, setOpen] = useState<string | null>('shipping')
 
 ### Sizes
 
-| Size | Title | Row padding | Use for                         |
-| ---- | ----- | ----------- | ------------------------------- |
-| `sm` | 12px  | 10px        | Sidebars and dense panels.      |
-| `md` | 14px  | 14px        | The default.                    |
-| `lg` | 16px  | 18px        | FAQs and marketing pages.       |
+| Size | Title | Row padding | Use for                    |
+| ---- | ----- | ----------- | -------------------------- |
+| `sm` | 12px  | 10px        | Sidebars and dense panels. |
+| `md` | 14px  | 14px        | The default.               |
+| `lg` | 16px  | 18px        | FAQs and marketing pages.  |
 
 <story.WithExample.Sizes />
 
 ## Content
 
-| Do                                                      | Don't                                         |
-| ------------------------------------------------------- | --------------------------------------------- |
-| Titles people would search for: "Can I return an item?" | Vague titles: "More information".             |
-| Short panels, a paragraph or two.                       | A whole page inside one item.                 |
-| Put what everyone needs outside the accordion.         | Hide the one thing every reader looks for.    |
+| Do                                                      | Don't                                      |
+| ------------------------------------------------------- | ------------------------------------------ |
+| Titles people would search for: "Can I return an item?" | Vague titles: "More information".          |
+| Short panels, a paragraph or two.                       | A whole page inside one item.              |
+| Put what everyone needs outside the accordion.          | Hide the one thing every reader looks for. |
 
 ## Behavior
 
-| State          | What happens                                                                         |
-| -------------- | ------------------------------------------------------------------------------------ |
-| Hover          | The indicator darkens. In `card` and `separated`, the row is tinted too.             |
-| Open           | The panel grows to its height in 220ms and fades in; the chevron turns over.         |
-| Close          | The panel shrinks in 160ms, a little faster than it opened.                          |
-| Focus          | Keyboard focus draws a 2px ring just inside the row.                                 |
-| Disabled       | 60% opacity, a not-allowed cursor, and the item can't be opened.                     |
-| Reduced motion | Panels open and close at once, and the icon doesn't animate.                         |
+| State          | What happens                                                                 |
+| -------------- | ---------------------------------------------------------------------------- |
+| Hover          | The indicator darkens. In `card` and `separated`, the row is tinted too.     |
+| Open           | The panel grows to its height in 220ms and fades in; the chevron turns over. |
+| Close          | The panel shrinks in 160ms, a little faster than it opened.                  |
+| Focus          | Keyboard focus draws a 2px ring just inside the row.                         |
+| Disabled       | 60% opacity, a not-allowed cursor, and the item can't be opened.             |
+| Reduced motion | Panels open and close at once, and the icon doesn't animate.                 |
 
 ## Accessibility
 
-| Key                  | Action                                         |
-| -------------------- | ---------------------------------------------- |
-| `Tab`                | Moves to the next heading, or into an open panel. |
-| `Enter` or `Space`   | Opens or closes the focused item.              |
-| `Down` / `Up`        | Moves to the next or previous heading.         |
-| `Home` / `End`       | Moves to the first or last heading.            |
+| Key                | Action                                            |
+| ------------------ | ------------------------------------------------- |
+| `Tab`              | Moves to the next heading, or into an open panel. |
+| `Enter` or `Space` | Opens or closes the focused item.                 |
+| `Down` / `Up`      | Moves to the next or previous heading.            |
+| `Home` / `End`     | Moves to the first or last heading.               |
 
 - **Headings.** Titles are `<h3>` by default. Set `headingLevel` so they fit the page's outline.
 - **State.** Each heading has `aria-expanded` and `aria-controls`, and each panel is a `region` named by its heading.
@@ -141,42 +141,42 @@ const [open, setOpen] = useState<string | null>('shipping')
 
 ### Accordion
 
-| Prop            | Type                                                        | Default     | Description                                                   |
-| --------------- | ----------------------------------------------------------- | ----------- | ------------------------------------------------------------- |
-| `type`          | `'single' \| 'multiple'`                                    | `'single'`  | One item open at a time, or any number.                       |
-| `value`         | `string \| null` (single), `string[]` (multiple)            | none        | The open item or items, when you control them.                |
-| `defaultValue`  | `string \| null` (single), `string[]` (multiple)            | none        | The items open at first.                                      |
-| `onValueChange` | `(value) => void`                                           | none        | Called with the new value, in the same shape as `value`.      |
-| `collapsible`   | `boolean`                                                   | `true`      | Single only: whether the open item can be closed.             |
-| `variant`       | `'default' \| 'card' \| 'separated'`                        | `'default'` | Lines between rows, one box, or one card per item.            |
-| `size`          | `'sm' \| 'md' \| 'lg'`                                      | `'md'`      | Text size and padding.                                        |
-| `radius`        | `'none' \| 'sm' \| 'md' \| 'lg'`                            | `'none'`    | Corner radius of the box or the cards.                        |
-| `placement`     | `'end' \| 'start'`                                          | `'end'`     | The indicator after the title, or before it.                  |
-| `indicator`     | `'chevron' \| 'plus'`                                       | `'chevron'` | A chevron that turns, or a plus that becomes a minus.         |
-| `headingLevel`  | `2 \| 3 \| 4 \| 5 \| 6`                                     | `3`         | The heading level of every title.                             |
-| `className`     | `string`                                                    | none        | Extra classes for the root, for example a width.              |
+| Prop            | Type                                             | Default     | Description                                              |
+| --------------- | ------------------------------------------------ | ----------- | -------------------------------------------------------- |
+| `type`          | `'single' \| 'multiple'`                         | `'single'`  | One item open at a time, or any number.                  |
+| `value`         | `string \| null` (single), `string[]` (multiple) | none        | The open item or items, when you control them.           |
+| `defaultValue`  | `string \| null` (single), `string[]` (multiple) | none        | The items open at first.                                 |
+| `onValueChange` | `(value) => void`                                | none        | Called with the new value, in the same shape as `value`. |
+| `collapsible`   | `boolean`                                        | `true`      | Single only: whether the open item can be closed.        |
+| `variant`       | `'default' \| 'card' \| 'separated'`             | `'default'` | Lines between rows, one box, or one card per item.       |
+| `size`          | `'sm' \| 'md' \| 'lg'`                           | `'md'`      | Text size and padding.                                   |
+| `radius`        | `'none' \| 'sm' \| 'md' \| 'lg'`                 | `'none'`    | Corner radius of the box or the cards.                   |
+| `placement`     | `'end' \| 'start'`                               | `'end'`     | The indicator after the title, or before it.             |
+| `indicator`     | `'chevron' \| 'plus'`                            | `'chevron'` | A chevron that turns, or a plus that becomes a minus.    |
+| `headingLevel`  | `2 \| 3 \| 4 \| 5 \| 6`                          | `3`         | The heading level of every title.                        |
+| `className`     | `string`                                         | none        | Extra classes for the root, for example a width.         |
 
 ### AccordionItem
 
-| Prop          | Type        | Default   | Description                                       |
-| ------------- | ----------- | --------- | ------------------------------------------------- |
-| `title`       | `ReactNode` | none      | The heading. Required.                            |
-| `value`       | `string`    | generated | Names the item for `value` and `defaultValue`.    |
-| `description` | `ReactNode` | none      | A muted line under the title.                     |
-| `prefix`      | `ReactNode` | none      | An icon before the title.                         |
-| `disabled`    | `boolean`   | `false`   | Dims the item and keeps it closed.                |
-| `children`    | `ReactNode` | none      | The content of the panel.                         |
+| Prop          | Type        | Default   | Description                                    |
+| ------------- | ----------- | --------- | ---------------------------------------------- |
+| `title`       | `ReactNode` | none      | The heading. Required.                         |
+| `value`       | `string`    | generated | Names the item for `value` and `defaultValue`. |
+| `description` | `ReactNode` | none      | A muted line under the title.                  |
+| `prefix`      | `ReactNode` | none      | An icon before the title.                      |
+| `disabled`    | `boolean`   | `false`   | Dims the item and keeps it closed.             |
+| `children`    | `ReactNode` | none      | The content of the panel.                      |
 
 ## Design tokens
 
-| Token                          | Used for                                            |
-| ------------------------------ | --------------------------------------------------- |
-| `--color-separator`            | The lines between rows in `default`.                |
-| `--color-border`               | The box, the cards and the lines inside the box.    |
-| `--color-surface`              | The box and the cards.                              |
-| `--color-surface-secondary`    | Rows on hover, in `card` and `separated`.           |
-| `--color-foreground-primary`   | Titles, and the indicator on hover.                 |
-| `--color-foreground-muted`     | The content, descriptions, prefix and indicator.    |
+| Token                        | Used for                                         |
+| ---------------------------- | ------------------------------------------------ |
+| `--color-separator`          | The lines between rows in `default`.             |
+| `--color-border`             | The box, the cards and the lines inside the box. |
+| `--color-surface`            | The box and the cards.                           |
+| `--color-surface-secondary`  | Rows on hover, in `card` and `separated`.        |
+| `--color-foreground-primary` | Titles, and the indicator on hover.              |
+| `--color-foreground-muted`   | The content, descriptions, prefix and indicator. |
 
 ## FAQ
 
