@@ -300,7 +300,8 @@ const tabStyle = cva(
       variant: {
         underline: 'hover:not-disabled:text-foreground-primary data-selected:text-foreground-primary',
         segment: 'hover:not-disabled:text-foreground-primary data-selected:text-foreground-primary',
-        pill: 'hover:not-disabled:not-data-selected:bg-surface-secondary hover:not-disabled:text-foreground-primary',
+        // hover tints only the tabs not chosen: the chosen pill keeps the text colour of its fill
+        pill: 'hover:not-disabled:not-data-selected:bg-surface-secondary hover:not-disabled:not-data-selected:text-foreground-primary',
       },
       state: { default: null, brand: null, info: null, success: null, warning: null, error: null },
       size: {
