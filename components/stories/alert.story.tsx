@@ -27,29 +27,55 @@ export const story = defineStory({
     // the card stays the same; the state colours the icon and sets how urgently it is read out
     States: () => (
       <div className='flex w-full max-w-md flex-col gap-3'>
-        <Alert state='default' title='Changes are saved as you type'>Edits sync across your devices.</Alert>
-        <Alert state='brand' title='New: shared folders'>Put projects in a folder and share it with your team.</Alert>
-        <Alert state='info' title='Scheduled maintenance'>The API is read-only on Sunday from 02:00 to 03:00 UTC.</Alert>
-        <Alert state='success' title='Domain connected'>acme.example now points to your site.</Alert>
-        <Alert state='warning' title='Storage almost full'>You have used 9.2 of 10 GB.</Alert>
-        <Alert state='error' title='Payment failed'>Your card was declined. Update it to keep your plan.</Alert>
+        <Alert state='default' title='Changes are saved as you type'>
+          Edits sync across your devices.
+        </Alert>
+        <Alert state='brand' title='New: shared folders'>
+          Put projects in a folder and share it with your team.
+        </Alert>
+        <Alert state='info' title='Scheduled maintenance'>
+          The API is read-only on Sunday from 02:00 to 03:00 UTC.
+        </Alert>
+        <Alert state='success' title='Domain connected'>
+          acme.example now points to your site.
+        </Alert>
+        <Alert state='warning' title='Storage almost full'>
+          You have used 9.2 of 10 GB.
+        </Alert>
+        <Alert state='error' title='Payment failed'>
+          Your card was declined. Update it to keep your plan.
+        </Alert>
       </div>
     ),
     // default is a quiet card; filled a tint; outline a border; solid the colour itself
     Variants: () => (
       <div className='flex w-full max-w-md flex-col gap-3'>
-        <Alert variant='default' state='warning' title='Default'>A quiet card. The state colours only the icon.</Alert>
-        <Alert variant='filled' state='warning' title='Filled'>A soft tint of the state colour.</Alert>
-        <Alert variant='outline' state='warning' title='Outline'>The surface, with a border in the state colour.</Alert>
-        <Alert variant='solid' state='warning' title='Solid' dismissible>The state colour itself, for the one thing that can't be missed.</Alert>
+        <Alert variant='default' state='warning' title='Default'>
+          A quiet card. The state colours only the icon.
+        </Alert>
+        <Alert variant='filled' state='warning' title='Filled'>
+          A soft tint of the state colour.
+        </Alert>
+        <Alert variant='outline' state='warning' title='Outline'>
+          The surface, with a border in the state colour.
+        </Alert>
+        <Alert variant='solid' state='warning' title='Solid' dismissible>
+          The state colour itself, for the one thing that can't be missed.
+        </Alert>
       </div>
     ),
     // sm for dense places like tables and side panels; lg for the top of a page
     Sizes: () => (
       <div className='flex w-full max-w-md flex-col gap-3'>
-        <Alert size='sm' state='info' title='Small' dismissible>Dense places: tables, side panels, forms.</Alert>
-        <Alert size='md' state='info' title='Medium' dismissible>The default.</Alert>
-        <Alert size='lg' state='info' title='Large' dismissible>Roomy places: the top of a page, empty states.</Alert>
+        <Alert size='sm' state='info' title='Small' dismissible>
+          Dense places: tables, side panels, forms.
+        </Alert>
+        <Alert size='md' state='info' title='Medium' dismissible>
+          The default.
+        </Alert>
+        <Alert size='lg' state='info' title='Large' dismissible>
+          Roomy places: the top of a page, empty states.
+        </Alert>
       </div>
     ),
     // a title is enough when it says it all
@@ -86,8 +112,12 @@ export const story = defineStory({
     // the × (or Escape, with focus inside) folds the alert away
     Dismissible: () => (
       <div className='flex w-full max-w-md flex-col gap-3'>
-        <Alert dismissible state='success' title='Invite sent'>Grace will get an email with a link to join.</Alert>
-        <Alert dismissible state='brand' title='Tip'>Press / anywhere to search.</Alert>
+        <Alert dismissible state='success' title='Invite sent'>
+          Grace will get an email with a link to join.
+        </Alert>
+        <Alert dismissible state='brand' title='Tip'>
+          Press / anywhere to search.
+        </Alert>
       </div>
     ),
     Radius: () => (

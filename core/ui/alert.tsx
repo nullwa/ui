@@ -18,7 +18,25 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * Hiding (the ×, Escape, or `open={false}`) folds the height away, then the alert leaves the page.
  * If focus was inside, it moves on to the next control on the page instead of being lost.
  */
-const Alert: FC<Props> = ({ title, children, icon, actions, layout = 'stacked', open, dismissible, onDismiss, dismissLabel = 'Dismiss', variant = 'default', state = 'info', size = 'md', radius = 'none', role, className, onKeyDown, ...rest }) => {
+const Alert: FC<Props> = ({
+  title,
+  children,
+  icon,
+  actions,
+  layout = 'stacked',
+  open,
+  dismissible,
+  onDismiss,
+  dismissLabel = 'Dismiss',
+  variant = 'default',
+  state = 'info',
+  size = 'md',
+  radius = 'none',
+  role,
+  className,
+  onKeyDown,
+  ...rest
+}) => {
   const ref = useRef<HTMLDivElement>(null)
   const [dismissed, setDismissed] = useState(false)
   const shown = open ?? !dismissed
@@ -96,7 +114,7 @@ const Alert: FC<Props> = ({ title, children, icon, actions, layout = 'stacked', 
 
           {/* inline: the actions sit at the end of the row, and wrap under the text when there isn't room */}
           <div className={tm('min-w-0 flex-1', inline && 'flex flex-wrap items-center gap-x-4 gap-y-2')}>
-            <div className={tm('flex flex-col gap-0.5', inline && 'min-w-[min(100%,14rem)] flex-1')}>
+            <div className={tm('flex flex-col', inline && 'min-w-[min(100%,14rem)] flex-1')}>
               {/* a new title or text remounts with its key and slides in over the old one */}
               <span key={typeof title === 'string' ? title : undefined} className={tm('font-medium text-pretty first-letter:uppercase', heading({ variant, state }), SWAP)}>
                 {title}
@@ -237,11 +255,11 @@ const styles = cva('flex w-full items-start border text-foreground-primary', {
       solid: null,
     },
     state: { default: null, brand: null, info: null, success: null, warning: null, error: null },
-    // the library's type and padding steps: text-sm then text-base, cards padded 12, 16 and 20px
+    // the library's type steps (text-sm then text-base); padded 10×8, 12 and 16px
     size: {
-      sm: 'gap-2.5 p-3 text-sm',
-      md: 'gap-3 p-4 text-base',
-      lg: 'gap-3 p-5 text-base',
+      sm: 'gap-2 px-2.5 py-2 text-sm',
+      md: 'gap-2.5 p-3 text-base',
+      lg: 'gap-3 p-4 text-base',
     },
     radius: { none: 'rounded-none', sm: 'rounded-sm', md: 'rounded-md', lg: 'rounded-lg' },
   },
