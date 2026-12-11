@@ -1,0 +1,213 @@
+---
+title: Alert
+description: Alerts tell people something they should know now, in the page, next to what it is about.
+icon: TriangleAlert
+---
+
+import { story } from '@/components/stories/alert.story'
+
+<story.WithControl />
+
+```tsx
+import { Alert } from '@/core/ui/alert'
+```
+
+## Overview
+
+An alert is a message in the page: a problem to fix, a change that worked, a limit coming up. It stays until the problem is gone or the person dismisses it. It doesn't cover the page or block it.
+
+By default an alert is a quiet card: a neutral surface, a hairline border and a resting shadow. The state colours only the icon, so the title carries the message and a stack of alerts stays calm. Three other variants bring in more of the state's colour when the message needs it.
+
+### When to use
+
+- For something that affects the whole page or task: a failed payment, read-only mode, a card about to expire.
+- After an action whose result belongs on the page, such as a saved setting with a side effect.
+
+### When not to use
+
+- **For an error in one field.** Show it under the field, with `error` on [Input](/base/input) or [Select](/base/select).
+- **For a quick confirmation that needs no action,** such as "Copied". Use a toast.
+- **To ask a question that must be answered.** Use a dialog.
+
+## Anatomy
+
+| Part        | Prop          | Notes                                                           |
+| ----------- | ------------- | --------------------------------------------------------------- |
+| Icon        | `icon`        | In the state's colour, sized by `size`. `false` shows none.     |
+| Title       | `title`       | Required, medium weight. The first letter is capitalized.       |
+| Description | `children`    | The same size as the title, muted. Left out when empty.         |
+| Actions     | `actions`     | Buttons or links, under the text or at the end of the row.      |
+| Dismiss     | `dismissible` | A × at the end. It also shows when `onDismiss` is given.        |
+
+## Examples
+
+### Basic
+
+<story.WithExample.Basic />
+
+### States
+
+`state` sets the icon, the colours of the variant and how urgently the alert is announced.
+
+| State     | Icon     | Role     | Use for                                      |
+| --------- | -------- | -------- | -------------------------------------------- |
+| `default` | Info     | `status` | Neutral notes.                               |
+| `brand`   | Sparkle  | `status` | News about the product.                      |
+| `info`    | Info     | `status` | Things to know, with nothing to fix. Default. |
+| `success` | Check    | `status` | Something that worked.                       |
+| `warning` | Triangle | `status` | A problem coming, that can still be avoided. |
+| `error`   | Cross    | `alert`  | A problem now, that needs fixing.            |
+
+<story.WithExample.States />
+
+### Variants
+
+| Variant   | Look                                         | Use for                                            |
+| --------- | -------------------------------------------- | -------------------------------------------------- |
+| `default` | Neutral card, the colour only in the icon.   | Most messages. Calm in a stack.                    |
+| `filled`  | A soft tint of the state colour.             | A message that should stand out from the content.  |
+| `outline` | The surface, with a border in the state colour. | Pages already busy with tinted surfaces.        |
+| `solid`   | The state colour itself.                     | The one message on the page that can't be missed.  |
+
+<story.WithExample.Variants />
+
+### Sizes
+
+`size` scales the padding, the text, the icon and the ×. The icon stays centred on the title's first line at every size.
+
+| Size | Padding | Text  | Icon | ×    | Use for                          |
+| ---- | ------- | ----- | ---- | ---- | -------------------------------- |
+| `sm` | 12px    | 14px  | 14px | 24px | Tables, side panels, forms.      |
+| `md` | 16px    | 16px  | 16px | 28px | Most places. The default.        |
+| `lg` | 20px    | 16px  | 18px | 32px | The top of a page, empty states. |
+
+The steps are the library's: text and icons match Button, Input and Checkbox at the same size, and the padding matches a Checkbox card.
+
+<story.WithExample.Sizes />
+
+### Title only
+
+<story.WithExample.TitleOnly />
+
+### Actions
+
+`actions` puts buttons or links under the text: the next step, in the alert's own words.
+
+<story.WithExample.Actions />
+
+### Inline
+
+`layout='inline'` puts the actions at the end of the row, beside the text, for short messages like "A new version is ready". When there isn't room, they wrap under the text.
+
+<story.WithExample.Inline />
+
+### Dismissible
+
+`dismissible` adds a ×. Escape does the same while focus is inside the alert. The alert folds its height away in 200ms, so the content below slides up instead of jumping, then calls `onDismiss`. Use it to remember the choice.
+
+<story.WithExample.Dismissible />
+
+```tsx
+'use client'
+
+<Alert state='warning' title='Card expires soon' onDismiss={() => localStorage.setItem('card-notice', 'seen')} />
+```
+
+### Controlled
+
+Pass `open` to show and hide it yourself. Hiding folds it away and showing it again folds it back in. With `open`, the × calls `onDismiss` straight away and leaves the decision to you.
+
+```tsx
+'use client'
+
+const [open, setOpen] = useState(true)
+
+<Alert open={open} onDismiss={() => setOpen(false)} state='info' title='Sync paused'>
+  Reconnect to keep your changes in step.
+</Alert>
+```
+
+### Corner radius
+
+<story.WithExample.Radius />
+
+## Content
+
+| Do                                                      | Don't                                      |
+| ------------------------------------------------------- | ------------------------------------------ |
+| A title that says what happened: "Payment failed".      | "Error" or "Warning".                      |
+| What to do next: "Update your card to keep your plan." | Only the cause: "Card declined (code 51)". |
+| One alert per subject.                                  | A stack of alerts saying the same thing.   |
+| An action in the alert's words: "Update card".          | "OK" or "Click here".                      |
+
+## Behavior
+
+| Moment          | What happens                                                                       |
+| --------------- | ---------------------------------------------------------------------------------- |
+| Appears         | Unfolds to its height and fades in, in 200ms. The icon grows in from 75%.          |
+| Title or text changes | The new words fade in and settle 2px down. The icon grows in again when the state changes. |
+| Hidden          | Fades and folds its height to nothing in 200ms, then leaves the page.              |
+| ×               | A ghost icon button: 60% until hovered, a 10% tint on hover, 95% while pressed, a 2px focus ring. Its corners follow `radius`, a step tighter. |
+| Escape          | Dismisses it, when focus is inside and it can be dismissed. Stops there, so a dialog around it stays open. |
+| Focus           | If focus was inside when it closes, it moves to the next control on the page, or the one before. |
+| Reduced motion  | Everything happens at once.                                                        |
+
+## Accessibility
+
+- **Roles.** `error` alerts have `role='alert'`, read out at once. The others have `role='status'`, read when the reader is free. Pass `role` to change it.
+- **Live regions** are announced when their content changes, or when they are added to the page. An alert that is on the page from the start is read with the page, not announced.
+- **Dismiss.** The × is a real button named after the alert: "Dismiss: Card expires soon". Change the first word with `dismissLabel`, for example in another language.
+- **Keyboard.** Escape dismisses the alert while focus is inside it. Focus then moves to the next control on the page instead of falling back to the top.
+- **Hidden** alerts are `inert` while they fold away, so focus can't land in them.
+- **Colour** is never the only signal: each state has its own icon, and the title says what happened.
+
+## API
+
+| Prop           | Type                                                                  | Default     | Description                                                               |
+| -------------- | --------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------- |
+| `title`        | `ReactNode`                                                           | required    | The headline.                                                             |
+| `children`     | `ReactNode`                                                           | none        | The details.                                                              |
+| `variant`      | `'default' \| 'filled' \| 'outline' \| 'solid'`                       | `'default'` | A quiet card, a tint, a border, or the full colour.                       |
+| `state`        | `'default' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'info'`    | The icon, the variant's colours and the role.                             |
+| `icon`         | `ReactNode \| false`                                                  | by state    | Replaces the state's icon. `false` shows none.                            |
+| `actions`      | `ReactNode`                                                           | none        | Buttons or links under the text.                                          |
+| `layout`       | `'stacked' \| 'inline'`                                               | `'stacked'` | Actions under the text, or at the end of the row.                         |
+| `open`         | `boolean`                                                             | none        | Shows or hides it from outside.                                           |
+| `dismissible`  | `boolean`                                                             | `false`     | Adds the ×.                                                               |
+| `onDismiss`    | `() => void`                                                          | none        | With `open`: called on the ×. Without: once it has gone. Also adds the ×. |
+| `dismissLabel` | `string`                                                              | `'Dismiss'` | The first word of the ×'s name, before the title.                         |
+| `size`         | `'sm' \| 'md' \| 'lg'`                                                | `'md'`      | Padding, icon, text and × size.                                           |
+| `radius`       | `'none' \| 'sm' \| 'md' \| 'lg'`                                      | `'none'`    | Corner radius.                                                            |
+| `className`    | `string`                                                              | none        | Extra classes for the card.                                               |
+
+Every other attribute goes to the card's `<div>`, including `role` and `id`. The card also has `data-variant`, `data-state` and `data-size`, for styling and tests.
+
+## Design tokens
+
+| Token                            | Used for                                                       |
+| -------------------------------- | -------------------------------------------------------------- |
+| `--color-surface`                | The `default` and `outline` card.                              |
+| `--color-border`                 | The `default` hairline.                                        |
+| `--color-<state>-alt`            | The `filled` tint and its border.                              |
+| `--color-<state>`                | The `outline` border and the `solid` fill.                     |
+| `--color-<state>-foreground`     | Text on `solid`.                                               |
+| `--color-<state>-alt-foreground` | The icon, and the title on `filled` and `outline`.             |
+| `--color-foreground-primary`     | The title on `default`.                                        |
+| `--color-foreground-muted`       | The description.                                               |
+
+## FAQ
+
+### Should I show a new alert or change the text of one already there?
+
+Either works. A live region added to the page is announced, and so is a change to its text. Text that was on the page from the start is only read with the page.
+
+### Can an alert come back after it is dismissed?
+
+An uncontrolled alert stays gone until the component is mounted again. To bring it back, control it with `open`. To keep it hidden for good, save the choice in `onDismiss` and don't render it next time.
+
+## Related
+
+<Cards>
+  <Card title='Badge' href='/base/badge' description='A short status on an item, not a message.' />
+  <Card title='Input' href='/base/input' description='Errors for one field go under the field.' />
+</Cards>

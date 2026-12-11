@@ -18,6 +18,7 @@ Each component is a single file in [`core/ui`](core/ui). Copy the file and it wo
 | Component    | What it does                                                                  |
 | ------------ | ----------------------------------------------------------------------------- |
 | Accordion    | Headings that show or hide sections. One or several open, three looks.        |
+| Alert        | Page messages in six states, four variants and three sizes, with dismiss.     |
 | Avatar       | An image for a person, team or product, with initials when there is none.     |
 | Badge        | A short label or count, in every colour state.                                |
 | Breadcrumb   | Where a page sits. Long trails collapse and expand on click.                  |
@@ -27,8 +28,10 @@ Each component is a single file in [`core/ui`](core/ui). Copy the file and it wo
 | Input        | Prefix and suffix, number stepper, and the browser's own form validation.     |
 | Loader       | A small animated grid, or a label with the time taken so far.                 |
 | Radio        | One choice from a set, as a list or as cards.                                 |
+| Select       | Select, combobox and menu in one: search, several choices, custom options.    |
 | Slider       | Progress bar, slider and range picker in one component.                       |
 | Switch       | An on/off setting that applies at once.                                       |
+| Tabs         | Underline, segment and pill tabs, with a sliding indicator.                   |
 | Tooltip      | A short hint for any element, on hover or keyboard focus.                     |
 
 Every component takes the same props for its look, so they line up on a page:
