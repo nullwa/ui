@@ -1,0 +1,37 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jsx-a11y", "nextjs"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    "react-hooks/rules-of-hooks": "error",
+    "react-hooks/exhaustive-deps": "warn",
+    "react/jsx-key": "error",
+
+    // the components are ARIA widgets built on divs (grids, listboxes, menus): the native tags don't fit
+    "jsx-a11y/prefer-tag-over-role": "off",
+    // pointer handlers on wrappers that pass focus or a click to a real control inside
+    "jsx-a11y/no-static-element-interactions": "off",
+    "jsx-a11y/click-events-have-key-events": "off",
+    "jsx-a11y/no-noninteractive-element-interactions": "off",
+    // toasts and dialogs take focus on purpose, so the keyboard can reach and dismiss them
+    "jsx-a11y/no-noninteractive-tabindex": "off",
+    // examples focus the first field of a form, or the safe choice of a confirmation, as the docs recommend
+    "jsx-a11y/no-autofocus": "off",
+    // separators and empty grid cells need no name; listboxes, grids and tab lists use a roving tabindex or
+    // aria-activedescendant, so focus sits on their items, not on the container
+    "jsx-a11y/control-has-associated-label": "off",
+    "jsx-a11y/interactive-supports-focus": "off",
+    // a leading underscore marks a parameter that is there for its position
+    "eslint/no-unused-vars": ["error", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }],
+    // the library isn't tied to next/image
+    "nextjs/no-img-element": "off",
+
+    // React Compiler checks: the project doesn't use the compiler, so they are hints
+    "react/refs": "warn",
+    "react/immutability": "warn",
+    "react/set-state-in-effect": "warn",
+    "react/use-memo": "warn",
+    "react/preserve-manual-memoization": "warn"
+  },
+  "ignorePatterns": [".next", ".source", "node_modules", "public"]
+}
