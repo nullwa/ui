@@ -29,15 +29,15 @@ An input is a single-line text field with its label, a hint and an error message
 
 ## Anatomy
 
-| Part        | Prop          | Notes                                                                       |
-| ----------- | ------------- | --------------------------------------------------------------------------- |
-| Label       | `label`       | Above the field. A red `*` is added when the field is `required`.           |
-| Prefix      | `prefix`      | An icon or text inside the field, before the value.                         |
-| Value       | none          | What the person types. `placeholder` shows an example while it is empty.    |
-| Suffix      | `suffix`      | An icon, text or small button inside the field, after the value.            |
-| Stepper     | `stepper`     | − and + buttons, on `type='number'` only.                                   |
-| Description | `description` | A muted hint under the field.                                               |
-| Message     | `error`       | Replaces the hint while the value is invalid.                               |
+| Part        | Prop          | Notes                                                                    |
+| ----------- | ------------- | ------------------------------------------------------------------------ |
+| Label       | `label`       | Above the field. A red `*` is added when the field is `required`.        |
+| Prefix      | `prefix`      | An icon or text inside the field, before the value.                      |
+| Value       | none          | What the person types. `placeholder` shows an example while it is empty. |
+| Suffix      | `suffix`      | An icon, text or small button inside the field, after the value.         |
+| Stepper     | `stepper`     | − and + buttons, on `type='number'` only.                                |
+| Description | `description` | A muted hint under the field.                                            |
+| Message     | `error`       | Replaces the hint while the value is invalid.                            |
 
 ## Examples
 
@@ -136,31 +136,31 @@ const [error, setError] = useState<string>()
 
 ## Content
 
-| Do                                                 | Don't                                            |
-| -------------------------------------------------- | ------------------------------------------------ |
-| A short label that names the value: "Email".       | A question: "What is your email?"                |
-| The rule in the description, before they type.    | The rule only in the error, after they fail.     |
+| Do                                                            | Don't                                          |
+| ------------------------------------------------------------- | ---------------------------------------------- |
+| A short label that names the value: "Email".                  | A question: "What is your email?"              |
+| The rule in the description, before they type.                | The rule only in the error, after they fail.   |
 | An error that says how to fix it: "Use 8 characters or more." | An error that only blames: "Invalid password." |
-| A placeholder that shows an example.               | A placeholder in place of a label.               |
+| A placeholder that shows an example.                          | A placeholder in place of a label.             |
 
 ## Behavior
 
-| State          | What happens                                                                          |
-| -------------- | ------------------------------------------------------------------------------------- |
-| Hover          | The border darkens over 150ms (`outline`), or the fill darkens (`filled`).            |
-| Focus          | The border takes the `state` colour and a soft 3px ring appears around the field.     |
-| Invalid        | The border turns red and the message replaces the description.                       |
-| Loading        | A spinner replaces the suffix. The field can still be typed in.                       |
-| Disabled       | 60% opacity, a not-allowed cursor, and no typing or focus.                            |
-| Stepper held   | One step at once, then a step every 60ms after 400ms, until released or at a bound.   |
+| State        | What happens                                                                        |
+| ------------ | ----------------------------------------------------------------------------------- |
+| Hover        | The border darkens over 150ms (`outline`), or the fill darkens (`filled`).          |
+| Focus        | The border takes the `state` colour and a soft 3px ring appears around the field.   |
+| Invalid      | The border turns red and the message replaces the description.                      |
+| Loading      | A spinner replaces the suffix. The field can still be typed in.                     |
+| Disabled     | 60% opacity, a not-allowed cursor, and no typing or focus.                          |
+| Stepper held | One step at once, then a step every 60ms after 400ms, until released or at a bound. |
 
 ## Accessibility
 
-| Key                     | Action                                        |
-| ----------------------- | --------------------------------------------- |
-| `Tab`                   | Moves focus to the field.                     |
-| `Up` / `Down`           | On a number field, steps the value up or down. |
-| `Enter`                 | Submits the form.                             |
+| Key           | Action                                         |
+| ------------- | ---------------------------------------------- |
+| `Tab`         | Moves focus to the field.                      |
+| `Up` / `Down` | On a number field, steps the value up or down. |
+| `Enter`       | Submits the form.                              |
 
 - **Name.** The label is a real `<label>`. Without one, `aria-label` or `aria-labelledby` is required.
 - **Hint and message.** Both are linked with `aria-describedby`, so they are read after the label.
@@ -170,38 +170,39 @@ const [error, setError] = useState<string>()
 
 ## API
 
-| Prop          | Type                                                                  | Default     | Description                                                       |
-| ------------- | --------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------- |
-| `label`       | `string`                                                              | none        | Names the field. Leave it out only with `aria-label`.             |
-| `aria-label`  | `string`                                                              | none        | Accessible name. Required when `label` is left out.               |
-| `description` | `string`                                                              | none        | A hint under the field.                                           |
-| `error`       | `string`                                                              | none        | A message from outside. Shown at once, and marks the field invalid. |
-| `validate`    | `(value: string) => string \| null \| undefined`                      | none        | Your own rule. Return a message to block the value.               |
-| `prefix`      | `ReactNode`                                                           | none        | An icon or text before the value.                                 |
-| `suffix`      | `ReactNode`                                                           | none        | An icon, text or small button after the value.                    |
-| `loading`     | `boolean`                                                             | `false`     | A spinner in place of the suffix.                                 |
-| `stepper`     | `boolean`                                                             | `true`      | − and + buttons on a `type='number'` field.                       |
-| `variant`     | `'outline' \| 'filled'`                                               | `'outline'` | A bordered field, or a filled one without a border.               |
-| `state`       | `'default' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'default'` | The border colour on focus, and at rest for the last four.        |
-| `size`        | `'sm' \| 'md' \| 'lg'`                                                | `'md'`      | Height: 28, 32 or 36px, like a Button.                            |
-| `radius`      | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'`                         | `'none'`    | Corner radius. `rounded` makes a pill.                            |
-| `className`   | `string`                                                              | none        | Extra classes for the root, for example a width.                  |
+| Prop          | Type                                                                  | Default     | Description                                                                          |
+| ------------- | --------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------ |
+| `label`       | `string`                                                              | none        | Names the field. Leave it out only with `aria-label`.                                |
+| `aria-label`  | `string`                                                              | none        | Accessible name. Required when `label` is left out.                                  |
+| `description` | `string`                                                              | none        | A hint under the field.                                                              |
+| `error`       | `string`                                                              | none        | A message from outside. Shown at once, and marks the field invalid.                  |
+| `validate`    | `(value: string) => string \| null \| undefined`                      | none        | Your own rule. Return a message to block the value.                                  |
+| `prefix`      | `ReactNode`                                                           | none        | An icon or text before the value.                                                    |
+| `suffix`      | `ReactNode`                                                           | none        | An icon, text or small button after the value.                                       |
+| `loading`     | `boolean`                                                             | `false`     | A spinner in place of the suffix.                                                    |
+| `stepper`     | `boolean`                                                             | `true`      | − and + buttons on a `type='number'` field.                                          |
+| `variant`     | `'outline' \| 'filled'`                                               | `'outline'` | A bordered field, or a filled one without a border.                                  |
+| `state`       | `'default' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'default'` | The border colour on focus, and at rest for the last four.                           |
+| `size`        | `'sm' \| 'md' \| 'lg'`                                                | `'md'`      | Height: 28, 32 or 36px, like a Button.                                               |
+| `radius`      | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'`                         | `'none'`    | Corner radius. `rounded` makes a pill.                                               |
+| `labels`      | `Partial<Labels>`                                                     | English     | The names of the spinner and the stepper buttons: `loading`, `decrease`, `increase`. |
+| `className`   | `string`                                                              | none        | Extra classes for the root, for example a width.                                     |
 
 Every other attribute goes to the `<input>`, including `type`, `name`, `value`, `defaultValue`, `onChange`, `placeholder`, `required`, `min`, `max`, `step`, `pattern`, `autoComplete` and `ref`.
 
 ## Design tokens
 
-| Token                          | Used for                                              |
-| ------------------------------ | ----------------------------------------------------- |
-| `--color-field-background`     | The `outline` field.                                  |
+| Token                          | Used for                                               |
+| ------------------------------ | ------------------------------------------------------ |
+| `--color-field-background`     | The `outline` field.                                   |
 | `--color-field-hover`          | The `filled` field on hover, and the stepper on hover. |
-| `--color-field-focus`          | The `filled` field while focused.                     |
-| `--color-field-foreground`     | The value.                                            |
-| `--color-field-placeholder`    | The placeholder.                                      |
-| `--color-separator-tertiary`   | The border at rest.                                   |
-| `--color-foreground-muted`     | The border on hover, the prefix, suffix and hint.     |
-| `--color-<state>`              | The border on focus, and its ring at 20%.             |
-| `--color-error-alt-foreground` | The message and the `*`.                              |
+| `--color-field-focus`          | The `filled` field while focused.                      |
+| `--color-field-foreground`     | The value.                                             |
+| `--color-field-placeholder`    | The placeholder.                                       |
+| `--color-separator-tertiary`   | The border at rest.                                    |
+| `--color-foreground-muted`     | The border on hover, the prefix, suffix and hint.      |
+| `--color-<state>`              | The border on focus, and its ring at 20%.              |
+| `--color-error-alt-foreground` | The message and the `*`.                               |
 
 ## FAQ
 

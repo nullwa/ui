@@ -1,5 +1,6 @@
 import { defineStory } from '@/lib/story'
 import { Radio, RadioGroup } from '@/core/ui/radio'
+import { Button } from '@/core/ui/button'
 
 export const story = defineStory({
   file: import.meta.url,
@@ -79,6 +80,24 @@ export const story = defineStory({
         <Radio value='pro' label='Pro' />
         <Radio value='team' label='Team' />
         <Radio value='enterprise' label='Enterprise' description='Contact sales to upgrade.' disabled />
+      </RadioGroup>
+    ),
+    // `label` names the group; `required` blocks the form until one is picked, with one message for the group
+    Validation: () => (
+      <form className='flex flex-col items-start gap-4'>
+        <RadioGroup name='plan' label='Plan' description='You can change it at any time.' required>
+          <Radio value='free' label='Free' />
+          <Radio value='pro' label='Pro' />
+          <Radio value='team' label='Team' />
+        </RadioGroup>
+        <Button type='submit' label='Continue' />
+      </form>
+    ),
+    // `error`, from outside: shown at once, and the group is marked invalid
+    Invalid: () => (
+      <RadioGroup label='Shipping' error='We don’t ship express to this address.' defaultValue='express'>
+        <Radio value='standard' label='Standard' description='3 to 5 days' />
+        <Radio value='express' label='Express' description='Next day' />
       </RadioGroup>
     ),
   },

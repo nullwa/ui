@@ -116,7 +116,10 @@ const Tooltip: FC<Props> = ({ content, children, side = 'top', align = 'center',
     const el = bubble.current
     if (!el) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') hide()
+      if (e.key !== 'Escape' || !el.matches(':popover-open')) return
+      // hides the tooltip only, not a dialog it sits in
+      e.preventDefault()
+      hide()
     }
     const onToggle = (e: Event) => {
       if ((e as ToggleEvent).newState === 'open') {

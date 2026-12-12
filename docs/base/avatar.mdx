@@ -29,11 +29,11 @@ An avatar helps people recognise who or what an item belongs to at a glance: the
 
 ## Anatomy
 
-| Part      | Prop       | Notes                                                                                 |
-| --------- | ---------- | ------------------------------------------------------------------------------------- |
-| Container | none       | A tinted square. Its size comes from `size` and its corners from `radius`.            |
-| Image     | `src`      | Covers the container, cropped to fit. Shown while it loads and after it has loaded.   |
-| Fallback  | `fallback` | Centered text, usually initials. Shown when there is no `src`, or the image fails.     |
+| Part      | Prop       | Notes                                                                               |
+| --------- | ---------- | ----------------------------------------------------------------------------------- |
+| Container | none       | A tinted square. Its size comes from `size` and its corners from `radius`.          |
+| Image     | `src`      | Covers the container, cropped to fit. Shown while it loads and after it has loaded. |
+| Fallback  | `fallback` | Centered text, usually initials. Shown when there is no `src`, or the image fails.  |
 
 ## Examples
 
@@ -51,11 +51,11 @@ Pass the image URL to `src`. `fallback` is still required: it is shown if the im
 
 ### Sizes
 
-| Size | Dimensions | Text | Use for                                         |
-| ---- | ---------- | ---- | ----------------------------------------------- |
-| `sm` | 28px       | 12px | Dense lists, tables and mentions inside text.   |
-| `md` | 32px       | 14px | The default for comments, menus and headers.    |
-| `lg` | 36px       | 16px | A person's row with name and email.             |
+| Size | Dimensions | Text | Use for                                       |
+| ---- | ---------- | ---- | --------------------------------------------- |
+| `sm` | 28px       | 12px | Dense lists, tables and mentions inside text. |
+| `md` | 32px       | 14px | The default for comments, menus and headers.  |
+| `lg` | 36px       | 16px | A person's row with name and email.           |
 
 <story.WithExample.Sizes />
 
@@ -79,21 +79,25 @@ When the name is shown beside the avatar, add `aria-hidden` to the avatar. Other
 
 ## Content
 
-| Do                                       | Don't                                    |
-| ---------------------------------------- | ---------------------------------------- |
-| Two initials: "SW" for Sam Wells.        | The full name, or more than two letters. |
-| `alt` with the person's name: "Sam Wells". | `alt` describing the photo: "Smiling man". |
+| Do                                               | Don't                                      |
+| ------------------------------------------------ | ------------------------------------------ |
+| Two initials: "SW" for Sam Wells.                | The full name, or more than two letters.   |
+| `alt` with the person's name: "Sam Wells".       | `alt` describing the photo: "Smiling man". |
 | A square image, at least twice the display size. | A wide image: it is cropped to the centre. |
 
 ## Behavior
 
-| State          | What happens                                                                 |
-| -------------- | ---------------------------------------------------------------------------- |
-| Loading        | The tinted background shows until the image arrives.                         |
-| Image fails    | The fallback is shown. A different `src` is tried again.                     |
-| No `src`       | The fallback is shown at once.                                               |
+| State       | What happens                                             |
+| ----------- | -------------------------------------------------------- |
+| Loading     | The tinted background shows until the image arrives.     |
+| Image fails | The fallback is shown. A different `src` is tried again. |
+| No `src`    | The fallback is shown at once.                           |
 
 The avatar can't be selected or dragged, and isn't focusable. To make it open a profile, wrap it in a link or a button.
+
+## Keyboard
+
+None by itself: an avatar is not focusable. Wrapped in a link or a button, it takes that element's keys (`Tab` to reach it, `Enter` to follow or press it), and the focus ring is drawn round the avatar.
 
 ## Accessibility
 
@@ -103,23 +107,23 @@ The avatar can't be selected or dragged, and isn't focusable. To make it open a 
 
 ## API
 
-| Prop        | Type                                          | Default  | Description                                                         |
-| ----------- | --------------------------------------------- | -------- | ------------------------------------------------------------------- |
-| `alt`       | `string`                                      | required | The person or entity's name. Used as alt text and accessible name.  |
-| `fallback`  | `string`                                      | required | Text shown when there is no usable image, usually initials.         |
-| `src`       | `string`                                      | none     | Image URL.                                                          |
-| `size`      | `'sm' \| 'md' \| 'lg'`                        | `'md'`   | 28px, 32px or 36px square.                                          |
-| `radius`    | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'` | `'none'` | Corner radius. `rounded` makes a circle.                            |
-| `className` | `string`                                      | none     | Extra classes, merged with `tailwind-merge`.                        |
+| Prop        | Type                                          | Default  | Description                                                        |
+| ----------- | --------------------------------------------- | -------- | ------------------------------------------------------------------ |
+| `alt`       | `string`                                      | required | The person or entity's name. Used as alt text and accessible name. |
+| `fallback`  | `string`                                      | required | Text shown when there is no usable image, usually initials.        |
+| `src`       | `string`                                      | none     | Image URL.                                                         |
+| `size`      | `'sm' \| 'md' \| 'lg'`                        | `'md'`   | 28px, 32px or 36px square.                                         |
+| `radius`    | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'` | `'none'` | Corner radius. `rounded` makes a circle.                           |
+| `className` | `string`                                      | none     | Extra classes, merged with `tailwind-merge`.                       |
 
 Every other `<div>` attribute is passed to the root element, such as `id`, `title` and `aria-hidden`.
 
 ## Design tokens
 
-| Token                        | Used for                          |
-| ---------------------------- | --------------------------------- |
-| `--color-default`            | The tinted background.            |
-| `--color-default-foreground` | The fallback text.                |
+| Token                        | Used for               |
+| ---------------------------- | ---------------------- |
+| `--color-default`            | The tinted background. |
+| `--color-default-foreground` | The fallback text.     |
 
 ## FAQ
 

@@ -32,13 +32,13 @@ A radio group shows every option at once and lets people pick one. Picking anoth
 
 ## Anatomy
 
-| Part        | Component    | Notes                                                                 |
-| ----------- | ------------ | --------------------------------------------------------------------- |
-| Group       | `RadioGroup` | A `<div role='radiogroup'>`. Holds the name, the value and the shared look. |
-| Circle      | `Radio`      | Draws the state. A dot grows in its centre when picked.               |
-| Label       | `label`      | Names the option. The first letter is capitalized.                    |
-| Description | `description`| A muted line under the label, read out after it.                      |
-| Card        | `variant`    | With `variant='card'`, a bordered card around each option.            |
+| Part        | Component     | Notes                                                                       |
+| ----------- | ------------- | --------------------------------------------------------------------------- |
+| Group       | `RadioGroup`  | A `<div role='radiogroup'>`. Holds the name, the value and the shared look. |
+| Circle      | `Radio`       | Draws the state. A dot grows in its centre when picked.                     |
+| Label       | `label`       | Names the option. The first letter is capitalized.                          |
+| Description | `description` | A muted line under the label, read out after it.                            |
+| Card        | `variant`     | With `variant='card'`, a bordered card around each option.                  |
 
 ## Examples
 
@@ -93,11 +93,11 @@ const [plan, setPlan] = useState('pro')
 
 ### Sizes
 
-| Size | Circle | Text | Use for                         |
-| ---- | ------ | ---- | ------------------------------- |
-| `sm` | 14px   | 14px | Dense forms and tables.         |
-| `md` | 16px   | 16px | The default.                    |
-| `lg` | 20px   | 16px | Touch screens and large cards.  |
+| Size | Circle | Text | Use for                        |
+| ---- | ------ | ---- | ------------------------------ |
+| `sm` | 14px   | 14px | Dense forms and tables.        |
+| `md` | 16px   | 16px | The default.                   |
+| `lg` | 20px   | 16px | Touch screens and large cards. |
 
 <story.WithExample.Sizes />
 
@@ -107,35 +107,47 @@ const [plan, setPlan] = useState('pro')
 
 <story.WithExample.Disabled />
 
+### Validation
+
+`label` names the group and shows above it, like an Input's. With `required`, the form won't submit until one radio is picked, and one message shows under the group. `validate` gets the picked value, for your own rule.
+
+<story.WithExample.Validation />
+
+### Invalid
+
+`error` shows a message from outside, such as the server's, and marks the group invalid.
+
+<story.WithExample.Invalid />
+
 ## Content
 
-| Do                                          | Don't                                         |
-| ------------------------------------------- | --------------------------------------------- |
-| Options that don't overlap.                 | "Under 10" and "Under 50".                    |
-| A sensible option picked by default.        | Nothing picked, so the form can't be sent as is. |
-| Short labels, with detail in the description. | All the detail in the label.               |
+| Do                                               | Don't                                             |
+| ------------------------------------------------ | ------------------------------------------------- |
+| Options that don't overlap.                      | "Under 10" and "Under 50".                        |
+| A sensible option picked by default.             | Nothing picked, so the form can't be sent as is.  |
+| Short labels, with detail in the description.    | All the detail in the label.                      |
 | A group name that asks the question: "Delivery". | No name, so screen readers read only the options. |
 
 ## Behavior
 
-| State          | What happens                                                                 |
-| -------------- | ---------------------------------------------------------------------------- |
-| Hover          | The border of an empty circle darkens over 150ms. A picked one darkens its fill. |
+| State          | What happens                                                                          |
+| -------------- | ------------------------------------------------------------------------------------- |
+| Hover          | The border of an empty circle darkens over 150ms. A picked one darkens its fill.      |
 | Picked         | The circle fills with the `state` colour, and the dot grows from the centre in 160ms. |
-| Unpicked       | The dot shrinks back in 120ms.                                               |
-| Focus          | Keyboard focus draws a 2px ring, 2px outside the circle, or around the card. |
-| Disabled       | 60% opacity, a not-allowed cursor, and no clicks or focus.                   |
-| Invalid        | With `aria-invalid` on the radios, empty circles show the error border.      |
-| Reduced motion | The dot appears and disappears at once.                                      |
+| Unpicked       | The dot shrinks back in 120ms.                                                        |
+| Focus          | Keyboard focus draws a 2px ring, 2px outside the circle, or around the card.          |
+| Disabled       | 60% opacity, a not-allowed cursor, and no clicks or focus.                            |
+| Invalid        | With `aria-invalid` on the radios, empty circles show the error border.               |
+| Reduced motion | The dot appears and disappears at once.                                               |
 
 ## Accessibility
 
-| Key                        | Action                                                           |
-| -------------------------- | ---------------------------------------------------------------- |
-| `Tab`                      | Moves focus into the group, to the picked radio, and out of it.  |
-| `↓` `→`                    | Picks the next option.                                           |
-| `↑` `←`                    | Picks the previous option.                                       |
-| `Space`                    | Picks the focused option, if it isn't picked yet.                |
+| Key     | Action                                                          |
+| ------- | --------------------------------------------------------------- |
+| `Tab`   | Moves focus into the group, to the picked radio, and out of it. |
+| `↓` `→` | Picks the next option.                                          |
+| `↑` `←` | Picks the previous option.                                      |
+| `Space` | Picks the focused option, if it isn't picked yet.               |
 
 - **Native inputs.** Each radio is a real `<input type='radio'>`, and radios with the same `name` work as one group.
 - **Name the group.** The group has `role='radiogroup'`. Give it an `aria-label`, or point `aria-labelledby` at a visible heading.
@@ -155,6 +167,11 @@ const [plan, setPlan] = useState('pro')
 | `onValueChange` | `(value: string) => void`                                             | none         | Called with the value of the radio the user picks.      |
 | `disabled`      | `boolean`                                                             | `false`      | Disables every radio in the group.                      |
 | `orientation`   | `'vertical' \| 'horizontal'`                                          | `'vertical'` | Stacks the radios, or sets them in a row.               |
+| `label`         | `string`                                                              | none         | A label above the group, which names it.                |
+| `description`   | `string`                                                              | none         | A hint under the group.                                 |
+| `required`      | `boolean`                                                             | `false`      | One radio must be picked before the form submits.       |
+| `error`         | `string`                                                              | none         | A message under the group, announced at once.           |
+| `validate`      | `(value: string \| undefined) => string \| undefined`                 | none         | Your rule, given the picked value.                      |
 | `variant`       | `'default' \| 'card'`                                                 | `'default'`  | Plain radios, or a bordered card around each one.       |
 | `placement`     | `'start' \| 'end'`                                                    | `'start'`    | The circle before the label, or after it.               |
 | `state`         | `'default' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'default'`  | Fill colour when picked, and a picked card's border.    |
@@ -166,28 +183,28 @@ Every other `<div>` attribute is passed to the group.
 
 ### Radio
 
-| Prop          | Type     | Default  | Description                                              |
-| ------------- | -------- | -------- | -------------------------------------------------------- |
-| `value`       | `string` | required | The value the group reports when this radio is picked.   |
-| `label`       | `string` | none     | Names the option. Leave it out only with `aria-label`.   |
-| `aria-label`  | `string` | none     | Accessible name. Required when `label` is left out.      |
-| `description` | `string` | none     | A muted line under the label.                            |
-| `disabled`    | `boolean`| `false`  | Turns off this option.                                   |
-| `className`   | `string` | none     | Extra classes for the root `<label>`.                    |
+| Prop          | Type      | Default  | Description                                            |
+| ------------- | --------- | -------- | ------------------------------------------------------ |
+| `value`       | `string`  | required | The value the group reports when this radio is picked. |
+| `label`       | `string`  | none     | Names the option. Leave it out only with `aria-label`. |
+| `aria-label`  | `string`  | none     | Accessible name. Required when `label` is left out.    |
+| `description` | `string`  | none     | A muted line under the label.                          |
+| `disabled`    | `boolean` | `false`  | Turns off this option.                                 |
+| `className`   | `string`  | none     | Extra classes for the root `<label>`.                  |
 
 A radio also takes `variant`, `placement`, `state`, `size` and `radius`, to override the group. Every other attribute goes to the `<input>`, including `ref`.
 
 ## Design tokens
 
-| Token                          | Used for                                                  |
-| ------------------------------ | --------------------------------------------------------- |
-| `--color-<state>`              | Fill and border of a picked circle, and a picked card's border. |
-| `--color-<state>-hover`        | Fill of a picked circle on hover.                         |
-| `--color-<state>-foreground`   | The dot.                                                  |
-| `--color-separator-tertiary`   | Border of an empty circle.                                |
-| `--color-foreground-muted`     | Border of an empty circle on hover, and the description.  |
-| `--color-foreground-primary`   | The label and the focus ring.                             |
-| `--color-surface`, `--color-border` | Background of the circle, and the card.              |
+| Token                               | Used for                                                        |
+| ----------------------------------- | --------------------------------------------------------------- |
+| `--color-<state>`                   | Fill and border of a picked circle, and a picked card's border. |
+| `--color-<state>-hover`             | Fill of a picked circle on hover.                               |
+| `--color-<state>-foreground`        | The dot.                                                        |
+| `--color-separator-tertiary`        | Border of an empty circle.                                      |
+| `--color-foreground-muted`          | Border of an empty circle on hover, and the description.        |
+| `--color-foreground-primary`        | The label and the focus ring.                                   |
+| `--color-surface`, `--color-border` | Background of the circle, and the card.                         |
 
 `<state>` is one of `brand`, `info`, `success`, `warning` or `error`. The `default` state uses `--color-snow` and `--color-eclipse`, inverted in dark mode.
 

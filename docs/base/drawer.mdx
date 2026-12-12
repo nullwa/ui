@@ -71,6 +71,12 @@ Any element inside with a `data-drawer-close` attribute closes the drawer when c
 
 <story.WithExample.Sides />
 
+### Start and end
+
+`side='start'` and `side='end'` follow the reading direction: `end` is on the right in English and on the left in Arabic or Hebrew. Use them in an app that is translated into a right-to-left language, so the drawer opens on the side people expect. Dragging it closed follows the direction too.
+
+<story.WithExample.LogicalSides />
+
 ### Bottom sheet
 
 On a phone, a bottom drawer works as a sheet of actions. Without a title, name it with `aria-label`.
@@ -139,23 +145,24 @@ const [open, setOpen] = useState(false)
 
 ## API
 
-| Prop               | Type                                     | Default   | Description                                                   |
-| ------------------ | ---------------------------------------- | --------- | ------------------------------------------------------------- |
-| `trigger`          | `ReactNode`                              | none      | The element that opens it.                                    |
-| `children`         | `ReactNode`                              | none      | The content.                                                  |
-| `title`            | `ReactNode`                              | none      | A heading that also names the drawer.                         |
-| `description`      | `ReactNode`                              | none      | A line under the title.                                       |
-| `footer`           | `ReactNode`                              | none      | Actions pinned to the bottom.                                 |
-| `open`             | `boolean`                                | none      | Opens or closes it from outside.                              |
-| `defaultOpen`      | `boolean`                                | `false`   | Opens it on the first render.                                 |
-| `onOpenChange`     | `(open: boolean) => void`                | none      | Called when it opens or closes.                               |
-| `side`             | `'right' \| 'left' \| 'top' \| 'bottom'` | `'right'` | The edge it slides in from.                                   |
-| `size`             | `'sm' \| 'md' \| 'lg'`                   | `'md'`    | Width beside the page, or the height limit above or below it. |
-| `radius`           | `'none' \| 'sm' \| 'md' \| 'lg'`         | `'none'`  | Corner radius of the free edge.                               |
-| `closeButton`      | `boolean`                                | `true`    | The × in the header.                                          |
-| `dismissible`      | `boolean`                                | `true`    | Closes on Escape, a click outside and a drag.                 |
-| `className`        | `string`                                 | none      | Extra classes for the drawer.                                 |
-| `triggerClassName` | `string`                                 | none      | Extra classes for the wrapper around the trigger.             |
+| Prop               | Type                                                         | Default   | Description                                                                 |
+| ------------------ | ------------------------------------------------------------ | --------- | --------------------------------------------------------------------------- |
+| `trigger`          | `ReactNode`                                                  | none      | The element that opens it.                                                  |
+| `children`         | `ReactNode`                                                  | none      | The content.                                                                |
+| `title`            | `ReactNode`                                                  | none      | A heading that also names the drawer.                                       |
+| `description`      | `ReactNode`                                                  | none      | A line under the title.                                                     |
+| `footer`           | `ReactNode`                                                  | none      | Actions pinned to the bottom.                                               |
+| `open`             | `boolean`                                                    | none      | Opens or closes it from outside.                                            |
+| `defaultOpen`      | `boolean`                                                    | `false`   | Opens it on the first render.                                               |
+| `onOpenChange`     | `(open: boolean) => void`                                    | none      | Called when it opens or closes.                                             |
+| `side`             | `'right' \| 'left' \| 'start' \| 'end' \| 'top' \| 'bottom'` | `'right'` | The edge it slides in from. `start` and `end` follow the reading direction. |
+| `size`             | `'sm' \| 'md' \| 'lg'`                                       | `'md'`    | Width beside the page, or the height limit above or below it.               |
+| `radius`           | `'none' \| 'sm' \| 'md' \| 'lg'`                             | `'none'`  | Corner radius of the free edge.                                             |
+| `closeButton`      | `boolean`                                                    | `true`    | The × in the header.                                                        |
+| `dismissible`      | `boolean`                                                    | `true`    | Closes on Escape, a click outside and a drag.                               |
+| `closeLabel`       | `string`                                                     | `'Close'` | The name of the × button, for screen readers.                               |
+| `className`        | `string`                                                     | none      | Extra classes for the drawer.                                               |
+| `triggerClassName` | `string`                                                     | none      | Extra classes for the wrapper around the trigger.                           |
 
 Every other attribute goes to the `<dialog>`.
 

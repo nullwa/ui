@@ -92,11 +92,11 @@ const someChecked = selected.length > 0 && !allChecked
 
 ### Sizes
 
-| Size | Box  | Text | Use for                          |
-| ---- | ---- | ---- | -------------------------------- |
-| `sm` | 14px | 14px | Dense lists and tables.          |
-| `md` | 16px | 16px | The default for forms.           |
-| `lg` | 20px | 16px | Touch screens and large cards.   |
+| Size | Box  | Text | Use for                        |
+| ---- | ---- | ---- | ------------------------------ |
+| `sm` | 14px | 14px | Dense lists and tables.        |
+| `md` | 16px | 16px | The default for forms.         |
+| `lg` | 20px | 16px | Touch screens and large cards. |
 
 <story.WithExample.Sizes />
 
@@ -114,9 +114,19 @@ const someChecked = selected.length > 0 && !allChecked
 
 ### Invalid
 
-Set `aria-invalid` when a required box is left unchecked. An unchecked box shows the error border. Link the message with `aria-describedby`, so screen readers read it.
+`error` shows a message under the label, in place of the description, and gives an unchecked box the error border. Screen readers read it with the checkbox. Use it for an error from outside, such as the server's.
 
 <story.WithExample.Invalid />
+
+### Required
+
+With `required`, the form won't submit until the box is checked. The browser's message shows under the label, focus moves to the box, and the message goes as soon as it is checked. For your own rule, pass `validate`: it gets whether the box is checked and returns a message, or nothing.
+
+<story.WithExample.Required />
+
+```tsx
+<Checkbox label='I accept the terms' validate={(checked) => (checked ? undefined : 'Accept the terms to continue.')} />
+```
 
 ### Without a label
 
@@ -126,33 +136,33 @@ When the purpose is clear from the layout, as in a table, leave out `label` and 
 
 ## Content
 
-| Do                                          | Don't                                         |
-| ------------------------------------------- | --------------------------------------------- |
-| "Email me about updates"                    | "Don't email me about updates"                |
-| A positive statement, so checked means yes. | A negative one, so checked means no.          |
-| Sentence case, without a full stop.         | Title Case, or a full stop after the label.   |
-| A short label and a description for detail. | All the detail in the label.                 |
+| Do                                          | Don't                                       |
+| ------------------------------------------- | ------------------------------------------- |
+| "Email me about updates"                    | "Don't email me about updates"              |
+| A positive statement, so checked means yes. | A negative one, so checked means no.        |
+| Sentence case, without a full stop.         | Title Case, or a full stop after the label. |
+| A short label and a description for detail. | All the detail in the label.                |
 
 ## Behavior
 
-| State         | What happens                                                                                    |
-| ------------- | ----------------------------------------------------------------------------------------------- |
-| Hover         | The border of an empty box darkens over 150ms. A checked box darkens its fill.                  |
-| Checked       | The box fills with the `state` colour, and the tick draws itself in 220ms.                      |
-| Indeterminate | The dash draws from left to right in 180ms.                                                     |
-| Unchecked     | The mark wipes back in 120ms.                                                                   |
-| Focus         | Keyboard focus draws a 2px ring, 2px outside the box, or around the card.                       |
-| Disabled      | 60% opacity, a not-allowed cursor, and no clicks or focus.                                      |
-| Invalid       | With `aria-invalid`, an unchecked box shows the error border.                                   |
-| Reduced motion | The marks appear and disappear at once.                                                        |
+| State          | What happens                                                                   |
+| -------------- | ------------------------------------------------------------------------------ |
+| Hover          | The border of an empty box darkens over 150ms. A checked box darkens its fill. |
+| Checked        | The box fills with the `state` colour, and the tick draws itself in 220ms.     |
+| Indeterminate  | The dash draws from left to right in 180ms.                                    |
+| Unchecked      | The mark wipes back in 120ms.                                                  |
+| Focus          | Keyboard focus draws a 2px ring, 2px outside the box, or around the card.      |
+| Disabled       | 60% opacity, a not-allowed cursor, and no clicks or focus.                     |
+| Invalid        | With `aria-invalid`, an unchecked box shows the error border.                  |
+| Reduced motion | The marks appear and disappear at once.                                        |
 
 ## Accessibility
 
-| Key           | Action                               |
-| ------------- | ------------------------------------ |
-| `Tab`         | Moves focus to the next checkbox.    |
-| `Shift + Tab` | Moves focus to the previous one.     |
-| `Space`       | Checks or unchecks the focused box.  |
+| Key           | Action                              |
+| ------------- | ----------------------------------- |
+| `Tab`         | Moves focus to the next checkbox.   |
+| `Shift + Tab` | Moves focus to the previous one.    |
+| `Space`       | Checks or unchecks the focused box. |
 
 - **Native input.** The checkbox is a real `<input type='checkbox'>`, so its role, state and form value need no extra attributes.
 - **Name.** The label names the checkbox. Without one, `aria-label` is required.
@@ -162,33 +172,36 @@ When the purpose is clear from the layout, as in a table, leave out `label` and 
 
 ## API
 
-| Prop            | Type                                                                  | Default     | Description                                                  |
-| --------------- | --------------------------------------------------------------------- | ----------- | ------------------------------------------------------------ |
-| `label`         | `string`                                                              | none        | Names the option. Leave it out only with `aria-label`.       |
-| `aria-label`    | `string`                                                              | none        | Accessible name. Required when `label` is left out.          |
-| `description`   | `string`                                                              | none        | A muted line under the label.                                |
-| `indeterminate` | `boolean`                                                             | `false`     | Shows a dash, announced as "mixed".                          |
-| `variant`       | `'default' \| 'card'`                                                 | `'default'` | A plain checkbox, or a bordered card around it.              |
-| `placement`     | `'start' \| 'end'`                                                    | `'start'`   | The box before the label, or after it.                       |
-| `state`         | `'default' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'default'` | Fill colour when checked, and a checked card's border.       |
-| `size`          | `'sm' \| 'md' \| 'lg'`                                                | `'md'`      | Box size: 14px, 16px or 20px.                                |
-| `radius`        | `'none' \| 'sm' \| 'md' \| 'lg'`                                      | `'none'`    | Corner radius of the box. A card is one step rounder.        |
-| `className`     | `string`                                                              | none        | Extra classes for the root `<label>`.                        |
+| Prop            | Type                                                                  | Default     | Description                                               |
+| --------------- | --------------------------------------------------------------------- | ----------- | --------------------------------------------------------- |
+| `label`         | `string`                                                              | none        | Names the option. Leave it out only with `aria-label`.    |
+| `aria-label`    | `string`                                                              | none        | Accessible name. Required when `label` is left out.       |
+| `description`   | `string`                                                              | none        | A muted line under the label.                             |
+| `error`         | `string`                                                              | none        | A message in place of the description, announced at once. |
+| `required`      | `boolean`                                                             | `false`     | The form won't submit until it is checked.                |
+| `validate`      | `(checked: boolean) => string \| undefined`                           | none        | Your rule: return a message to block the form.            |
+| `indeterminate` | `boolean`                                                             | `false`     | Shows a dash, announced as "mixed".                       |
+| `variant`       | `'default' \| 'card'`                                                 | `'default'` | A plain checkbox, or a bordered card around it.           |
+| `placement`     | `'start' \| 'end'`                                                    | `'start'`   | The box before the label, or after it.                    |
+| `state`         | `'default' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'default'` | Fill colour when checked, and a checked card's border.    |
+| `size`          | `'sm' \| 'md' \| 'lg'`                                                | `'md'`      | Box size: 14px, 16px or 20px.                             |
+| `radius`        | `'none' \| 'sm' \| 'md' \| 'lg'`                                      | `'none'`    | Corner radius of the box. A card is one step rounder.     |
+| `className`     | `string`                                                              | none        | Extra classes for the root `<label>`.                     |
 
 Every other attribute goes to the `<input>`, including `checked`, `defaultChecked`, `onChange`, `name`, `value`, `required`, `disabled` and `ref`.
 
 ## Design tokens
 
-| Token                          | Used for                                              |
-| ------------------------------ | ----------------------------------------------------- |
-| `--color-<state>`              | Fill and border of a checked box, and a checked card's border. |
-| `--color-<state>-hover`        | Fill of a checked box on hover.                       |
-| `--color-<state>-foreground`   | The tick and the dash.                                |
-| `--color-separator-tertiary`   | Border of an empty box.                               |
-| `--color-foreground-muted`     | Border of an empty box on hover, and the description. |
-| `--color-foreground-primary`   | The label and the focus ring.                         |
-| `--color-surface`, `--color-border` | Background of the box, and the card.             |
-| `--color-error`                | The invalid border.                                   |
+| Token                               | Used for                                                       |
+| ----------------------------------- | -------------------------------------------------------------- |
+| `--color-<state>`                   | Fill and border of a checked box, and a checked card's border. |
+| `--color-<state>-hover`             | Fill of a checked box on hover.                                |
+| `--color-<state>-foreground`        | The tick and the dash.                                         |
+| `--color-separator-tertiary`        | Border of an empty box.                                        |
+| `--color-foreground-muted`          | Border of an empty box on hover, and the description.          |
+| `--color-foreground-primary`        | The label and the focus ring.                                  |
+| `--color-surface`, `--color-border` | Background of the box, and the card.                           |
+| `--color-error`                     | The invalid border.                                            |
 
 `<state>` is one of `brand`, `info`, `success`, `warning` or `error`. The `default` state uses `--color-snow` and `--color-eclipse`, inverted in dark mode.
 

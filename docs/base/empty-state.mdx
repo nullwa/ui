@@ -1,0 +1,114 @@
+---
+title: Empty State
+description: An empty state is what a list, table or page shows when it has nothing in it, and how to fill it.
+icon: Inbox
+---
+
+import { story } from '@/components/stories/empty-state.story'
+
+<story.WithControl />
+
+```tsx
+import { EmptyState } from '@/core/ui/empty-state'
+```
+
+## Overview
+
+An empty list is a chance to say what belongs there and how to add it. An empty state shows an icon, a title that says what is missing, a line on why or what to do, and the action that fills it.
+
+### When to use
+
+- A list, table or page with nothing in it yet.
+- A search or filter with no results.
+- An error that left nothing to show.
+
+### When not to use
+
+- **While content is loading.** Use a [Skeleton](/base/skeleton) or a [Loader](/base/loader). "No items" that turns into items a moment later reads as a glitch.
+- **For a message about the whole page.** Use an [Alert](/base/alert).
+
+## Anatomy
+
+| Part        | Prop          | Notes                                              |
+| ----------- | ------------- | -------------------------------------------------- |
+| Icon        | `icon`        | A picture of what is missing, in a tinted square.  |
+| Title       | `title`       | An `h3` by default; set `titleAs` to fit the page. |
+| Description | `description` | Why it is empty, or what to do. One or two lines.  |
+| Content     | `children`    | Anything else, under the text.                     |
+| Actions     | `actions`     | The buttons that fill it.                          |
+
+## Examples
+
+### Basic
+
+<story.WithExample.Basic />
+
+### No results
+
+Name what was searched, so people can spot a typo, and offer a way to widen the search.
+
+<story.WithExample.NoResults />
+
+### Error
+
+Say what failed in plain words, and how to try again.
+
+<story.WithExample.Error />
+
+### Variants
+
+`plain` has no frame, for a whole page or a table body. `dashed` marks an area to fill. `filled` sets it apart with a tint.
+
+<story.WithExample.Variants />
+
+### Sizes
+
+<story.WithExample.Sizes />
+
+## Content
+
+| Do                                                               | Don't                                     |
+| ---------------------------------------------------------------- | ----------------------------------------- |
+| Say what is missing: "No invoices yet".                          | "Nothing here!" or "Oops".                |
+| Say what to do: "Invoices you send appear here."                 | Blame the person: "You haven't sent any". |
+| One main action, worded as a verb and a thing: "Create invoice". | Three buttons of the same weight.         |
+| For no results, repeat the search.                               | "No results" alone.                       |
+
+## Accessibility
+
+- The icon is decorative and hidden from screen readers. The title says what it means.
+- The title is an `h3`. Set `titleAs` so it fits the page's outline, or `p` when the empty state is not a section.
+- When results go away after a search, announce the change, for example with an `aria-live` region that reads the number of results. The empty state itself doesn't announce.
+
+## API
+
+| Prop          | Type                                          | Default   | Description                                                                          |
+| ------------- | --------------------------------------------- | --------- | ------------------------------------------------------------------------------------ |
+| `icon`        | `ReactNode`                                   | none      | A picture of what is missing.                                                        |
+| `title`       | `ReactNode`                                   | none      | What is missing.                                                                     |
+| `description` | `ReactNode`                                   | none      | Why it is empty, or what to do.                                                      |
+| `actions`     | `ReactNode`                                   | none      | The buttons that fill it.                                                            |
+| `children`    | `ReactNode`                                   | none      | Anything else, under the text.                                                       |
+| `titleAs`     | `'h2' \| 'h3' \| 'h4' \| 'p'`                 | `'h3'`    | The title's element.                                                                 |
+| `variant`     | `'plain' \| 'dashed' \| 'filled'`             | `'plain'` | The frame.                                                                           |
+| `size`        | `'sm' \| 'md' \| 'lg'`                        | `'md'`    | Padding and icon size.                                                               |
+| `radius`      | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'` | `'none'`  | Corner radius of the frame and the icon's square; `rounded` makes the icon a circle. |
+| `className`   | `string`                                      | none      | Extra classes, merged with `tailwind-merge`.                                         |
+
+Every other `<div>` attribute is passed to the root element.
+
+## Design tokens
+
+| Token                        | Used for                                   |
+| ---------------------------- | ------------------------------------------ |
+| `--color-surface-secondary`  | The icon's square, and the `filled` frame. |
+| `--color-border`             | The `dashed` frame.                        |
+| `--color-foreground-primary` | The title.                                 |
+| `--color-foreground-muted`   | The icon and the description.              |
+
+## Related
+
+<Cards>
+  <Card title='Table' href='/base/table' description='TableEmpty shows a message when a table has no rows.' />
+  <Card title='Skeleton' href='/base/skeleton' description='What to show while content is loading.' />
+</Cards>

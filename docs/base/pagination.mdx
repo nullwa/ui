@@ -1,0 +1,139 @@
+---
+title: Pagination
+description: Pagination moves through a list split into pages, with previous, next and the pages around the current one.
+icon: ChevronsLeftRight
+---
+
+import { story } from '@/components/stories/pagination.story'
+
+<story.WithControl />
+
+```tsx
+import { Pagination } from '@/core/ui/pagination'
+```
+
+## Overview
+
+Pagination shows where people are in a long list and lets them move through it: previous and next, the first and last page, and the pages around the current one, with "…" for the pages in between.
+
+The row keeps the same width on every page: a gap that would hide one page shows that page instead. So the buttons don't move under the pointer while people page through.
+
+### When to use
+
+- Search results, tables and archives where people want to know how much there is, and come back to a page.
+- Lists rendered by the server, one page per address: pass `href`.
+
+### When not to use
+
+- **Feeds people read from top to bottom.** Load more as they scroll, or with a "Show more" button.
+- **Fewer than two pages.** Hide it.
+
+## Examples
+
+### Basic
+
+<story.WithExample.Basic />
+
+### Few pages
+
+With few pages, all of them show.
+
+<story.WithExample.Few />
+
+### Links
+
+`href` makes each page a link: a pattern with `{page}` in it, such as `'/invoices?page={page}'`, or a function of the page. Links work before the page's script loads, open in a new tab, and can be shared.
+
+<story.WithExample.Links />
+
+```tsx
+<Pagination count={pages} page={Number(searchParams.page ?? 1)} href='/invoices?page={page}' />
+```
+
+### Controlled
+
+Set `page` and `onPageChange` to keep the page in your own state, for example to fetch the next page.
+
+```tsx
+const [page, setPage] = useState(1)
+
+<Pagination count={pages} page={page} onPageChange={setPage} />
+```
+
+### More pages around the current one
+
+`siblings` sets how many pages show on each side of the current one, and `boundaries` how many at each end.
+
+<story.WithExample.Siblings />
+
+### Variants
+
+<story.WithExample.Variants />
+
+### Sizes
+
+On a narrow screen, Previous and Next keep only their arrows.
+
+<story.WithExample.Sizes />
+
+### Corner radius
+
+<story.WithExample.Radius />
+
+## Keyboard
+
+| Key     | Action                            |
+| ------- | --------------------------------- |
+| `Tab`   | Moves to the next page or button. |
+| `Enter` | Opens the page.                   |
+| `Space` | Opens the page, on buttons.       |
+
+## Accessibility
+
+- **A landmark.** The row is a `<nav>` named "Pagination", with a list of pages. Name it something else with `aria-label` when a page has more than one.
+- **The current page** has `aria-current='page'`, so a screen reader says "current page".
+- **Names.** Each page is read as "Page 4", and the arrows as "Previous page" and "Next page", even where only the arrow shows.
+- **Ends.** On the first and last page, Previous and Next are disabled, not hidden, so the row doesn't change shape.
+- **Words.** Pass `labels` to translate every word it reads out.
+
+## API
+
+| Prop           | Type                                          | Default   | Description                                                                                        |
+| -------------- | --------------------------------------------- | --------- | -------------------------------------------------------------------------------------------------- |
+| `count`        | `number`                                      | required  | How many pages there are.                                                                          |
+| `page`         | `number`                                      | none      | The current page, from 1. Set it to control the component.                                         |
+| `defaultPage`  | `number`                                      | `1`       | The first page shown when `page` is not set.                                                       |
+| `onPageChange` | `(page: number) => void`                      | none      | Called with the page that was picked.                                                              |
+| `siblings`     | `number`                                      | `1`       | Pages on each side of the current one.                                                             |
+| `boundaries`   | `number`                                      | `1`       | Pages always shown at each end.                                                                    |
+| `href`         | `string \| ((page: number) => string)`        | none      | Makes each page a link: a pattern with `{page}`, or a function.                                    |
+| `labels`       | `Partial<Labels>`                             | English   | The words it reads out: `pagination`, `previous`, `next`, `previousShort`, `nextShort`, `page(n)`. |
+| `variant`      | `'ghost' \| 'outline'`                        | `'ghost'` | The look of the pages.                                                                             |
+| `size`         | `'sm' \| 'md' \| 'lg'`                        | `'md'`    | Height: 28px, 32px or 36px.                                                                        |
+| `radius`       | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'` | `'none'`  | Corner radius. `rounded` makes circles.                                                            |
+| `className`    | `string`                                      | none      | Extra classes, merged with `tailwind-merge`.                                                       |
+
+Every other `<nav>` attribute is passed to the root element.
+
+## Design tokens
+
+| Token                             | Used for                                 |
+| --------------------------------- | ---------------------------------------- |
+| `--color-eclipse`, `--color-snow` | The current page, inverted in dark mode. |
+| `--color-surface-secondary`       | Hover.                                   |
+| `--color-border`                  | The border in `outline`.                 |
+| `--color-foreground-primary`      | The pages.                               |
+| `--color-foreground-muted`        | The "…".                                 |
+
+## FAQ
+
+### How do I show "Page 3 of 12" instead?
+
+Write it as text next to two [Buttons](/base/button). Pagination is for jumping to any page.
+
+## Related
+
+<Cards>
+  <Card title='Table' href='/base/table' description='Rows that pagination splits into pages.' />
+  <Card title='Breadcrumb' href='/base/breadcrumb' description='Where a page sits in the site.' />
+</Cards>

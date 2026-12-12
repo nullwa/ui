@@ -232,6 +232,8 @@ const Panel: FC<PanelProps> = ({ items, depth, open, openKey, focusFirst, place,
         break
       case 'ArrowLeft':
       case 'Escape':
+        // closes the menu only, not a dialog it sits in
+        if (e.key === 'Escape') e.preventDefault()
         if (depth > 0) {
           // back to the item that opened this submenu
           const opener = el.parentElement?.querySelector<HTMLElement>(':scope > [role^=menuitem]')

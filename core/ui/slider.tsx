@@ -19,6 +19,8 @@ const Slider: FC<Props> = (props) => {
   const {
     mode = 'slider',
     label,
+    description,
+    error,
     showValue,
     format,
     locale = 'en-US',
@@ -43,6 +45,22 @@ const Slider: FC<Props> = (props) => {
 
   const id = useId()
   const labelId = `${id}-label`
+  const noteId = `${id}-note`
+  // a hint under the slider, or an error in its place
+  const note =
+    error ?
+      <p id={noteId} aria-live='polite' className='flex items-start gap-1 text-sm text-error-alt-foreground'>
+        <svg viewBox='0 0 16 16' fill='currentColor' aria-hidden='true' className='mt-[0.15em] size-[1.1em] shrink-0'>
+          <path d='M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 3.25a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0V5A.75.75 0 0 1 8 4.25ZM8 12a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z' />
+        </svg>
+        {error}
+      </p>
+    : description && (
+        <p id={noteId} className='text-sm text-foreground-muted'>
+          {description}
+        </p>
+      )
+  const describedBy = error || description ? noteId : undefined
   const isProgress = mode === 'progress'
   const isRange = mode === 'range'
 
@@ -192,6 +210,7 @@ const Slider: FC<Props> = (props) => {
           aria-valuenow={progressValue ?? undefined}
           aria-valuetext={readout ?? undefined}
           aria-busy={indeterminate || undefined}
+          aria-describedby={describedBy}
           className={track({ size, radius })}>
           <div
             ref={fillRef}
@@ -199,6 +218,7 @@ const Slider: FC<Props> = (props) => {
             style={indeterminate ? undefined : { width: `${ratio(progressValue!) * 100}%` }}
           />
         </div>
+        {note}
       </div>
     )
   }
@@ -235,6 +255,8 @@ const Slider: FC<Props> = (props) => {
               thumbRefs.current[i] = node
             }}
             role='slider'
+            aria-describedby={describedBy}
+            aria-invalid={error ? true : undefined}
             tabIndex={disabled ? -1 : 0}
             aria-labelledby={
               label ?
@@ -290,6 +312,7 @@ const Slider: FC<Props> = (props) => {
         </div>
       )}
 
+      {note}
       {name && values.map((v, i) => <input key={i} type='hidden' name={name} value={v} disabled={disabled} />)}
     </div>
   )
@@ -302,6 +325,10 @@ type Look = VariantProps<typeof track> & VariantProps<typeof fill>
 
 type Base = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange' | 'children'> &
   Look & {
+    /** a hint under the slider; an error takes its place while there is one */
+    description?: string
+    /** an error from outside, such as the server's; shown and announced at once */
+    error?: string
     /** shows the value at the end of the label row: "64%", "40", "20 – 80" */
     showValue?: boolean
     /** how numbers are written, as Intl.NumberFormat options: { style: 'currency', currency: 'EUR' } */

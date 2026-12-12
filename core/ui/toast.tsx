@@ -32,6 +32,7 @@ const Toaster: FC<ToasterProps> = ({
   size = 'md',
   radius = 'none',
   closeButton = true,
+  closeLabel = 'Close',
   progress = false,
   label = 'Notifications',
   hotkey = 'F8',
@@ -86,7 +87,21 @@ const Toaster: FC<ToasterProps> = ({
       aria-label={hotkey ? `${label} (${hotkey})` : label}
       className={tm('not-prose pointer-events-none fixed inset-0 m-0 size-full max-h-none max-w-none overflow-visible border-0 bg-transparent p-0', className)}>
       {POSITIONS.map((place) => (
-        <Stack key={place} place={place} items={groups[place] ?? NONE} hidden={hidden} duration={duration} visible={visible} expand={expand} variant={variant} size={size} radius={radius} closeButton={closeButton} progress={progress} />
+        <Stack
+          key={place}
+          place={place}
+          items={groups[place] ?? NONE}
+          hidden={hidden}
+          duration={duration}
+          visible={visible}
+          expand={expand}
+          variant={variant}
+          size={size}
+          radius={radius}
+          closeButton={closeButton}
+          closeLabel={closeLabel}
+          progress={progress}
+        />
       ))}
     </section>
   )
@@ -95,7 +110,7 @@ const Toaster: FC<ToasterProps> = ({
 Toaster.displayName = 'Toaster'
 
 /** one corner's stack: the newest toast in front, the older ones peeking out behind it, fanned out on hover, focus or a tap */
-const Stack = memo<StackProps>(({ place, items, hidden, duration, visible, expand, variant, size, radius, closeButton, progress }) => {
+const Stack = memo<StackProps>(({ place, items, hidden, duration, visible, expand, variant, size, radius, closeButton, closeLabel, progress }) => {
   const list = useRef<HTMLOListElement>(null)
   const [heights, setHeights] = useState<Record<string, number>>({})
   const [hovered, setHovered] = useState(false)
@@ -204,6 +219,7 @@ const Stack = memo<StackProps>(({ place, items, hidden, duration, visible, expan
             size={size}
             radius={radius}
             closeButton={closeButton}
+            closeLabel={closeLabel}
             progress={t.progress ?? progress}
             observe={observe}
             onTap={onTap}
@@ -216,7 +232,7 @@ const Stack = memo<StackProps>(({ place, items, hidden, duration, visible, expan
 Stack.displayName = 'ToastStack'
 
 /** one toast: slides in from its edge, counts down while nothing pauses it, and fades out on close */
-const Toast = memo<ToastProps>(({ item, y, scale, height, index, hidden, faded, front, top, swipeX, paused, duration: fallback, variant, size, radius, closeButton, progress, observe, onTap }) => {
+const Toast = memo<ToastProps>(({ item, y, scale, height, index, hidden, faded, front, top, swipeX, paused, duration: fallback, variant, size, radius, closeButton, closeLabel, progress, observe, onTap }) => {
   const ref = useRef<HTMLLIElement>(null)
   const content = useRef<HTMLDivElement>(null)
   const bar = useRef<HTMLSpanElement>(null)
@@ -391,7 +407,7 @@ const Toast = memo<ToastProps>(({ item, y, scale, height, index, hidden, faded, 
         {closeButton && item.dismissible !== false && (
           <button
             type='button'
-            aria-label='Close'
+            aria-label={closeLabel}
             onClick={() => dismissToast(item.id)}
             className={tm(CLOSE, part.close, corner({ radius }), solid ? 'text-current opacity-70 hover:bg-current/15 hover:opacity-100' : 'text-foreground-muted hover:bg-eclipse/10 hover:text-foreground-primary dark:hover:bg-snow/10')}>
             <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' aria-hidden='true'>
@@ -504,7 +520,6 @@ export { Toaster, ToastTrigger, toast, toastPromise, dismissToast }
 
 // types
 type State = 'default' | 'brand' | 'info' | 'success' | 'warning' | 'error' | 'loading'
-type Tone = Exclude<State, 'loading'>
 type Variant = 'default' | 'filled' | 'outline' | 'solid'
 type Position = 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right'
 type Size = 'sm' | 'md' | 'lg'
@@ -561,6 +576,8 @@ type ToasterProps = {
   radius?: Radius
   /** the × on each toast */
   closeButton?: boolean
+  /** the ×'s name for screen readers */
+  closeLabel?: string
   /** a bar along the bottom of each toast that shows the time left */
   progress?: boolean
   /** names the region for screen readers */
@@ -592,6 +609,7 @@ type StackProps = {
   size: Size
   radius: Radius
   closeButton: boolean
+  closeLabel: string
   progress: boolean
 }
 type ToastProps = Omit<Layout, 'height'> & {
@@ -606,6 +624,7 @@ type ToastProps = Omit<Layout, 'height'> & {
   size: Size
   radius: Radius
   closeButton: boolean
+  closeLabel: string
   progress: boolean
   observe: (id: string, el: HTMLElement | null) => (() => void) | undefined
   onTap: () => void

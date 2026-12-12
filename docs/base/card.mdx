@@ -1,0 +1,122 @@
+---
+title: Card
+description: A card groups one subject in a box, with a picture, a title, a few lines and its actions.
+icon: PanelTop
+---
+
+import { story } from '@/components/stories/card.story'
+
+<story.WithControl />
+
+```tsx
+import { Card } from '@/core/ui/card'
+```
+
+## Overview
+
+A card holds one thing people can scan and compare: a plan, a project, a report, an article. Pass its parts as props (`media`, `title`, `description`, `action`, `footer`) and the card lays them out, or pass only `children` for a plain box.
+
+With `href` the whole card is one link. The title is the link, stretched over the card, so a screen reader hears its name once and the whole card is one target for the pointer.
+
+### When to use
+
+- A grid or row of items of the same kind, each with a title and a few details.
+- A summary on a dashboard: a figure, its trend and a link to more.
+
+### When not to use
+
+- **Around a whole page section.** A box around everything adds a border without adding meaning.
+- **For one line of text.** Use a list.
+- **Cards in cards.** Use a [Separator](/base/separator) or spacing inside one card.
+
+## Anatomy
+
+| Part        | Prop          | Notes                                                          |
+| ----------- | ------------- | -------------------------------------------------------------- |
+| Media       | `media`       | A picture, chart or video at the top, edge to edge.            |
+| Title       | `title`       | An `h3` by default; set `titleAs` to fit the page's outline.   |
+| Description | `description` | A line under the title.                                        |
+| Action      | `action`      | A button or menu at the top end, beside the title.             |
+| Body        | `children`    | Anything.                                                      |
+| Footer      | `footer`      | Actions at the bottom, pushed down when cards in a row differ. |
+
+## Examples
+
+### Basic
+
+<story.WithExample.Basic />
+
+### With an action
+
+`action` sits at the top end, beside the title, for a menu of more actions or a close button.
+
+<story.WithExample.WithAction />
+
+### Link
+
+`href` makes the whole card a link. Hover lifts it 2px, and the focus ring goes round the whole card. Buttons in `action` and `footer` sit above the link and still work on their own.
+
+<story.WithExample.Link />
+
+### Media
+
+<story.WithExample.Media />
+
+### Variants
+
+`outline` is the default. `filled` sets cards apart from the page without a line. `elevated` adds a shadow, for cards that sit over other content.
+
+<story.WithExample.Variants />
+
+### Sizes
+
+`size` sets the padding: 12px, 16px or 24px.
+
+<story.WithExample.Sizes />
+
+### Corner radius
+
+<story.WithExample.Radius />
+
+## Accessibility
+
+- **A plain card** with a title is a `group` named by its title, and described by its description.
+- **A linked card** is one link, named by its title. The rest of the card's text is not part of the link's name, so it stays short. Don't put a second link to the same place in the footer.
+- **Headings.** The title is an `h3`. Set `titleAs` so the card fits the page's outline: `h2` under the page title, `p` when the card is not a section.
+- **Focus.** A linked card shows the focus ring around the whole card, not just its title.
+
+## API
+
+| Prop          | Type                                  | Default     | Description                                  |
+| ------------- | ------------------------------------- | ----------- | -------------------------------------------- |
+| `title`       | `ReactNode`                           | none        | The heading. Names the card.                 |
+| `description` | `ReactNode`                           | none        | A line under the title.                      |
+| `media`       | `ReactNode`                           | none        | A picture or video at the top, edge to edge. |
+| `action`      | `ReactNode`                           | none        | A button or menu beside the title.           |
+| `footer`      | `ReactNode`                           | none        | Actions at the bottom.                       |
+| `children`    | `ReactNode`                           | none        | The body.                                    |
+| `href`        | `string`                              | none        | Makes the whole card a link.                 |
+| `titleAs`     | `'h2' \| 'h3' \| 'h4' \| 'p'`         | `'h3'`      | The title's element.                         |
+| `variant`     | `'outline' \| 'filled' \| 'elevated'` | `'outline'` | The box's look.                              |
+| `size`        | `'sm' \| 'md' \| 'lg'`                | `'md'`      | Padding: 12px, 16px or 24px.                 |
+| `radius`      | `'none' \| 'sm' \| 'md' \| 'lg'`      | `'none'`    | Corner radius.                               |
+| `className`   | `string`                              | none        | Extra classes, merged with `tailwind-merge`. |
+
+Every other `<div>` attribute is passed to the root element.
+
+## Design tokens
+
+| Token                        | Used for                                           |
+| ---------------------------- | -------------------------------------------------- |
+| `--color-surface`            | The box in `outline` and `elevated`.               |
+| `--color-surface-secondary`  | The box in `filled`.                               |
+| `--color-border`             | The border.                                        |
+| `--color-foreground-primary` | The title and body.                                |
+| `--color-foreground-muted`   | The description, and a linked card's hover border. |
+
+## Related
+
+<Cards>
+  <Card title='Empty state' href='/base/empty-state' description='What a card or list shows when it has nothing in it.' />
+  <Card title='Separator' href='/base/separator' description='Split a card into parts.' />
+</Cards>

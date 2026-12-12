@@ -19,6 +19,7 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  */
 const FileUpload: FC<Props> = ({
   label,
+  labels: labelsProp,
   description,
   error,
   placeholder,
@@ -47,6 +48,7 @@ const FileUpload: FC<Props> = ({
   const inputId = id ?? autoId
   const labelId = `${inputId}-label`
   const placeholderId = `${inputId}-placeholder`
+  const t = { ...LABELS, ...labelsProp }
   const hintId = `${inputId}-hint`
   const descriptionId = `${inputId}-description`
   const messageId = `${inputId}-message`
@@ -157,9 +159,9 @@ const FileUpload: FC<Props> = ({
     let room = maxFiles ? maxFiles - kept.filter((item) => !item.error).length : Infinity
     const added = incoming.map((file): FileUploadItem => {
       const reason =
-        !matches(file, accept) ? 'This file type isn’t accepted.'
-        : maxSize && file.size > maxSize ? `Larger than ${formatSize(maxSize)}.`
-        : room <= 0 ? `You can add up to ${maxFiles} file${maxFiles === 1 ? '' : 's'}.`
+        !matches(file, accept) ? t.wrongType
+        : maxSize && file.size > maxSize ? t.tooLarge(formatSize(maxSize))
+        : room <= 0 ? t.tooMany(maxFiles!)
         : undefined
       if (!reason) room--
       return { id: `${file.name}-${file.lastModified}-${++counter}`, file, error: reason }
@@ -250,7 +252,7 @@ const FileUpload: FC<Props> = ({
   }
 
   const part = PARTS[size ?? 'md']
-  const headline = dragging ? 'Release to add' : (placeholder ?? (multiple ? 'Drop files here' : 'Drop a file here'))
+  const headline = dragging ? t.release : (placeholder ?? (multiple ? t.dropMany : t.drop))
   const shown = error ?? message
 
   return (
@@ -339,9 +341,9 @@ const FileUpload: FC<Props> = ({
         )
       }
 
-      <ul ref={listRef} aria-label='Selected files' hidden={items.length === 0} className='flex flex-col'>
+      <ul ref={listRef} aria-label={t.list} hidden={items.length === 0} className='flex flex-col'>
         {items.map((item) => (
-          <Row key={item.id} item={item} upload={uploads[item.id]} leaving={leaving.has(item.id)} retry={upload ? () => start(item) : undefined} remove={() => remove(item)} state={state} size={size} radius={radius} />
+          <Row key={item.id} item={item} upload={uploads[item.id]} leaving={leaving.has(item.id)} retry={upload ? () => start(item) : undefined} remove={() => remove(item)} t={t} state={state} size={size} radius={radius} />
         ))}
       </ul>
 
@@ -356,7 +358,7 @@ FileUpload.displayName = 'FileUpload'
 export { FileUpload }
 
 // ─── one file ──────────────────────────────────────────────────────────────────
-const Row: FC<RowProps> = ({ item, upload, leaving, retry, remove, state, size, radius }) => {
+const Row: FC<RowProps> = ({ item, upload, leaving, retry, remove, t, state, size, radius }) => {
   const part = PARTS[size ?? 'md']
   const { file, error } = item
   const status = error ? 'invalid' : (upload?.status ?? 'ready')
@@ -365,10 +367,10 @@ const Row: FC<RowProps> = ({ item, upload, leaving, retry, remove, state, size, 
   const known = upload?.progress !== undefined
   const meta =
     status === 'uploading' ?
-      known ? `Uploading ${progress}%`
-      : 'Uploading…'
-    : status === 'done' ? 'Uploaded'
-    : status === 'failed' ? 'Upload failed'
+      known ? t.uploadingPercent(progress)
+      : t.uploading
+    : status === 'done' ? t.uploaded
+    : status === 'failed' ? t.failed
     : undefined
 
   return (
@@ -412,7 +414,7 @@ const Row: FC<RowProps> = ({ item, upload, leaving, retry, remove, state, size, 
                 <div className='min-h-0 overflow-hidden'>
                   <div
                     role='progressbar'
-                    aria-label={`Uploading ${file.name}`}
+                    aria-label={t.uploadingFile(file.name)}
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={known ? progress : undefined}
@@ -439,7 +441,7 @@ const Row: FC<RowProps> = ({ item, upload, leaving, retry, remove, state, size, 
             </span>
           )}
           {status === 'failed' && retry && (
-            <button type='button' aria-label={`Retry ${file.name}`} onClick={retry} className={tm(ICON_BUTTON, part.button, corner({ radius }))}>
+            <button type='button' aria-label={t.retry(file.name)} onClick={retry} className={tm(ICON_BUTTON, part.button, corner({ radius }))}>
               <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
                 <path d='M13.25 8A5.25 5.25 0 1 1 11.5 4.1' />
                 <path d='M13.25 2.75V5.5H10.5' />
@@ -447,7 +449,7 @@ const Row: FC<RowProps> = ({ item, upload, leaving, retry, remove, state, size, 
             </button>
           )}
 
-          <button type='button' data-remove={item.id} aria-label={`Remove ${file.name}`} onClick={remove} className={tm(ICON_BUTTON, part.button, corner({ radius }))}>
+          <button type='button' data-remove={item.id} aria-label={t.remove(file.name)} onClick={remove} className={tm(ICON_BUTTON, part.button, corner({ radius }))}>
             <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' aria-hidden='true'>
               <path d='m4.5 4.5 7 7m0-7-7 7' />
             </svg>
@@ -502,6 +504,8 @@ type Props = VariantProps<typeof zone> & {
   'error'?: string
   /** the dropzone's words, as an input's placeholder: "Drop files here" by default */
   'placeholder'?: string
+  /** the words shown or read out by screen readers; pass the ones to change, such as a translation */
+  'labels'?: Partial<typeof LABELS>
   /** a short line inside the dropzone, under its words: "or click to browse", "PNG, JPG or PDF" */
   'hint'?: string
   /** the hidden file input's id, which the label points at */
@@ -538,6 +542,7 @@ type Props = VariantProps<typeof zone> & {
 type Upload = { status: 'uploading' | 'done' | 'failed'; progress?: number }
 
 type RowProps = Pick<Props, 'state' | 'size' | 'radius'> & {
+  t: typeof LABELS
   item: FileUploadItem
   upload?: Upload
   leaving: boolean
@@ -594,6 +599,23 @@ function formatSize(bytes: number) {
 }
 
 // consts
+/** the words shown and read out, in English; pass `labels` to change them */
+const LABELS = {
+  drop: 'Drop a file here',
+  dropMany: 'Drop files here',
+  release: 'Release to add',
+  list: 'Selected files',
+  wrongType: 'This file type isn’t accepted.',
+  tooLarge: (max: string) => `Larger than ${max}.`,
+  tooMany: (max: number) => `You can add up to ${max} file${max === 1 ? '' : 's'}.`,
+  uploading: 'Uploading…',
+  uploadingPercent: (percent: number) => `Uploading ${percent}%`,
+  uploadingFile: (name: string) => `Uploading ${name}`,
+  uploaded: 'Uploaded',
+  failed: 'Upload failed',
+  retry: (name: string) => `Retry ${name}`,
+  remove: (name: string) => `Remove ${name}`,
+}
 const PARTS = {
   sm: { text: 'text-sm', zoneIcon: '[&_svg]:size-4', cue: 'h-6 px-1.5 text-sm', thumb: 'size-8', meta: 'text-xs', track: 'h-1', button: 'size-6 [&_svg]:size-3.5' },
   md: { text: 'text-base', zoneIcon: '[&_svg]:size-5', cue: 'h-7 px-2 text-sm', thumb: 'size-9', meta: 'text-sm', track: 'h-1', button: 'size-7 [&_svg]:size-4' },

@@ -30,13 +30,13 @@ A badge labels an item with something people should notice: its status, how many
 
 ## Anatomy
 
-| Part          | Prop     | Notes                                                                 |
-| ------------- | -------- | --------------------------------------------------------------------- |
-| Container     | none     | Its look comes from `variant` and `state`.                             |
-| Leading icon  | `prefix` | Shown before the text. Supports the meaning of the label.             |
+| Part          | Prop     | Notes                                                                                                 |
+| ------------- | -------- | ----------------------------------------------------------------------------------------------------- |
+| Container     | none     | Its look comes from `variant` and `state`.                                                            |
+| Leading icon  | `prefix` | Shown before the text. Supports the meaning of the label.                                             |
 | Label         | `label`  | The text. The first letter is capitalized. With a `max-w-*` class, long text is cut with an ellipsis. |
-| Count         | `count`  | A number after the label, in tabular figures so digits don't shift.    |
-| Trailing icon | `suffix` | Shown after the text.                                                 |
+| Count         | `count`  | A number after the label, in tabular figures so digits don't shift.                                   |
+| Trailing icon | `suffix` | Shown after the text.                                                                                 |
 
 The badge renders nothing when `label`, `count`, `prefix` and `suffix` are all empty.
 
@@ -94,12 +94,16 @@ A badge can be a button's `suffix`, for example to show a count on "Inbox".
 
 ## Content
 
-| Do                                  | Don't                                   |
-| ----------------------------------- | --------------------------------------- |
-| One or two words: "Pending".        | A sentence: "This item is pending review". |
-| An icon or word that says the status. | Colour alone to tell statuses apart.  |
-| "99+" for very large counts.        | Exact large numbers that widen the badge. |
+| Do                                            | Don't                                          |
+| --------------------------------------------- | ---------------------------------------------- |
+| One or two words: "Pending".                  | A sentence: "This item is pending review".     |
+| An icon or word that says the status.         | Colour alone to tell statuses apart.           |
+| "99+" for very large counts.                  | Exact large numbers that widen the badge.      |
 | The same word for the same status everywhere. | "Done" in one place and "Complete" in another. |
+
+## Keyboard
+
+None. A badge is not focusable, and keys pass it by. If you make one focusable, for example with `tabIndex` to show a tooltip, it shows the same focus ring as a button.
 
 ## Accessibility
 
@@ -110,29 +114,29 @@ A badge can be a button's `suffix`, for example to show a count on "Inbox".
 
 ## API
 
-| Prop        | Type                                                                                | Default     | Description                                                        |
-| ----------- | ----------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------ |
-| `label`     | `string`                                                                            | none        | The text. The first letter is capitalized.                         |
-| `count`     | `number`                                                                            | none        | A number shown after the label, in tabular figures.                |
-| `prefix`    | `ReactNode`                                                                         | none        | Icon or element before the text.                                   |
-| `suffix`    | `ReactNode`                                                                         | none        | Icon or element after the text.                                    |
-| `variant`   | `'solid' \| 'filled' \| 'outline' \| 'ghost'`                                       | `'solid'`   | Visual weight.                                                     |
-| `state`     | `'default' \| 'neutral' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'default'` | Colour.                                                            |
-| `size`      | `'sm' \| 'md' \| 'lg'`                                                              | `'md'`      | Height: 20px, 24px or 28px.                                        |
-| `radius`    | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'`                                       | `'none'`    | Corner radius. `rounded` makes a pill.                             |
-| `className` | `string`                                                                            | none        | Extra classes, merged with `tailwind-merge`. Set a `max-w-*` to cut long labels. |
+| Prop        | Type                                                                               | Default     | Description                                                                      |
+| ----------- | ---------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------- |
+| `label`     | `string`                                                                           | none        | The text. The first letter is capitalized.                                       |
+| `count`     | `number`                                                                           | none        | A number shown after the label, in tabular figures.                              |
+| `prefix`    | `ReactNode`                                                                        | none        | Icon or element before the text.                                                 |
+| `suffix`    | `ReactNode`                                                                        | none        | Icon or element after the text.                                                  |
+| `variant`   | `'solid' \| 'filled' \| 'outline' \| 'ghost'`                                      | `'solid'`   | Visual weight.                                                                   |
+| `state`     | `'default' \| 'neutral' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'default'` | Colour.                                                                          |
+| `size`      | `'sm' \| 'md' \| 'lg'`                                                             | `'md'`      | Height: 20px, 24px or 28px.                                                      |
+| `radius`    | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'`                                      | `'none'`    | Corner radius. `rounded` makes a pill.                                           |
+| `className` | `string`                                                                           | none        | Extra classes, merged with `tailwind-merge`. Set a `max-w-*` to cut long labels. |
 
 Every other `<span>` attribute is passed to the root element.
 
 ## Design tokens
 
-| Token                            | Used for                                          |
-| -------------------------------- | ------------------------------------------------- |
-| `--color-<state>`                | Fill and border of `solid`, border of `outline`.  |
-| `--color-<state>-foreground`     | Text and icons on `solid`.                        |
-| `--color-<state>-alt`            | Fill of `filled`.                                 |
-| `--color-<state>-alt-foreground` | Text and icons of `filled`, `outline` and `ghost`. |
-| `--color-snow`, `--color-eclipse` | The `default` state, inverted in dark mode.      |
+| Token                             | Used for                                           |
+| --------------------------------- | -------------------------------------------------- |
+| `--color-<state>`                 | Fill and border of `solid`, border of `outline`.   |
+| `--color-<state>-foreground`      | Text and icons on `solid`.                         |
+| `--color-<state>-alt`             | Fill of `filled`.                                  |
+| `--color-<state>-alt-foreground`  | Text and icons of `filled`, `outline` and `ghost`. |
+| `--color-snow`, `--color-eclipse` | The `default` state, inverted in dark mode.        |
 
 `<state>` is one of `brand`, `info`, `success`, `warning` or `error`. The `neutral` state uses the surface tokens (`--color-default`, `--color-surface-*`, `--color-border`, `--color-foreground-primary`).
 

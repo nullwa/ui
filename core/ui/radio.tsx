@@ -1,6 +1,6 @@
 'use client'
 
-import { type ChangeEvent, type ComponentProps, type FC, createContext, useContext, useId, useMemo } from 'react'
+import { type ChangeEvent, type ComponentProps, type FC, type FormEvent, createContext, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
 /**
@@ -13,18 +13,106 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * A real <input type='radio'> sits invisibly over the circle, so clicks, arrow keys,
  * forms and screen readers all work natively; the circle only draws its state.
  */
-const RadioGroup: FC<GroupProps> = ({ name, value, defaultValue, onValueChange, disabled, orientation = 'vertical', variant, placement, state, size, radius, className, children, ...rest }) => {
+const RadioGroup: FC<GroupProps> = ({ name, value, defaultValue, onValueChange, disabled, label, description, error, validate, required, orientation = 'vertical', variant, placement, state, size, radius, className, children, ...rest }) => {
   const autoName = useId()
+  const groupName = name ?? autoName
   const shared = useMemo(
-    () => ({ name: name ?? autoName, value, defaultValue, onValueChange, disabled, variant, placement, state, size, radius }),
-    [name, autoName, value, defaultValue, onValueChange, disabled, variant, placement, state, size, radius]
+    () => ({ name: groupName, value, defaultValue, onValueChange, disabled, required, variant, placement, state, size, radius }),
+    [groupName, value, defaultValue, onValueChange, disabled, required, variant, placement, state, size, radius]
+  )
+
+  // ─── validation: the browser's `required`, plus `validate`; the message shows after a pick or a submit ───
+  const box = useRef<HTMLDivElement>(null)
+  const [message, setMessage] = useState<string>()
+  const radios = () => [...(box.current?.querySelectorAll<HTMLInputElement>('input[type=radio]') ?? [])]
+  const check = () => {
+    const all = radios()
+    const picked = all.find((r) => r.checked)?.value
+    // the rule's message goes on every radio, so the form sees the group as one invalid field
+    if (validate) for (const r of all) r.setCustomValidity(validate(picked) ?? '')
+    const first = all[0]
+    return !first || first.validity.valid ? undefined : first.validationMessage
+  }
+  useEffect(() => {
+    check()
+  })
+  useEffect(() => {
+    const form = radios()[0]?.form
+    if (!form) return
+    const reset = () => setMessage(undefined)
+    form.addEventListener('reset', reset)
+    return () => form.removeEventListener('reset', reset)
+  }, [])
+  // the browser fires `invalid` on every radio of the group: one message, focus on the first
+  const onInvalidCapture = (e: FormEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    const el = e.target as HTMLInputElement
+    setMessage(el.validationMessage)
+    if (el.form?.querySelector(':invalid') === el) el.focus()
+  }
+  const onChangeCapture = () => requestAnimationFrame(() => setMessage(check()))
+
+  const shown = error ?? message
+  const labelId = `${groupName}-label`
+  const descriptionId = `${groupName}-description`
+  const messageId = `${groupName}-message`
+  const framed = label || description || required || error !== undefined || validate
+
+  const field = (
+    <div
+      ref={box}
+      role='radiogroup'
+      aria-orientation={orientation ?? undefined}
+      aria-disabled={disabled || undefined}
+      aria-required={required || undefined}
+      aria-invalid={shown ? true : undefined}
+      aria-labelledby={label ? labelId : undefined}
+      aria-describedby={
+        shown ? messageId
+        : description ?
+          descriptionId
+        : undefined
+      }
+      data-slot='radio-group'
+      onInvalidCapture={onInvalidCapture}
+      onChangeCapture={onChangeCapture}
+      className={tm(group({ orientation, variant }), className)}
+      {...rest}>
+      {children}
+    </div>
   )
 
   return (
     <RadioContext.Provider value={shared}>
-      <div role='radiogroup' aria-orientation={orientation ?? undefined} aria-disabled={disabled || undefined} data-slot='radio-group' className={tm(group({ orientation, variant }), className)} {...rest}>
-        {children}
-      </div>
+      {framed ?
+        // a label above, a hint or an error under: laid out like Input
+        <div data-slot='radio-field' className='flex w-full flex-col gap-1.5'>
+          {label && (
+            <span id={labelId} className={tm('w-fit font-medium text-foreground-primary first-letter:uppercase', size === 'sm' ? 'text-sm' : 'text-base', disabled && 'opacity-60')}>
+              {label}
+              {required && (
+                <span aria-hidden='true' className='ms-0.5 text-error-alt-foreground'>
+                  *
+                </span>
+              )}
+            </span>
+          )}
+          {field}
+          {shown ?
+            <p id={messageId} aria-live='polite' className='flex items-start gap-1 text-sm text-error-alt-foreground'>
+              <svg viewBox='0 0 16 16' fill='currentColor' aria-hidden='true' className='mt-[0.15em] size-[1.1em] shrink-0'>
+                <path d='M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 3.25a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0V5A.75.75 0 0 1 8 4.25ZM8 12a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z' />
+              </svg>
+              {shown}
+            </p>
+          : description && (
+              <p id={descriptionId} className='text-sm text-foreground-muted'>
+                {description}
+              </p>
+            )
+          }
+        </div>
+      : field}
     </RadioContext.Provider>
   )
 }
@@ -66,6 +154,7 @@ const Radio: FC<Props> = ({ value, label, description, variant, placement, state
             checked={isChecked}
             defaultChecked={isChecked === undefined ? isDefault : undefined}
             disabled={disabled ?? ctx.disabled}
+            required={rest.required ?? ctx.required}
             onChange={handleChange}
             aria-describedby={descriptionId}
             className='peer absolute inset-0 m-0 size-full cursor-[inherit] appearance-none rounded-full opacity-0'
@@ -117,10 +206,20 @@ type GroupProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> &
     onValueChange?: (value: string) => void
     /** disables every radio in the group */
     disabled?: boolean
+    /** a label above the group, which also names it for screen readers */
+    label?: string
+    /** a hint under the group; an error message takes its place while there is one */
+    description?: string
+    /** one radio must be picked before the form submits */
+    required?: boolean
+    /** an error from outside, such as the server's; shown and announced at once */
+    error?: string
+    /** your own rule, given the picked value: return a message to block the form, or nothing to accept it */
+    validate?: (value: string | undefined) => string | undefined | null
   }
 
 // context
-type RadioDefaults = Look & Pick<GroupProps, 'name' | 'value' | 'defaultValue' | 'onValueChange' | 'disabled'>
+type RadioDefaults = Look & Pick<GroupProps, 'name' | 'value' | 'defaultValue' | 'onValueChange' | 'disabled' | 'required'>
 const RadioContext = createContext<RadioDefaults>({})
 
 // functions
@@ -235,8 +334,7 @@ const circle = cva(
       // ─── state: default (dark in light mode, light in dark mode) ──────────────
       {
         state: 'default',
-        class:
-          'has-checked:bg-eclipse has-checked:border-eclipse text-snow dark:has-checked:bg-snow dark:has-checked:border-snow dark:text-eclipse group-hover/radio:has-checked:bg-eclipse/90 dark:group-hover/radio:has-checked:bg-snow/90',
+        class: 'has-checked:bg-eclipse has-checked:border-eclipse text-snow dark:has-checked:bg-snow dark:has-checked:border-snow dark:text-eclipse group-hover/radio:has-checked:bg-eclipse/90 dark:group-hover/radio:has-checked:bg-snow/90',
       },
       // ─── state: brand ─────────────────────────────────────────────────────────
       { state: 'brand', class: 'has-checked:bg-brand has-checked:border-brand text-brand-foreground group-hover/radio:has-checked:bg-brand-hover' },

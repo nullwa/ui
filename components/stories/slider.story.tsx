@@ -35,21 +35,7 @@ export const story = defineStory({
     // no value: the bar sweeps across until the work is done
     Indeterminate: () => <Slider mode='progress' label='Preparing your export' className='max-w-sm' />,
     // marks show the steps that matter; captions go under them
-    Marks: () => (
-      <Slider
-        label='Quality'
-        defaultValue={50}
-        step={25}
-        marks={[
-          { value: 0, label: 'Low' },
-          { value: 25 },
-          { value: 50, label: 'Medium' },
-          { value: 75 },
-          { value: 100, label: 'Best' },
-        ]}
-        className='max-w-sm'
-      />
-    ),
+    Marks: () => <Slider label='Quality' defaultValue={50} step={25} marks={[{ value: 0, label: 'Low' }, { value: 25 }, { value: 50, label: 'Medium' }, { value: 75 }, { value: 100, label: 'Best' }]} className='max-w-sm' />,
     States: () => (
       <div className='flex w-full max-w-sm flex-col gap-5'>
         <Slider aria-label='Default' state='default' defaultValue={70} />
@@ -82,6 +68,13 @@ export const story = defineStory({
       <form method='dialog' className='flex w-full max-w-sm flex-col gap-4'>
         <Slider label='Budget' name='budget' mode='range' defaultValue={[2, 8]} min={0} max={10} showValue format={{ style: 'currency', currency: 'USD', notation: 'compact' }} />
       </form>
+    ),
+    // a hint under the slider, or an error in its place
+    Description: () => (
+      <div className='flex w-full max-w-sm flex-col gap-6'>
+        <Slider label='Daily budget' defaultValue={40} showValue description='Spending stops for the day when it is reached.' format={{ style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }} />
+        <Slider label='Team seats' defaultValue={3} min={1} max={20} showValue error='Your plan includes 2 seats.' />
+      </div>
     ),
   },
 })

@@ -14,7 +14,7 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * to navigate without a full page load. This is a client component, so pass `linkAs` from
  * client code: a server component can't hand a component to it.
  */
-const Breadcrumb: FC<Props> = ({ items, maxItems = 4, itemsBefore = 1, itemsAfter = 2, separator = 'chevron', linkAs: LinkTag = 'a', size, className, 'aria-label': ariaLabel = 'Breadcrumb', ...rest }) => {
+const Breadcrumb: FC<Props> = ({ items, maxItems = 4, itemsBefore = 1, itemsAfter = 2, separator = 'chevron', 'linkAs': LinkTag = 'a', 'labels': labelsProp, size, className, 'aria-label': ariaLabel = 'Breadcrumb', ...rest }) => {
   const [expanded, setExpanded] = useState(false)
   const firstRevealed = useRef<HTMLElement>(null)
   const revealing = useRef(false)
@@ -48,12 +48,7 @@ const Breadcrumb: FC<Props> = ({ items, maxItems = 4, itemsBefore = 1, itemsAfte
                 <Fragment key='more'>
                   <Separator separator={separator} />
                   <li className='flex items-center'>
-                    <button
-                      type='button'
-                      onClick={reveal}
-                      aria-label={`Show ${hidden.length} more ${hidden.length === 1 ? 'level' : 'levels'}`}
-                      title={hidden.map(titleOf).filter(Boolean).join(' / ') || undefined}
-                      className={MORE}>
+                    <button type='button' onClick={reveal} aria-label={{ ...LABELS, ...labelsProp }.more(hidden.length)} title={hidden.map(titleOf).filter(Boolean).join(' / ') || undefined} className={MORE}>
                       <Ellipsis />
                     </button>
                   </li>
@@ -119,6 +114,8 @@ type Props = Omit<ComponentProps<'nav'>, 'children'> &
     items: BreadcrumbItem[]
     /** the most levels shown before the middle collapses into "…" */
     maxItems?: number
+    /** the words read out by screen readers; pass the ones to change, such as a translation */
+    labels?: Partial<typeof LABELS>
     /** levels kept at the start when collapsed */
     itemsBefore?: number
     /** levels kept at the end when collapsed, the current page included */
@@ -128,6 +125,10 @@ type Props = Omit<ComponentProps<'nav'>, 'children'> &
     /** the element or component used for links, e.g. `Link` from next/link; `a` by default */
     linkAs?: ElementType
   }
+
+// consts
+/** the words read out by screen readers, in English */
+const LABELS = { more: (count: number) => `Show ${count} more ${count === 1 ? 'level' : 'levels'}` }
 
 // functions
 /** the plain-text name of a level, for `title` attributes */
@@ -171,7 +172,7 @@ const MORE = tm(
 )
 
 /** a revealed level fades in and slides 4px from the left over 200ms; with reduced motion it only fades */
-const REVEAL = 'transition-[opacity,translate] duration-200 ease-out starting:opacity-0 motion-safe:starting:-translate-x-1'
+const REVEAL = 'transition-[opacity,translate] duration-200 ease-out starting:opacity-0 [--nudge:-0.25rem] rtl:[--nudge:0.25rem] motion-safe:starting:translate-x-(--nudge)'
 
 const root = cva('min-w-0', {
   variants: {

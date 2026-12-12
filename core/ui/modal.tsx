@@ -16,7 +16,24 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * inside marked `data-modal-close`. With `dismissible={false}` only its own buttons close it,
  * it becomes an `alertdialog`, and Escape or a click outside makes it pulse once instead.
  */
-const Modal: FC<Props> = ({ trigger, children, title, description, footer, open: openProp, defaultOpen = false, onOpenChange, size, radius, closeButton = true, dismissible = true, className, triggerClassName, ...rest }) => {
+const Modal: FC<Props> = ({
+  trigger,
+  children,
+  title,
+  description,
+  footer,
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  size,
+  radius,
+  closeButton = true,
+  closeLabel = 'Close',
+  dismissible = true,
+  className,
+  triggerClassName,
+  ...rest
+}) => {
   const id = useId()
   const titleId = `${id}-title`
   const descriptionId = `${id}-description`
@@ -159,7 +176,7 @@ const Modal: FC<Props> = ({ trigger, children, title, description, footer, open:
                 )}
               </div>
               {closeButton && (
-                <button type='button' aria-label='Close' data-modal-close className={CLOSE}>
+                <button type='button' aria-label={closeLabel} data-modal-close className={CLOSE}>
                   <CloseIcon />
                 </button>
               )}
@@ -205,6 +222,8 @@ type Props = Omit<ComponentProps<'dialog'>, 'title' | 'open'> &
     onOpenChange?: (open: boolean) => void
     /** the × button in the header */
     closeButton?: boolean
+    /** the close button's name for screen readers */
+    closeLabel?: string
     /** `false` keeps it open on Escape and a click on the page, and makes it an `alertdialog`: only its own buttons close it */
     dismissible?: boolean
     /** classes for the inline wrapper around the trigger */
@@ -220,35 +239,44 @@ const PAD = {
   lg: { x: 'px-6', top: 'pt-6', bottom: 'pb-6', under: 'pb-5', over: 'pt-5' },
 }
 const TITLE = { sm: 'text-base', md: 'text-lg', lg: 'text-xl' }
-/** the open modals: the page scrolls again when the last one closes */
-let locks = 0
 
 // functions
 /**
- * Stops the page scrolling behind an open modal by cancelling wheel and touch moves, except over a part
- * of the modal that can still scroll that way. The page's own overflow is left alone: hiding it would
- * leave its scrollbar's space as a strip the dimming can't cover.
+ * Stops the page scrolling behind an open modal or drawer by cancelling wheel and touch moves, except over a part
+ * of it that can still scroll that way. The page's own overflow is left alone: hiding it would leave its
+ * scrollbar's space as a strip the dimming can't cover.
+ *
+ * One lock for the whole page, kept on `globalThis`: Modal and Drawer each carry this code so either file can be
+ * copied alone, and whichever loads first sets it up. A drawer opening a modal then counts as two holds on one lock.
  */
-const lockScroll = () => {
-  if (locks++ > 0) return
-  document.addEventListener('wheel', onWheel, { passive: false })
-  document.addEventListener('touchstart', onTouchStart, { passive: true })
-  document.addEventListener('touchmove', onTouchMove, { passive: false })
-}
-const unlockScroll = () => {
-  if (--locks > 0) return
-  document.removeEventListener('wheel', onWheel)
-  document.removeEventListener('touchstart', onTouchStart)
-  document.removeEventListener('touchmove', onTouchMove)
+const { lock: lockScroll, unlock: unlockScroll } = ((globalThis as { __uiScrollLock?: ScrollLock }).__uiScrollLock ??= createScrollLock())
+
+type ScrollLock = { lock: () => void; unlock: () => void }
+function createScrollLock(): ScrollLock {
+  let holds = 0
+  let touch = { x: 0, y: 0 }
+  const onWheel = (e: WheelEvent) => !canScroll(e.target, e.deltaX, e.deltaY) && e.preventDefault()
+  const onTouchStart = (e: TouchEvent) => (touch = { x: e.touches[0].clientX, y: e.touches[0].clientY })
+  const onTouchMove = (e: TouchEvent) => e.cancelable && !canScroll(e.target, touch.x - e.touches[0].clientX, touch.y - e.touches[0].clientY) && e.preventDefault()
+  return {
+    lock: () => {
+      if (holds++ > 0) return
+      document.addEventListener('wheel', onWheel, { passive: false })
+      document.addEventListener('touchstart', onTouchStart, { passive: true })
+      document.addEventListener('touchmove', onTouchMove, { passive: false })
+    },
+    unlock: () => {
+      holds = Math.max(0, holds - 1)
+      if (holds > 0) return
+      document.removeEventListener('wheel', onWheel)
+      document.removeEventListener('touchstart', onTouchStart)
+      document.removeEventListener('touchmove', onTouchMove)
+    },
+  }
 }
 
-let touch = { x: 0, y: 0 }
-const onWheel = (e: WheelEvent) => !canScroll(e.target, e.deltaX, e.deltaY) && e.preventDefault()
-const onTouchStart = (e: TouchEvent) => (touch = { x: e.touches[0].clientX, y: e.touches[0].clientY })
-const onTouchMove = (e: TouchEvent) => e.cancelable && !canScroll(e.target, touch.x - e.touches[0].clientX, touch.y - e.touches[0].clientY) && e.preventDefault()
-
-/** whether something between the target and its modal can scroll further in that direction */
-const canScroll = (target: EventTarget | null, dx: number, dy: number) => {
+/** whether something between the target and its dialog can scroll further in that direction */
+function canScroll(target: EventTarget | null, dx: number, dy: number) {
   const vertical = Math.abs(dy) >= Math.abs(dx)
   const delta = vertical ? dy : dx
   for (let el = target instanceof Element ? target : null; el && !(el instanceof HTMLDialogElement); el = el.parentElement) {

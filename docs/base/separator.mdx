@@ -1,0 +1,80 @@
+---
+title: Separator
+description: A separator is a thin line between groups of content, across a column or down a row.
+icon: SeparatorHorizontal
+---
+
+import { story } from '@/components/stories/separator.story'
+
+<story.WithControl />
+
+```tsx
+import { Separator } from '@/core/ui/separator'
+```
+
+## Overview
+
+A separator draws a line between parts of a layout: sections of a card, groups in a toolbar, links in a footer. With a `label`, the text sits in the middle of the line, as "or" does between two ways to sign in.
+
+### When to use
+
+- To split a column or a row into parts when spacing alone doesn't make the groups clear.
+- Between two ways to do the same thing, with a `label` such as "or".
+
+### When not to use
+
+- **Between every item of a list.** Use spacing, or the list's own borders.
+- **In a menu.** Context Menu and Select draw their own lines between groups.
+- **As a page section break.** A heading says more than a line.
+
+## Examples
+
+### Basic
+
+<story.WithExample.Basic />
+
+### Vertical
+
+`orientation='vertical'` draws a line down. It takes the height of its row, so put it in a flex row with a height.
+
+<story.WithExample.Vertical />
+
+### With a label
+
+<story.WithExample.WithLabel />
+
+### Dashed
+
+<story.WithExample.Dashed />
+
+## Accessibility
+
+- **Decorative by default.** Most lines repeat what spacing and headings already say, so a separator has `role='none'` and is hidden from screen readers. Its `label`, if any, is still read.
+- **A real split.** When the line itself splits content into parts, set `decorative={false}`. It becomes `role='separator'` with `aria-orientation`.
+- It is never focusable.
+
+## API
+
+| Prop          | Type                         | Default        | Description                                                          |
+| ------------- | ---------------------------- | -------------- | -------------------------------------------------------------------- |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | A line across, or down. A vertical line takes the height of its row. |
+| `variant`     | `'solid' \| 'dashed'`        | `'solid'`      | The line's style.                                                    |
+| `label`       | `ReactNode`                  | none           | Text in the middle of a horizontal line.                             |
+| `decorative`  | `boolean`                    | `true`         | `true` hides it from screen readers; `false` makes it a `separator`. |
+| `className`   | `string`                     | none           | Extra classes, merged with `tailwind-merge`, e.g. a margin.          |
+
+Every other `<div>` attribute is passed to the root element.
+
+## Design tokens
+
+| Token                      | Used for   |
+| -------------------------- | ---------- |
+| `--color-border`           | The line.  |
+| `--color-foreground-muted` | The label. |
+
+## Related
+
+<Cards>
+  <Card title='Card' href='/base/card' description='Group one subject in a box.' />
+  <Card title='Button group' href='/base/button-group' description='Join buttons into one control, without lines between them.' />
+</Cards>

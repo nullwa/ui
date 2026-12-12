@@ -1,0 +1,158 @@
+---
+title: Command Palette
+description: A command palette is a search box over the page that finds and runs commands, opened with ⌘K or Ctrl+K.
+icon: Command
+---
+
+import { story } from '@/components/stories/command-palette.story'
+
+<story.WithControl />
+
+```tsx
+import { CommandPalette, type CommandPaletteItem } from '@/core/ui/command-palette'
+```
+
+## Overview
+
+A command palette lets people do anything in an app by typing: go to a page, create something, change a setting. It opens with ⌘K on a Mac and Ctrl+K elsewhere, from anywhere on the page, or from a trigger such as a search button in the header.
+
+Items are plain data: a label, an icon, a shortcut, a group, words it is also found by, and a link or a function to run. Results are ranked as people type: a label that starts with the search comes first, then a word in the label, then the words in `keywords`, then labels with the letters in order ("nwp" finds "New project").
+
+### When to use
+
+- Apps with many pages and actions, for people who use them every day.
+- As a faster way to reach things that also have a place in the interface.
+
+### When not to use
+
+- **As the only way to reach an action.** Many people never press ⌘K. Every command needs a place in the interface too.
+- **To search content**, such as documents or messages, with results from a server. Build a search page.
+- **To pick a value in a form.** Use [Select](/base/select) with `searchable` or `mode='combobox'`.
+
+## Anatomy
+
+| Part       | Prop                 | Notes                                                    |
+| ---------- | -------------------- | -------------------------------------------------------- |
+| Trigger    | `trigger`            | Optional. Any element; the shortcut opens it either way. |
+| Search box | none                 | A combobox. The `placeholder` comes from `labels`.       |
+| Group      | `group` on an item   | Items with the same group are listed under its name.     |
+| Item       | `CommandPaletteItem` | An icon, a label, a description and a shortcut.          |
+| Empty      | `labels.empty`       | Shown when nothing matches.                              |
+| Hints      | `hints`              | The keys at the bottom. Hidden on narrow screens.        |
+
+## Examples
+
+### Basic
+
+Press ⌘J or Ctrl+J anywhere on this page, or click the button. This example sets `shortcut='mod+j'`, because ⌘K already opens this site's search; the default is ⌘K.
+
+<story.WithExample.Basic />
+
+```tsx
+const items: CommandPaletteItem[] = [
+  { value: 'new-project', label: 'New project', prefix: <FolderPlus />, group: 'Create', onSelect: () => createProject() },
+  { value: 'billing', label: 'Billing', prefix: <CreditCard />, href: '/settings/billing', group: 'Go to', keywords: ['invoice', 'plan'] },
+]
+
+<CommandPalette items={items} trigger={<Button label='Search…' />} />
+```
+
+### Simple
+
+`shortcut={false}` leaves only the trigger, and `hints={false}` hides the row of keys.
+
+<story.WithExample.Simple />
+
+### Links and a router
+
+An item with `href` is a real link: the browser follows it. To go through your app's router instead, give it `onSelect` too, and the link is only for a middle click or a new tab.
+
+```tsx
+const router = useRouter()
+
+{ value: 'billing', label: 'Billing', href: '/settings/billing', onSelect: () => router.push('/settings/billing') }
+```
+
+### Controlled
+
+```tsx
+const [open, setOpen] = useState(false)
+
+<CommandPalette items={items} open={open} onOpenChange={setOpen} />
+```
+
+### Corner radius
+
+<story.WithExample.Radius />
+
+## Keyboard
+
+| Key                   | Action                                                    |
+| --------------------- | --------------------------------------------------------- |
+| `⌘` `K` or `Ctrl` `K` | Opens or closes it, from anywhere on the page.            |
+| `↓` `↑`               | Moves the highlight through the results, and wraps round. |
+| `Page Down` `Page Up` | Moves the highlight 10 results.                           |
+| `Enter`               | Runs the highlighted item.                                |
+| `Escape`              | Clears the search; with an empty search, closes it.       |
+| `Tab`                 | Stays inside it while it is open.                         |
+
+Set `shortcut` to another combination, such as `'mod+shift+p'`, or to `false` for none. `mod` is ⌘ on a Mac and Ctrl elsewhere.
+
+## Accessibility
+
+- **A modal dialog.** It is a native modal `<dialog>`, named "Command palette": focus stays inside, the page behind is inert, and focus goes back where it was on close.
+- **A combobox.** The search box has `role='combobox'` and keeps focus while the arrow keys move a highlight through a `listbox`, read out through `aria-activedescendant`. Groups are `group`s named by their heading.
+- **Results.** The number of results is announced as people type.
+- **Shortcut.** The trigger gets `aria-keyshortcuts`, so a screen reader can tell people the shortcut.
+- **Words.** Pass `labels` to translate the placeholder, the empty message, the hints and the announcements.
+
+## API
+
+### CommandPalette
+
+| Prop           | Type                             | Default   | Description                                                               |
+| -------------- | -------------------------------- | --------- | ------------------------------------------------------------------------- |
+| `items`        | `CommandPaletteItem[]`           | required  | What it searches.                                                         |
+| `onAction`     | `(value: string) => void`        | none      | Called with the item's value when an item is chosen.                      |
+| `trigger`      | `ReactNode`                      | none      | An element that opens it on a click.                                      |
+| `open`         | `boolean`                        | none      | Opens or closes it from outside.                                          |
+| `defaultOpen`  | `boolean`                        | `false`   | Opens it on the first render.                                             |
+| `onOpenChange` | `(open: boolean) => void`        | none      | Called when it opens or closes.                                           |
+| `shortcut`     | `string \| false`                | `'mod+k'` | The keys that open it from anywhere on the page.                          |
+| `hints`        | `boolean`                        | `true`    | The row of keys at the bottom.                                            |
+| `labels`       | `Partial<Labels>`                | English   | `title`, `placeholder`, `empty`, `results(n)`, `move`, `select`, `close`. |
+| `size`         | `'sm' \| 'md' \| 'lg'`           | `'md'`    | Width: 448px, 576px or 672px, and the height of the rows.                 |
+| `radius`       | `'none' \| 'sm' \| 'md' \| 'lg'` | `'none'`  | Corner radius.                                                            |
+| `className`    | `string`                         | none      | Extra classes for the dialog.                                             |
+
+### CommandPaletteItem
+
+| Field         | Type         | Description                                          |
+| ------------- | ------------ | ---------------------------------------------------- |
+| `value`       | `string`     | Passed to `onAction`. Unique within the palette.     |
+| `label`       | `string`     | The text, and what the search matches first.         |
+| `description` | `string`     | A second line. Searched too.                         |
+| `prefix`      | `ReactNode`  | An icon before the label.                            |
+| `suffix`      | `ReactNode`  | Text after the label, usually a shortcut.            |
+| `group`       | `string`     | Items with the same group are listed under its name. |
+| `keywords`    | `string[]`   | More words it is found by.                           |
+| `href`        | `string`     | A link to open.                                      |
+| `onSelect`    | `() => void` | What the item does.                                  |
+| `disabled`    | `boolean`    | Shown, but can't be chosen.                          |
+
+## Design tokens
+
+| Token                        | Used for                                |
+| ---------------------------- | --------------------------------------- |
+| `--color-surface`            | The panel.                              |
+| `--color-surface-secondary`  | The highlighted result.                 |
+| `--color-border`             | The panel's border and its inner lines. |
+| `--color-foreground-primary` | The search and the labels.              |
+| `--color-foreground-muted`   | Icons, descriptions, groups and hints.  |
+
+## Related
+
+<Cards>
+  <Card title='Modal' href='/base/modal' description='The same dialog, for a form or a confirmation.' />
+  <Card title='Kbd' href='/base/kbd' description='Show the shortcut that opens it.' />
+</Cards>

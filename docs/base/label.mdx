@@ -83,6 +83,15 @@ The same sizes as the fields: 12px for `sm`, 14px for `md` and `lg`.
 | Sentence case; the first letter is capitalized for you. | A colon at the end: "Email:".              |
 | Hints under the field, in its description.              | Long hints in the label.                   |
 
+## Keyboard
+
+| Key      | Action                                                     |
+| -------- | ---------------------------------------------------------- |
+| `Tab`    | Moves to the field. With a `hint`, its button comes first. |
+| `Escape` | Hides the hint's tooltip while the button has focus.       |
+
+Clicking the label focuses its field, as any `<label>` does.
+
 ## Accessibility
 
 - **A real `<label>`.** Clicking it focuses the field, and screen readers read it as the field's name.

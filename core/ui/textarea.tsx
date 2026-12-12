@@ -23,6 +23,7 @@ const Textarea: FC<Props> = ({
   rows = 3,
   maxRows = 12,
   showCount,
+  labels: labelsProp,
   variant,
   state,
   size,
@@ -40,6 +41,7 @@ const Textarea: FC<Props> = ({
   onInvalid,
   ...rest
 }) => {
+  const t = { ...LABELS, ...labelsProp }
   const autoId = useId()
   const fieldId = id ?? autoId
   const descriptionId = `${fieldId}-description`
@@ -222,8 +224,8 @@ const Textarea: FC<Props> = ({
         <span aria-live='polite' className='sr-only'>
           {near ?
             left <= 0 ?
-              'Character limit reached.'
-            : `${left} character${left === 1 ? '' : 's'} left.`
+              t.limitReached
+            : t.charactersLeft(left)
           : ''}
         </span>
       )}
@@ -250,9 +252,16 @@ type Props = Omit<ComponentProps<'textarea'>, 'children'> &
     maxRows?: number
     /** the "42/500" count under the field; on by default when there's a `maxLength` */
     showCount?: boolean
+    /** the words it reads out, for other languages */
+    labels?: Partial<typeof LABELS>
   } & ({ label: string } | { 'label'?: undefined; 'aria-label': string } | { 'label'?: undefined; 'aria-labelledby': string }) // without a label it needs a name
 
 // consts
+/** the words read out as the limit nears, in English */
+const LABELS = {
+  limitReached: 'Character limit reached.',
+  charactersLeft: (left: number) => `${left} character${left === 1 ? '' : 's'} left.`,
+}
 /** hint, error and count: a step under the field, as on Input */
 const TEXT = 'text-sm'
 

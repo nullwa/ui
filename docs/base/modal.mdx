@@ -148,22 +148,23 @@ const [open, setOpen] = useState(false)
 
 ## API
 
-| Prop               | Type                             | Default  | Description                                                           |
-| ------------------ | -------------------------------- | -------- | --------------------------------------------------------------------- |
-| `trigger`          | `ReactNode`                      | none     | The element that opens it.                                            |
-| `children`         | `ReactNode`                      | none     | The content.                                                          |
-| `title`            | `ReactNode`                      | none     | A heading that also names the modal.                                  |
-| `description`      | `ReactNode`                      | none     | A line under the title.                                               |
-| `footer`           | `ReactNode`                      | none     | Actions at the bottom.                                                |
-| `open`             | `boolean`                        | none     | Opens or closes it from outside.                                      |
-| `defaultOpen`      | `boolean`                        | `false`  | Opens it on the first render.                                         |
-| `onOpenChange`     | `(open: boolean) => void`        | none     | Called when it opens or closes.                                       |
-| `size`             | `'sm' \| 'md' \| 'lg'`           | `'md'`   | Its widest: 384, 512 or 672px.                                        |
-| `radius`           | `'none' \| 'sm' \| 'md' \| 'lg'` | `'none'` | Corner radius.                                                        |
-| `closeButton`      | `boolean`                        | `true`   | The × in the header.                                                  |
-| `dismissible`      | `boolean`                        | `true`   | Closes on Escape and a click outside. `false` makes it `alertdialog`. |
-| `className`        | `string`                         | none     | Extra classes for the modal.                                          |
-| `triggerClassName` | `string`                         | none     | Extra classes for the wrapper around the trigger.                     |
+| Prop               | Type                             | Default   | Description                                                           |
+| ------------------ | -------------------------------- | --------- | --------------------------------------------------------------------- |
+| `trigger`          | `ReactNode`                      | none      | The element that opens it.                                            |
+| `children`         | `ReactNode`                      | none      | The content.                                                          |
+| `title`            | `ReactNode`                      | none      | A heading that also names the modal.                                  |
+| `description`      | `ReactNode`                      | none      | A line under the title.                                               |
+| `footer`           | `ReactNode`                      | none      | Actions at the bottom.                                                |
+| `open`             | `boolean`                        | none      | Opens or closes it from outside.                                      |
+| `defaultOpen`      | `boolean`                        | `false`   | Opens it on the first render.                                         |
+| `onOpenChange`     | `(open: boolean) => void`        | none      | Called when it opens or closes.                                       |
+| `size`             | `'sm' \| 'md' \| 'lg'`           | `'md'`    | Its widest: 384, 512 or 672px.                                        |
+| `radius`           | `'none' \| 'sm' \| 'md' \| 'lg'` | `'none'`  | Corner radius.                                                        |
+| `closeButton`      | `boolean`                        | `true`    | The × in the header.                                                  |
+| `dismissible`      | `boolean`                        | `true`    | Closes on Escape and a click outside. `false` makes it `alertdialog`. |
+| `closeLabel`       | `string`                         | `'Close'` | The name of the × button, for screen readers.                         |
+| `className`        | `string`                         | none      | Extra classes for the modal.                                          |
+| `triggerClassName` | `string`                         | none      | Extra classes for the wrapper around the trigger.                     |
 
 Every other attribute goes to the `<dialog>`.
 

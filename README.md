@@ -24,23 +24,29 @@ Each component is a single file in [`core/ui`](core/ui). Copy the file and it wo
 | Breadcrumb      | Where a page sits. Long trails collapse and expand on click.                                               |
 | Button          | Solid, filled, outline, ghost and link, with icons and a loading state.                                    |
 | Button group    | Joins buttons into one control, and shares their size, state and variant.                                  |
+| Card            | A box for one subject: media, title, description, actions, or one link over it all.                        |
+| Command palette | A search box over the page that finds and runs commands, opened with ⌘K or Ctrl+K.                         |
 | Checkbox        | Animated tick and dash, an indeterminate state, and a card layout.                                         |
 | Label           | Names a field or a group, with required, optional and a link at the end.                                   |
+| Kbd             | A key or a shortcut of several keys, set in the text.                                                      |
 | Input           | Prefix and suffix, number stepper, and the browser's own form validation.                                  |
 | Textarea        | Grows with its text up to a limit, counts characters, validates like Input.                                |
 | Context menu    | Actions on right-click, the Menu key or a long press, with shortcuts, check marks and submenus.            |
 | Date picker     | Date, time, datetime or a range: typed or picked, with limits and locales.                                 |
 | Calendar        | An inline calendar: one day, a range or several, with closed and marked days.                              |
 | Drawer          | A panel sliding in from any edge over a dimmed page, closed by Escape, a click outside or a drag.          |
+| Empty state     | What a list or page shows when it has nothing in it, with the action that fills it.                        |
 | Modal           | A window in the middle of the screen over a dimmed page, for short forms and confirmations.                |
 | File upload     | A file field like Input: a dropzone, previews, limits, uploads and retry.                                  |
 | Loader          | A small animated grid, or a label with the time taken so far.                                              |
+| Separator       | A thin line between groups, across or down, with an optional label in the middle.                          |
 | Radio           | One choice from a set, as a list or as cards.                                                              |
 | Skeleton        | Grey stand-ins in the shape of loading content: blocks, text lines, circles, or the size of real content.  |
 | Select          | Select, combobox and menu in one: search, several choices, custom options.                                 |
 | Slider          | Progress bar, slider and range picker in one component.                                                    |
 | Switch          | An on/off setting that applies at once.                                                                    |
 | Navigation menu | A site's main row of links, with panels of described links that open on click or hover.                    |
+| Pagination      | Previous, next and the pages around the current one, as buttons or links.                                  |
 | Popover         | A panel beside a button for links, settings or a short form, opened on a click.                            |
 | Table           | Sorts its own rows, selects them with select-all and shift-click, scrolls with a sticky header and column. |
 | Tabs            | Underline, segment and pill tabs, with a sliding indicator.                                                |

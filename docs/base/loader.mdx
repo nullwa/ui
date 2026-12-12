@@ -29,11 +29,11 @@ A loader tells people that work is under way when you can't say how long it will
 
 ## Anatomy
 
-| Part   | Prop      | Notes                                                                  |
-| ------ | --------- | ---------------------------------------------------------------------- |
-| Grid   | `variant`, `size`, `state` | A 3×3 grid of cells that light up in a pattern.       |
-| Label  | `label`   | Optional. What is happening. A light sweeps across it. The first letter is capitalized. |
-| Timer  | `timer`, `since` | The time since the work started: `12.3s`, then `1m 12.3s` after a minute. Shown with a label by default. |
+| Part  | Prop                       | Notes                                                                                                    |
+| ----- | -------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Grid  | `variant`, `size`, `state` | A 3×3 grid of cells that light up in a pattern.                                                          |
+| Label | `label`                    | Optional. What is happening. A light sweeps across it. The first letter is capitalized.                  |
+| Timer | `timer`, `since`           | The time since the work started: `12.3s`, then `1m 12.3s` after a minute. Shown with a label by default. |
 
 ## Examples
 
@@ -45,11 +45,11 @@ With no `label`, the loader is just the grid. Screen readers still hear "Loading
 
 ### Variants
 
-| Variant | Pattern                                                       | Cycle  |
-| ------- | ------------------------------------------------------------- | ------ |
-| `drive` | Square cells, a chevron-shaped wave moving right.             | 650ms  |
-| `dots`  | The same wave, with round cells.                              | 650ms  |
-| `orbit` | A light travelling around the edge of the grid.               | 950ms  |
+| Variant | Pattern                                           | Cycle |
+| ------- | ------------------------------------------------- | ----- |
+| `drive` | Square cells, a chevron-shaped wave moving right. | 650ms |
+| `dots`  | The same wave, with round cells.                  | 650ms |
+| `orbit` | A light travelling around the edge of the grid.   | 950ms |
 
 <story.WithExample.Variants />
 
@@ -61,11 +61,11 @@ Say what is happening in a few words. Use the same verb people chose: "Exporting
 
 ### Sizes
 
-| Size | Grid | Text | Use for                                      |
-| ---- | ---- | ---- | -------------------------------------------- |
-| `sm` | 11px | 12px | Inline, next to small text or in a table.    |
-| `md` | 15px | 12px | The default.                                 |
-| `lg` | 22px | 14px | A whole panel or page waiting.               |
+| Size | Grid | Text | Use for                                   |
+| ---- | ---- | ---- | ----------------------------------------- |
+| `sm` | 11px | 12px | Inline, next to small text or in a table. |
+| `md` | 15px | 12px | The default.                              |
+| `lg` | 22px | 14px | A whole panel or page waiting.            |
 
 <story.WithExample.Sizes />
 
@@ -103,19 +103,23 @@ Put the loader where the result will appear, so people know where to look.
 
 ## Content
 
-| Do                                 | Don't                           |
-| ---------------------------------- | ------------------------------- |
-| "Generating summary"               | "Loading..."                    |
-| "Exporting 1,240 rows"             | "Please wait"                   |
-| Present tense, without an ellipsis. | "Generating summary..."        |
+| Do                                  | Don't                   |
+| ----------------------------------- | ----------------------- |
+| "Generating summary"                | "Loading..."            |
+| "Exporting 1,240 rows"              | "Please wait"           |
+| Present tense, without an ellipsis. | "Generating summary..." |
 
 ## Behavior
 
-| State          | What happens                                                                         |
-| -------------- | ------------------------------------------------------------------------------------ |
-| Appears        | The timer starts at `0.0s`, or at the time since `since`.                            |
+| State          | What happens                                                                                                             |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Appears        | The timer starts at `0.0s`, or at the time since `since`.                                                                |
 | Running        | The grid and the label animate. The timer updates every 100ms, from the clock, so it doesn't drift when the tab is busy. |
-| Reduced motion | The grid and the label stop animating. The timer keeps counting.                     |
+| Reduced motion | The grid and the label stop animating. The timer keeps counting.                                                         |
+
+## Keyboard
+
+None. A loader is not focusable. While it shows, keep focus where it was, or on the control that started the work, so people don't lose their place.
 
 ## Accessibility
 
@@ -126,26 +130,26 @@ Put the loader where the result will appear, so people know where to look.
 
 ## API
 
-| Prop         | Type                                                                                | Default               | Description                                             |
-| ------------ | ----------------------------------------------------------------------------------- | --------------------- | ------------------------------------------------------- |
-| `label`      | `string`                                                                            | none                  | What is happening. Leave it out for the grid alone.     |
-| `aria-label` | `string`                                                                            | `'Loading'`           | What screen readers hear when there is no `label`.      |
-| `timer`      | `boolean`                                                                           | `true` with a label   | Shows the time since the loader appeared.               |
-| `since`      | `Date \| number`                                                                    | none                  | When the work started, so the timer survives a remount. |
-| `variant`    | `'drive' \| 'dots' \| 'orbit'`                                                      | `'drive'`             | The grid's animation pattern.                           |
-| `size`       | `'sm' \| 'md' \| 'lg'`                                                              | `'md'`                | Grid of 11, 15 or 22px, and the text size.              |
-| `state`      | `'default' \| 'current' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'default'`           | The grid's colour. `current` follows the text around it. |
-| `className`  | `string`                                                                            | none                  | Extra classes, merged with `tailwind-merge`.            |
+| Prop         | Type                                                                               | Default             | Description                                              |
+| ------------ | ---------------------------------------------------------------------------------- | ------------------- | -------------------------------------------------------- |
+| `label`      | `string`                                                                           | none                | What is happening. Leave it out for the grid alone.      |
+| `aria-label` | `string`                                                                           | `'Loading'`         | What screen readers hear when there is no `label`.       |
+| `timer`      | `boolean`                                                                          | `true` with a label | Shows the time since the loader appeared.                |
+| `since`      | `Date \| number`                                                                   | none                | When the work started, so the timer survives a remount.  |
+| `variant`    | `'drive' \| 'dots' \| 'orbit'`                                                     | `'drive'`           | The grid's animation pattern.                            |
+| `size`       | `'sm' \| 'md' \| 'lg'`                                                             | `'md'`              | Grid of 11, 15 or 22px, and the text size.               |
+| `state`      | `'default' \| 'current' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'default'`         | The grid's colour. `current` follows the text around it. |
+| `className`  | `string`                                                                           | none                | Extra classes, merged with `tailwind-merge`.             |
 
 Every other `<div>` attribute is passed to the root element.
 
 ## Design tokens
 
-| Token                        | Used for                                              |
-| ---------------------------- | ----------------------------------------------------- |
+| Token                        | Used for                                                                 |
+| ---------------------------- | ------------------------------------------------------------------------ |
 | `--color-foreground-muted`   | The grid in the `default` state, the timer, and the label's base colour. |
-| `--color-<state>`            | The grid in the other states.                         |
-| `--color-foreground-primary` | The light that sweeps across the label.               |
+| `--color-<state>`            | The grid in the other states.                                            |
+| `--color-foreground-primary` | The light that sweeps across the label.                                  |
 
 The animations run from the Web Animations API, so the file needs no CSS keyframes.
 

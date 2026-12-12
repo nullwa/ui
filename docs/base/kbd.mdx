@@ -1,0 +1,110 @@
+---
+title: Kbd
+description: Kbd shows a key on the keyboard, or a shortcut of several keys, in the text.
+icon: Keyboard
+---
+
+import { story } from '@/components/stories/kbd.story'
+
+<story.WithControl />
+
+```tsx
+import { Kbd } from '@/core/ui/kbd'
+```
+
+## Overview
+
+`Kbd` draws a key cap, so people can see which key to press: "Press <kbd>Esc</kbd> to close". Pass one key as `children`, or the keys of a shortcut as `keys`: each gets its own cap, joined by `+` or by the `separator` you pass.
+
+### When to use
+
+- In help text and tooltips that name a key or a shortcut.
+- Beside a menu item or a button, to show its shortcut.
+
+### When not to use
+
+- **For code.** Use `<code>`.
+- **As a button.** A key cap is not clickable.
+
+## Examples
+
+### Basic
+
+<story.WithExample.Basic />
+
+### Shortcut
+
+`keys` takes the keys in order. `separator` sets what sits between them: a word such as "then" for keys pressed one after another, or `null` for nothing.
+
+<story.WithExample.Shortcut />
+
+### Icons
+
+A key with a symbol can show an icon. Name it with `aria-label`, since an icon has no text to read.
+
+<story.WithExample.Icons />
+
+### Variants
+
+`outline` has a raised bottom edge, like a real key. `filled` is a flat tint. `ghost` is text only, for dense places such as menus.
+
+<story.WithExample.Variants />
+
+### Sizes
+
+| Size | Height | Text |
+| ---- | ------ | ---- |
+| `sm` | 20px   | 10px |
+| `md` | 24px   | 12px |
+| `lg` | 28px   | 14px |
+
+<story.WithExample.Sizes />
+
+### Corner radius
+
+<story.WithExample.Radius />
+
+## Content
+
+| Do                                         | Don't                            |
+| ------------------------------------------ | -------------------------------- |
+| The name printed on the key: "Esc", "Tab". | A description: "the escape key". |
+| ⌘ on a Mac, Ctrl elsewhere.                | ⌘ for everyone.                  |
+| One cap per key: `keys={['Ctrl', 'K']}`.   | One cap with "Ctrl+K" in it.     |
+
+## Accessibility
+
+- It renders `<kbd>`, which screen readers know as keyboard input. A shortcut is a `<kbd>` of `<kbd>`s, the HTML way to write a key combination.
+- The `+` between keys is read out. An icon key needs an `aria-label`.
+- It is never focusable.
+
+## API
+
+| Prop        | Type                               | Default     | Description                                               |
+| ----------- | ---------------------------------- | ----------- | --------------------------------------------------------- |
+| `children`  | `ReactNode`                        | none        | One key.                                                  |
+| `keys`      | `ReactNode[]`                      | none        | The keys of a shortcut, in order. Each gets its own cap.  |
+| `separator` | `ReactNode \| null`                | `'+'`       | What sits between the keys of `keys`. `null` for nothing. |
+| `variant`   | `'outline' \| 'filled' \| 'ghost'` | `'outline'` | The cap's look.                                           |
+| `size`      | `'sm' \| 'md' \| 'lg'`             | `'md'`      | Height: 20px, 24px or 28px.                               |
+| `radius`    | `'none' \| 'sm' \| 'md' \| 'lg'`   | `'none'`    | Corner radius.                                            |
+| `className` | `string`                           | none        | Extra classes, merged with `tailwind-merge`.              |
+
+Every other `<kbd>` attribute is passed to the root element.
+
+## Design tokens
+
+| Token                        | Used for                               |
+| ---------------------------- | -------------------------------------- |
+| `--color-border`             | The cap's edge in `outline`.           |
+| `--color-surface`            | The cap in `outline`.                  |
+| `--color-surface-secondary`  | The cap in `filled`.                   |
+| `--color-foreground-primary` | The key.                               |
+| `--color-foreground-muted`   | The separator, and the key in `ghost`. |
+
+## Related
+
+<Cards>
+  <Card title='Tooltip' href='/base/tooltip' description='Show a shortcut in a hint.' />
+  <Card title='Command palette' href='/base/command-palette' description='Opens with a shortcut, and lists more.' />
+</Cards>

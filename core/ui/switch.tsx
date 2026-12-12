@@ -1,6 +1,6 @@
 'use client'
 
-import { type ComponentProps, type FC, useId } from 'react'
+import { type ChangeEvent, type ComponentProps, type FC, type FormEvent, useEffect, useId, useRef, useState } from 'react'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
 /**
@@ -13,10 +13,52 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * keyboard (Space), forms and screen readers all work natively; screen readers announce it
  * as on or off. The track and the knob only draw its state.
  */
-const Switch: FC<Props> = ({ label, description, variant, placement, state, size, radius, id, className, ...rest }) => {
+const Switch: FC<Props> = ({ label, description, error, validate, required, onChange, onInvalid, variant, placement, state, size, radius, id, className, ...rest }) => {
   const autoId = useId()
   const inputId = id ?? autoId
   const descriptionId = description ? `${inputId}-description` : undefined
+  const inner = useRef<HTMLInputElement>(null)
+
+  // ─── validation: the browser's `required`, plus `validate`; the message shows after a change or a submit ───
+  const [message, setMessage] = useState<string>()
+  const touched = useRef(false)
+  const check = (el: HTMLInputElement) => {
+    if (validate) el.setCustomValidity(validate(el.checked) ?? '')
+    return el.validity.valid ? undefined : el.validationMessage
+  }
+  // keeps the custom check current for a value set from outside
+  useEffect(() => {
+    if (inner.current) check(inner.current)
+  })
+  // a form reset clears the message
+  useEffect(() => {
+    const form = inner.current?.form
+    if (!form) return
+    const reset = () => {
+      touched.current = false
+      setMessage(undefined)
+    }
+    form.addEventListener('reset', reset)
+    return () => form.removeEventListener('reset', reset)
+  }, [])
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+    touched.current = true
+    setMessage(check(e.currentTarget))
+    onChange?.(e)
+  }
+  const handleInvalid = (e: FormEvent<HTMLInputElement>) => {
+    const el = e.currentTarget
+    // our message instead of the browser's bubble, and focus on the first field to fix
+    e.preventDefault()
+    touched.current = true
+    setMessage(el.validationMessage)
+    if (el.form?.querySelector(':invalid') === el) el.focus()
+    onInvalid?.(e)
+  }
+  const shown = error ?? message
+  const labelId = label ? `${inputId}-label` : undefined
+  const messageId = `${inputId}-message`
+  const describedBy = [shown ? messageId : descriptionId, rest['aria-describedby']].filter(Boolean).join(' ') || undefined
 
   return (
     <label htmlFor={inputId} data-slot='switch' className={tm(root({ variant, placement, state, size, radius }), className)}>
@@ -24,20 +66,51 @@ const Switch: FC<Props> = ({ label, description, variant, placement, state, size
       <span className='flex h-lh shrink-0 items-center'>
         {/* a card draws the focus ring around itself, so the track doesn't draw a second one */}
         <span className={tm(track({ state, size, radius }), variant !== 'card' && FOCUS)}>
-          <input id={inputId} type='checkbox' role='switch' aria-describedby={descriptionId} className='peer absolute inset-0 m-0 size-full cursor-[inherit] appearance-none opacity-0' {...rest} />
+          <input
+            ref={inner}
+            id={inputId}
+            type='checkbox'
+            // oxlint-disable-next-line jsx-a11y/role-has-required-aria-props -- a native checkbox reports its own checked state
+            role='switch'
+            required={required}
+            className='peer absolute inset-0 m-0 size-full cursor-[inherit] appearance-none opacity-0'
+            {...rest}
+            aria-labelledby={rest['aria-label'] ? rest['aria-labelledby'] : (labelId ?? rest['aria-labelledby'])}
+            aria-describedby={describedBy}
+            aria-invalid={shown ? true : rest['aria-invalid']}
+            onChange={handleChange}
+            onInvalid={handleInvalid}
+          />
           <span aria-hidden='true' className={knob({ radius })} />
         </span>
       </span>
 
-      {(label || description) && (
+      {(label || description || shown) && (
         // takes the free width, so in a card the text fills it and the track sits at the edge
         <span className='flex min-w-0 flex-1 flex-col'>
-          {label && <span className='font-medium text-foreground-primary first-letter:uppercase'>{label}</span>}
-          {description && (
-            <span id={descriptionId} className='text-foreground-muted'>
-              {description}
+          {label && (
+            <span id={labelId} className='font-medium text-foreground-primary first-letter:uppercase'>
+              {label}
+              {required && (
+                <span aria-hidden='true' className='ms-0.5 text-error-alt-foreground'>
+                  *
+                </span>
+              )}
             </span>
           )}
+          {shown ?
+            <span id={messageId} aria-live='polite' className='flex items-start gap-1 text-error-alt-foreground'>
+              <svg viewBox='0 0 16 16' fill='currentColor' aria-hidden='true' className='mt-[0.15em] size-[1.1em] shrink-0'>
+                <path d='M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 3.25a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0V5A.75.75 0 0 1 8 4.25ZM8 12a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z' />
+              </svg>
+              {shown}
+            </span>
+          : description && (
+              <span id={descriptionId} className='text-foreground-muted'>
+                {description}
+              </span>
+            )
+          }
         </span>
       )}
     </label>
@@ -50,8 +123,12 @@ export { Switch }
 type Props = Omit<ComponentProps<'input'>, 'type' | 'role' | 'size' | 'children'> &
   VariantProps<typeof track> &
   Pick<VariantProps<typeof root>, 'variant' | 'placement'> & {
-    /** a muted line under the label, read out after it */
+    /** a muted line under the label, read out after it; an error message takes its place while there is one */
     description?: string
+    /** an error from outside, such as the server's; shown and announced at once */
+    error?: string
+    /** your own rule, given whether it is on: return a message to block the form, or nothing to accept it */
+    validate?: (checked: boolean) => string | undefined | null
   } & ({ label: string } | { 'label'?: undefined; 'aria-label': string }) // without a label it needs aria-label
 
 // styles

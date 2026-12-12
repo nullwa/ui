@@ -37,6 +37,7 @@ const Select: FC<Props> = (props) => {
     error,
     placeholder,
     emptyText = 'No results',
+    'labels': labelsProp,
     'trigger': triggerContent,
     name,
     required,
@@ -51,6 +52,7 @@ const Select: FC<Props> = (props) => {
     id,
     ...rest
   } = props as AllProps
+  const t = { ...LABELS, ...labelsProp }
 
   const isMenu = mode === 'menu'
   const isCombo = mode === 'combobox'
@@ -455,7 +457,7 @@ const Select: FC<Props> = (props) => {
                   <button
                     type='button'
                     tabIndex={-1}
-                    aria-label={`Remove ${textOf(o)}`}
+                    aria-label={t.remove(textOf(o))}
                     disabled={disabled}
                     onClick={() => setSelected(selected.filter((v) => v !== o.value))}
                     className='-me-0.5 flex size-3.5 cursor-pointer items-center justify-center text-foreground-muted hover:text-foreground-primary'>
@@ -467,6 +469,7 @@ const Select: FC<Props> = (props) => {
               ref={triggerRef}
               id={triggerId}
               type='text'
+              // oxlint-disable-next-line jsx-a11y/role-has-required-aria-props -- aria-expanded and aria-controls come in `shared`
               role='combobox'
               aria-autocomplete='list'
               aria-activedescendant={open && active ? optionId(active) : undefined}
@@ -513,7 +516,7 @@ const Select: FC<Props> = (props) => {
         }
 
         {clearable && !empty && !disabled && (
-          <button type='button' tabIndex={-1} aria-label='Clear' onClick={clear} className='flex shrink-0 cursor-pointer items-center text-foreground-muted transition-colors duration-120 hover:text-foreground-primary'>
+          <button type='button' tabIndex={-1} aria-label={t.clear} onClick={clear} className='flex shrink-0 cursor-pointer items-center text-foreground-muted transition-colors duration-120 hover:text-foreground-primary'>
             <Cross />
           </button>
         )}
@@ -568,9 +571,9 @@ const Select: FC<Props> = (props) => {
               aria-expanded={open}
               aria-controls={listId}
               aria-activedescendant={active ? optionId(active) : undefined}
-              aria-label='Search'
+              aria-label={t.search}
               autoComplete='off'
-              placeholder='Search…'
+              placeholder={t.searchPlaceholder}
               value={query}
               onChange={(e) => changeQuery(e.target.value)}
               onKeyDown={onKeyDown}
@@ -669,6 +672,8 @@ type Base = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange' | 'children'
     placeholder?: string
     /** shown when no option matches the search */
     emptyText?: string
+    /** the words shown or read out by screen readers; pass the ones to change, such as a translation */
+    labels?: Partial<typeof LABELS>
     /** draws each option's content yourself (from a client component) */
     renderOption?: (option: Option, state: { selected: boolean; active: boolean }) => ReactNode
     /** a search box at the top of the list (select and menu) */
@@ -737,6 +742,14 @@ type AllProps = Omit<Base, 'label' | 'aria-label'> &
   }
 
 // consts
+/** the words read out by screen readers, in English */
+const LABELS = {
+  clear: 'Clear',
+  search: 'Search',
+  searchPlaceholder: 'Search…',
+  /** a chip's × in a multiple select: "Remove Lisbon" */
+  remove: (option: string) => `Remove ${option}`,
+}
 /** px between the field and the list */
 const GAP = 4
 /** px kept free between the list and the window edge */

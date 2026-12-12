@@ -1,5 +1,6 @@
 import { defineStory } from '@/lib/story'
 import { Switch } from '@/core/ui/switch'
+import { Button } from '@/core/ui/button'
 
 export const story = defineStory({
   file: import.meta.url,
@@ -64,5 +65,12 @@ export const story = defineStory({
     ),
     // with no visible label, `aria-label` names the switch
     WithoutLabel: () => <Switch aria-label='Dark mode' radius='rounded' />,
+    // `error` shows a message in place of the description; `required` blocks the form until it is on
+    Validation: () => (
+      <form className='flex flex-col items-start gap-4'>
+        <Switch name='backup' label='Back up before updating' description='Required for automatic updates.' required />
+        <Button type='submit' label='Turn on updates' />
+      </form>
+    ),
   },
 })

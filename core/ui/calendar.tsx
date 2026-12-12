@@ -35,6 +35,7 @@ const Calendar: FC<Props> = (props) => {
     defaultMonth,
     onMonthChange,
     locale = 'en-US',
+    labels: labelsProp,
     weekStartsOn,
     name,
     variant,
@@ -50,6 +51,7 @@ const Calendar: FC<Props> = (props) => {
 
   const id = useId()
   const fmt = useMemo(() => formats(locale), [locale])
+  const t = { ...LABELS, ...labelsProp }
   const firstDay = weekStartsOn ?? fmt.weekStart
   const months = count ?? (mode === 'range' ? 2 : 1)
   const part = PARTS[size ?? 'md']
@@ -278,7 +280,7 @@ const Calendar: FC<Props> = (props) => {
       data-slot='calendar'
       data-disabled={disabled || undefined}
       role='group'
-      aria-label={rest['aria-label'] ?? (mode === 'range' ? 'Choose dates' : 'Calendar')}
+      aria-label={rest['aria-label'] ?? (mode === 'range' ? t.chooseDates : t.calendar)}
       className={tm(frame({ variant, size, radius }), className)}
       {...rest}>
       <div className='relative'>
@@ -295,11 +297,11 @@ const Calendar: FC<Props> = (props) => {
                 <div className='flex items-center justify-between gap-2 pb-2'>
                   {/* the arrows sit on the outer edges: ‹ on the first month, › on the last */}
                   {k === 0 ?
-                    <button type='button' aria-label='Previous month' disabled={!!minDate && addMonths(view, -1) < monthOf(minDate)} onClick={() => shift(-1)} className={tm(NAV, part.nav, corner({ radius }))}>
+                    <button type='button' aria-label={t.previousMonth} disabled={!!minDate && addMonths(view, -1) < monthOf(minDate)} onClick={() => shift(-1)} className={tm(NAV, part.nav, corner({ radius }))}>
                       <ChevronIcon flip />
                     </button>
                   : <span aria-hidden='true' className={part.nav} />}
-                  <button type='button' aria-label={`Choose month and year, ${fmt.title(month)}`} onClick={() => openMonths(month)} className={tm(TITLE_BUTTON, part.navHeight, part.title, corner({ radius }))}>
+                  <button type='button' aria-label={t.chooseMonth(fmt.title(month))} onClick={() => openMonths(month)} className={tm(TITLE_BUTTON, part.navHeight, part.title, corner({ radius }))}>
                     <span id={titleId(k)} aria-live='polite' className='first-letter:uppercase'>
                       {fmt.title(month)}
                     </span>
@@ -308,7 +310,7 @@ const Calendar: FC<Props> = (props) => {
                     </span>
                   </button>
                   {k === months - 1 ?
-                    <button type='button' aria-label='Next month' disabled={!!maxDate && addMonths(view, months) > monthOf(maxDate)} onClick={() => shift(1)} className={tm(NAV, part.nav, corner({ radius }))}>
+                    <button type='button' aria-label={t.nextMonth} disabled={!!maxDate && addMonths(view, months) > monthOf(maxDate)} onClick={() => shift(1)} className={tm(NAV, part.nav, corner({ radius }))}>
                       <ChevronIcon />
                     </button>
                   : <span aria-hidden='true' className={part.nav} />}
@@ -388,7 +390,7 @@ const Calendar: FC<Props> = (props) => {
             <div className='flex items-center justify-between gap-2 pb-2'>
               <button
                 type='button'
-                aria-label={level === 'months' ? 'Previous year' : 'Previous years'}
+                aria-label={level === 'months' ? t.previousYear : t.previousYears}
                 disabled={level === 'months' ? panelYear - 1 < minYear : pageOf(panelFocus) - 1 < minYear}
                 onClick={() => (level === 'months' ? setPanelYear(panelYear - 1) : setPanelFocus(panelFocus - 12))}
                 className={tm(NAV, part.nav, corner({ radius }))}>
@@ -397,7 +399,7 @@ const Calendar: FC<Props> = (props) => {
               {level === 'months' ?
                 <button
                   type='button'
-                  aria-label={`Choose year, ${panelYear}`}
+                  aria-label={t.chooseYear(panelYear)}
                   onClick={() => {
                     setPanelFocus(panelYear)
                     setLevel('years')
@@ -415,7 +417,7 @@ const Calendar: FC<Props> = (props) => {
               }
               <button
                 type='button'
-                aria-label={level === 'months' ? 'Next year' : 'Next years'}
+                aria-label={level === 'months' ? t.nextYear : t.nextYears}
                 disabled={level === 'months' ? panelYear + 1 > maxYear : pageOf(panelFocus) + 12 > maxYear}
                 onClick={() => (level === 'months' ? setPanelYear(panelYear + 1) : setPanelFocus(panelFocus + 12))}
                 className={tm(NAV, part.nav, corner({ radius }))}>
@@ -478,7 +480,7 @@ const Calendar: FC<Props> = (props) => {
       {/* a range says what the next pick does, where the eyes are (and reads it out) */}
       {mode === 'range' && !readOnly && !children && (
         <p aria-live='polite' className={tm('mt-2 border-t border-border pt-2 text-foreground-muted', part.status)}>
-          {range!.start && !range!.end ? 'Pick the end date' : 'Pick the start date'}
+          {range!.start && !range!.end ? t.pickEnd : t.pickStart}
         </p>
       )}
       {children && <div className={tm('mt-2 border-t border-border pt-2 text-foreground-muted', part.status)}>{children}</div>}
@@ -519,6 +521,8 @@ type Common = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> &
     onMonthChange?: (month: string) => void
     /** a BCP 47 locale for the calendar's words and its first weekday */
     locale?: string
+    /** the words read out by screen readers; pass the ones to change, such as a translation */
+    labels?: Partial<typeof LABELS>
     /** the first day of the week, 0 for Sunday; the locale's by default */
     weekStartsOn?: number
     /** sends the picked days with a form, as ISO dates */
@@ -560,6 +564,24 @@ type Props = Common &
   )
 
 // consts
+/** the words it shows and reads out, in English; pass `labels` to translate them */
+const LABELS = {
+  calendar: 'Calendar',
+  chooseDates: 'Choose dates',
+  /** what the next pick in a range does, shown under the days */
+  pickStart: 'Pick the start date',
+  pickEnd: 'Pick the end date',
+  previousMonth: 'Previous month',
+  nextMonth: 'Next month',
+  previousYear: 'Previous year',
+  nextYear: 'Next year',
+  previousYears: 'Previous years',
+  nextYears: 'Next years',
+  /** the month title button: "Choose month and year, March 2026" */
+  chooseMonth: (title: string) => `Choose month and year, ${title}`,
+  /** the year title button: "Choose year, 2026" */
+  chooseYear: (year: number) => `Choose year, ${year}`,
+}
 const PARTS = {
   sm: { nav: 'size-7 [&_svg]:size-3.5', navHeight: 'h-7', title: 'text-sm', weekday: 'h-6 text-xs', status: 'text-xs' },
   md: { nav: 'size-8 [&_svg]:size-4', navHeight: 'h-8', title: 'text-base', weekday: 'h-7 text-sm', status: 'text-sm' },

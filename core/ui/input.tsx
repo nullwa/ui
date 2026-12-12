@@ -22,6 +22,7 @@ const Input: FC<Props> = ({
   suffix,
   loading,
   stepper,
+  labels: labelsProp,
   variant,
   state,
   size,
@@ -38,6 +39,7 @@ const Input: FC<Props> = ({
   ...rest
 }) => {
   const autoId = useId()
+  const t = { ...LABELS, ...labelsProp }
   const inputId = id ?? autoId
   const descriptionId = `${inputId}-description`
   const messageId = `${inputId}-message`
@@ -199,41 +201,38 @@ const Input: FC<Props> = ({
           )}
         />
 
-        {loading ? (
-          <span className={AFFIX} role='status' aria-label='Loading'>
+        {loading ?
+          <span className={AFFIX} role='status' aria-label={t.loading}>
             <Spinner />
           </span>
-        ) : (
-          suffix && <span className={AFFIX}>{suffix}</span>
-        )}
+        : suffix && <span className={AFFIX}>{suffix}</span>}
 
         {showStepper && (
           // not tab stops: in the field, the arrow keys already step the value
           <span className='flex h-full rounded-e-[inherit]'>
-            <StepButton label='Decrease' disabled={disabled || bounds.atMin} onPointerDown={press(-1)}>
+            <StepButton label={t.decrease} disabled={disabled || bounds.atMin} onPointerDown={press(-1)}>
               <path d='M4 8h8' />
             </StepButton>
-            <StepButton label='Increase' disabled={disabled || bounds.atMax} onPointerDown={press(1)}>
+            <StepButton label={t.increase} disabled={disabled || bounds.atMax} onPointerDown={press(1)}>
               <path d='M4 8h8M8 4v8' />
             </StepButton>
           </span>
         )}
       </div>
 
-      {shown ? (
+      {shown ?
         <p id={messageId} aria-live='polite' className={tm('flex items-start gap-1 text-error-alt-foreground', TEXT)}>
           <svg viewBox='0 0 16 16' fill='currentColor' aria-hidden='true' className='mt-[0.15em] size-[1.1em] shrink-0'>
             <path d='M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 3.25a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0V5A.75.75 0 0 1 8 4.25ZM8 12a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z' />
           </svg>
           {shown}
         </p>
-      ) : (
-        description && (
+      : description && (
           <p id={descriptionId} className={tm('text-foreground-muted', TEXT)}>
             {description}
           </p>
         )
-      )}
+      }
     </div>
   )
 }
@@ -257,9 +256,13 @@ type Props = Omit<ComponentProps<'input'>, 'prefix' | 'size' | 'children'> &
     loading?: boolean
     /** − and + buttons on a `type='number'` field; on by default */
     stepper?: boolean
+    /** the words shown or read out by screen readers; pass the ones to change, such as a translation */
+    labels?: Partial<typeof LABELS>
   } & ({ label: string } | { 'label'?: undefined; 'aria-label': string } | { 'label'?: undefined; 'aria-labelledby': string }) // without a label it needs a name
 
 // consts
+/** the words read out by screen readers, in English */
+const LABELS = { loading: 'Loading', decrease: 'Decrease', increase: 'Increase' }
 /** prefix and suffix: muted, never squeezed, icons sized by the field */
 const AFFIX = 'flex shrink-0 items-center text-foreground-muted select-none'
 

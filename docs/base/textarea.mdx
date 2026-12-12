@@ -29,12 +29,12 @@ It grows with its text, from `rows` lines up to `maxRows`, then scrolls. With `m
 
 ## Anatomy
 
-| Part        | Prop          | Notes                                                                 |
-| ----------- | ------------- | --------------------------------------------------------------------- |
-| Label       | `label`       | Above the field, with a red `*` when `required`.                      |
-| Field       | `placeholder` | `rows` lines tall at the least.                                       |
-| Description | `description` | A muted hint under the field, on the left.                            |
-| Message     | `error`       | Replaces the hint while the value is invalid.                         |
+| Part        | Prop          | Notes                                                                     |
+| ----------- | ------------- | ------------------------------------------------------------------------- |
+| Label       | `label`       | Above the field, with a red `*` when `required`.                          |
+| Field       | `placeholder` | `rows` lines tall at the least.                                           |
+| Description | `description` | A muted hint under the field, on the left.                                |
+| Message     | `error`       | Replaces the hint while the value is invalid.                             |
 | Count       | `maxLength`   | "42/500" under the field, on the right. Hide it with `showCount={false}`. |
 
 ## Examples
@@ -87,11 +87,11 @@ As on Input, `state` colours the border while the field is focused. `success`, `
 
 ### Sizes
 
-| Size | Padding  | Text | One line |
-| ---- | -------- | ---- | -------- |
-| `sm` | 8 × 6px  | 14px | 20px     |
-| `md` | 10 × 8px | 16px | 24px     |
-| `lg` | 12 × 10px | 16px | 24px    |
+| Size | Padding   | Text | One line |
+| ---- | --------- | ---- | -------- |
+| `sm` | 8 × 6px   | 14px | 20px     |
+| `md` | 10 × 8px  | 16px | 24px     |
+| `lg` | 12 × 10px | 16px | 24px     |
 
 <story.WithExample.Sizes />
 
@@ -101,15 +101,15 @@ As on Input, `state` colours the border while the field is focused. `success`, `
 
 ## Behavior
 
-| Moment            | What happens                                                                 |
-| ----------------- | ---------------------------------------------------------------------------- |
-| Hover             | The border darkens (outline) or the field tints (filled), in 150ms.          |
-| Focus             | The border takes the state colour and a 3px ring grows around it.            |
-| Typing            | The field grows one line at a time up to `maxRows`, then scrolls.            |
-| Near the limit    | The count turns amber, then red at `maxLength`.                              |
-| Leaving the field | Its message shows, if the value is invalid and something was typed.          |
-| Submit            | The first invalid field gets focus and shows its message.                    |
-| Reset             | Messages clear and the count and height start over.                          |
+| Moment            | What happens                                                        |
+| ----------------- | ------------------------------------------------------------------- |
+| Hover             | The border darkens (outline) or the field tints (filled), in 150ms. |
+| Focus             | The border takes the state colour and a 3px ring grows around it.   |
+| Typing            | The field grows one line at a time up to `maxRows`, then scrolls.   |
+| Near the limit    | The count turns amber, then red at `maxLength`.                     |
+| Leaving the field | Its message shows, if the value is invalid and something was typed. |
+| Submit            | The first invalid field gets focus and shows its message.           |
+| Reset             | Messages clear and the count and height start over.                 |
 
 ## Accessibility
 
@@ -122,35 +122,36 @@ As on Input, `state` colours the border while the field is focused. `success`, `
 
 Every `<textarea>` prop works too: `name`, `placeholder`, `value`, `defaultValue`, `onChange`, `minLength`, `readOnly` and so on.
 
-| Prop          | Type                                                                  | Default     | Description                                                          |
-| ------------- | --------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------- |
-| `label`       | `string`                                                              | none        | Above the field.                                                     |
-| `description` | `string`                                                              | none        | A hint under the field. An error takes its place.                    |
-| `error`       | `string`                                                              | none        | An error from outside, shown and announced at once.                  |
-| `validate`    | `(value: string) => string \| null \| undefined`                      | none        | Your own rule. Client components only.                               |
-| `rows`        | `number`                                                              | `3`         | The lines it shows at the least.                                     |
-| `maxRows`     | `number`                                                              | `12`        | The lines it grows to before it scrolls.                             |
-| `autoResize`  | `boolean`                                                             | `true`      | Grows with the text. `false` gives a drag handle.                    |
-| `maxLength`   | `number`                                                              | none        | The most characters, with a count.                                   |
-| `showCount`   | `boolean`                                                             | `true` with `maxLength` | Shows the count.                                         |
-| `variant`     | `'outline' \| 'filled'`                                               | `'outline'` | As on Input.                                                         |
-| `state`       | `'default' \| 'brand' \| 'error' \| 'success' \| 'warning' \| 'info'` | `'default'` | Border and focus colour.                                             |
-| `size`        | `'sm' \| 'md' \| 'lg'`                                                | `'md'`      | Padding and text.                                                    |
-| `radius`      | `'none' \| 'sm' \| 'md' \| 'lg'`                                      | `'none'`    | Corner radius.                                                       |
-| `className`   | `string`                                                              | none        | Extra classes for the wrapper.                                       |
+| Prop          | Type                                                                  | Default                 | Description                                                                   |
+| ------------- | --------------------------------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------- |
+| `label`       | `string`                                                              | none                    | Above the field.                                                              |
+| `description` | `string`                                                              | none                    | A hint under the field. An error takes its place.                             |
+| `error`       | `string`                                                              | none                    | An error from outside, shown and announced at once.                           |
+| `validate`    | `(value: string) => string \| null \| undefined`                      | none                    | Your own rule. Client components only.                                        |
+| `rows`        | `number`                                                              | `3`                     | The lines it shows at the least.                                              |
+| `maxRows`     | `number`                                                              | `12`                    | The lines it grows to before it scrolls.                                      |
+| `autoResize`  | `boolean`                                                             | `true`                  | Grows with the text. `false` gives a drag handle.                             |
+| `maxLength`   | `number`                                                              | none                    | The most characters, with a count.                                            |
+| `showCount`   | `boolean`                                                             | `true` with `maxLength` | Shows the count.                                                              |
+| `variant`     | `'outline' \| 'filled'`                                               | `'outline'`             | As on Input.                                                                  |
+| `state`       | `'default' \| 'brand' \| 'error' \| 'success' \| 'warning' \| 'info'` | `'default'`             | Border and focus colour.                                                      |
+| `size`        | `'sm' \| 'md' \| 'lg'`                                                | `'md'`                  | Padding and text.                                                             |
+| `radius`      | `'none' \| 'sm' \| 'md' \| 'lg'`                                      | `'none'`                | Corner radius.                                                                |
+| `labels`      | `Partial<Labels>`                                                     | English                 | What it reads out as the limit nears: `limitReached`, `charactersLeft(left)`. |
+| `className`   | `string`                                                              | none                    | Extra classes for the wrapper.                                                |
 
 ## Design tokens
 
-| Token                            | Used for                                           |
-| -------------------------------- | -------------------------------------------------- |
-| `--color-field-background`       | The `outline` field.                               |
-| `--color-surface-secondary`      | The `filled` field.                                |
-| `--color-separator-tertiary`     | The border at rest.                                |
-| `--color-<state>`                | The border on focus, and its ring.                 |
-| `--color-field-placeholder`      | The placeholder.                                   |
-| `--color-foreground-muted`       | The hint and the count.                            |
-| `--color-warning-alt-foreground` | The count near the limit.                          |
-| `--color-error-alt-foreground`   | The message, and the count at the limit.           |
+| Token                            | Used for                                 |
+| -------------------------------- | ---------------------------------------- |
+| `--color-field-background`       | The `outline` field.                     |
+| `--color-surface-secondary`      | The `filled` field.                      |
+| `--color-separator-tertiary`     | The border at rest.                      |
+| `--color-<state>`                | The border on focus, and its ring.       |
+| `--color-field-placeholder`      | The placeholder.                         |
+| `--color-foreground-muted`       | The hint and the count.                  |
+| `--color-warning-alt-foreground` | The count near the limit.                |
+| `--color-error-alt-foreground`   | The message, and the count at the limit. |
 
 ## Related
 

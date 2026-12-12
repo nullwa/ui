@@ -64,7 +64,7 @@ export const story = defineStory({
             required
             hint='The 27 characters on your bank statement, starting with FR.'
             suffix={
-              <a href='#' className='font-medium text-brand-alt-foreground underline-offset-2 hover:underline'>
+              <a href='#order-number' className='font-medium text-brand-alt-foreground underline-offset-2 hover:underline'>
                 Where is it?
               </a>
             }>
@@ -81,7 +81,7 @@ export const story = defineStory({
           id='password-label'
           htmlFor='password'
           suffix={
-            <a href='#' className='font-medium text-brand-alt-foreground underline-offset-2 hover:underline'>
+            <a href='#reset-password' className='font-medium text-brand-alt-foreground underline-offset-2 hover:underline'>
               Forgot password?
             </a>
           }>

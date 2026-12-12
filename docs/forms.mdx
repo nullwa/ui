@@ -1,0 +1,85 @@
+---
+title: Forms
+description: How the fields check their values, show their messages and work together in one form.
+icon: ClipboardCheck
+---
+
+import { story } from '@/components/stories/forms.story'
+
+Every field in the library checks its value the same way, and shows its message in the same place. They are built on the browser's own form validation: a `<form>` won't submit while a field is invalid, `:invalid` styles work, and `form.checkValidity()` sees every rule, including your own.
+
+## A whole form
+
+Submit it empty: the first field that fails takes focus, and each field says what is wrong under it. Fix one and its message goes away. Reset clears every message.
+
+<story.WithExample.Booking />
+
+## Three kinds of rules
+
+| Rule                  | Where it comes from                                              | When it shows                                                    |
+| --------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
+| The browser's own     | `required`, `type='email'`, `min`, `max`, `maxLength`, `pattern` | Once the field was typed in and left, or the form was submitted. |
+| Your own: `validate`  | A function of the value that returns a message, or nothing       | The same.                                                        |
+| From outside: `error` | A message you pass, such as the server's answer                  | At once, and it is announced.                                    |
+
+`error` wins over the other two while it is set. Clear it when the value changes, or when the form is sent again.
+
+```tsx
+<Input label='Username' name='username' required validate={(value) => (/\s/.test(value) ? 'Use letters and numbers only, without spaces.' : undefined)} error={serverErrors.username} />
+```
+
+`validate` is a function, so it can only be passed in a client component: a file that starts with `'use client'`. `required` and `error` work from server components too.
+
+## Which field takes what
+
+| Field                            | `required` | `validate`  | `error` | Notes                                                          |
+| -------------------------------- | ---------- | ----------- | ------- | -------------------------------------------------------------- |
+| [Input](/base/input)             | yes        | `(value)`   | yes     | Also every native rule: `type`, `min`, `max`, `pattern`.       |
+| [Textarea](/base/textarea)       | yes        | `(value)`   | yes     | `maxLength` shows a count, and reads out what is left.         |
+| [Select](/base/select)           | yes        | no          | yes     |                                                                |
+| [Date picker](/base/date-picker) | yes        | no          | yes     | Checks the format and `min` / `max` by itself.                 |
+| [File upload](/base/file-upload) | yes        | no          | yes     | Checks `accept`, `maxSize` and `maxFiles` by itself.           |
+| [Checkbox](/base/checkbox)       | yes        | `(checked)` | yes     |                                                                |
+| [Radio group](/base/radio)       | yes        | `(value)`   | yes     | On the `RadioGroup`, with its `label`.                         |
+| [Switch](/base/switch)           | yes        | `(checked)` | yes     | `required` means it must be on.                                |
+| [Slider](/base/slider)           | no         | no          | yes     | A slider always has a value; `error` explains why it is wrong. |
+
+## Messages
+
+- **Where.** Under the field, in place of its `description`, with an icon, so it doesn't depend on colour alone.
+- **Linked.** The message is the field's `aria-describedby`, and the field has `aria-invalid`. A screen reader reads it with the field.
+- **Announced.** Messages are in a polite live region: they are read out when they appear, without moving focus.
+- **Focus.** On submit, the first invalid field takes focus, so keyboard and screen reader users land on the problem.
+- **Wording.** Say what to do, not what went wrong: "Enter an email like name@example.com", not "Invalid email". The browser's own messages are in the browser's language.
+
+## Labels and required fields
+
+Every field takes a `label`, drawn by [Label](/base/label). `required` adds a red `*` beside it, hidden from screen readers, and the field itself is announced as required. When most fields are required, mark the few that aren't as optional in the label instead.
+
+## Other languages
+
+Pass `locale` to the date fields for their formats. The words the components show or read out themselves, such as "Choose date" or "Remove Lisbon", come from `labels`, or `closeLabel` on dialogs. Pass only the words you change:
+
+```tsx
+<Select
+  labels={{
+    clear: 'Effacer',
+    search: 'Rechercher',
+    remove: (option) => `Retirer ${option}`,
+  }}
+/>
+```
+
+The messages you write in `validate` and `error` are yours to translate.
+
+## Sending the values
+
+Give each field a `name`, and its value is sent with the form as a native field would be: dates as `2026-12-31`, a range as two values, checkboxes and switches as `on`, files as files. With a server action:
+
+```tsx
+<form action={book}>
+  <Input label='Email' name='email' type='email' required />
+  <DatePicker mode='range' label='Stay' name='stay' required />
+  <Button type='submit' label='Book room' />
+</form>
+```

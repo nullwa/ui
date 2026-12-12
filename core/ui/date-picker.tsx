@@ -44,6 +44,7 @@ const DatePicker: FC<Props> = (props) => {
     max,
     timeStep = 30,
     locale = 'en-US',
+    labels: labelsProp,
     weekStartsOn,
     required,
     disabled,
@@ -92,6 +93,7 @@ const DatePicker: FC<Props> = (props) => {
   const listRef = useRef<HTMLDivElement>(null)
 
   const fmt = useMemo(() => formats(locale), [locale])
+  const t = { ...LABELS, ...labelsProp }
   const firstDay = weekStartsOn ?? fmt.weekStart
   const slots = useMemo(() => timesEvery(timeStep), [timeStep])
   // a field's text for its value, and its value for a text
@@ -166,23 +168,23 @@ const DatePicker: FC<Props> = (props) => {
   })
 
   const problem = (values: string[], i: number) => {
-    const t = values[i]?.trim() ?? ''
-    if (t === '') return ''
+    const text = values[i]?.trim() ?? ''
+    if (text === '') return ''
     if (kinds[i] === 'time') {
-      const v = fmt.parseTime(t)
-      if (!v) return `Enter a time as ${fmt.timePattern}.`
+      const v = fmt.parseTime(text)
+      if (!v) return t.enterTime(fmt.timePattern)
       const { lo, hi } = timeLimits(kind === 'datetime' ? fmt.parse(values[0] ?? '') : null)
-      if (lo && v < lo) return `Pick a time at or after ${fmt.time(lo)}.`
-      if (hi && v > hi) return `Pick a time at or before ${fmt.time(hi)}.`
+      if (lo && v < lo) return t.timeTooEarly(fmt.time(lo))
+      if (hi && v > hi) return t.timeTooLate(fmt.time(hi))
       return ''
     }
-    const iso = fmt.parse(t)
-    if (!iso) return `Enter a date as ${fmt.pattern}.`
-    if (minDate && iso < minDate) return `Pick a date on or after ${fmt.long(minDate)}.`
-    if (maxDate && iso > maxDate) return `Pick a date on or before ${fmt.long(maxDate)}.`
+    const iso = fmt.parse(text)
+    if (!iso) return t.enterDate(fmt.pattern)
+    if (minDate && iso < minDate) return t.dateTooEarly(fmt.long(minDate))
+    if (maxDate && iso > maxDate) return t.dateTooLate(fmt.long(maxDate))
     if (isRange && i === 1) {
       const start = fmt.parse(values[0] ?? '')
-      if (start && iso < start) return 'The end date can’t be before the start date.'
+      if (start && iso < start) return t.endBeforeStart
     }
     return ''
   }
@@ -595,33 +597,33 @@ const DatePicker: FC<Props> = (props) => {
   const invalid = !!message
   const describedBy = [message ? messageId : description && descriptionId, aria['aria-describedby']].filter(Boolean).join(' ') || undefined
   const part = PARTS[size ?? 'md']
-  const named = label ?? aria['aria-label'] ?? (isRange ? 'Dates' : 'Date')
+  const named = label ?? aria['aria-label'] ?? (isRange ? t.dates : t.date)
   // a field of two parts names each: "Stay, start", "Meeting, time"
   const partName = (i: number) =>
     `${named}, ${
       isRange ?
         i === 0 ?
-          'start'
-        : 'end'
-      : i === 0 ? 'date'
-      : 'time'
+          t.start
+        : t.end
+      : i === 0 ? t.datePart
+      : t.timePart
     }`
 
   const trigger =
     isRange ?
       current[0] && current[1] ?
-        `Change dates, ${fmt.long(current[0])} to ${fmt.long(current[1])}`
-      : 'Choose dates'
+        t.changeDates(fmt.long(current[0]), fmt.long(current[1]))
+      : t.chooseDates
     : kind === 'time' ?
       current[0] ?
-        `Change time, ${fmt.time(current[0])}`
-      : 'Choose time'
+        t.changeTime(fmt.time(current[0]))
+      : t.chooseTime
     : kind === 'datetime' ?
       current[0] && current[1] ?
-        `Change date and time, ${fmt.long(current[0])}, ${fmt.time(current[1])}`
-      : 'Choose date and time'
-    : current[0] ? `Change date, ${fmt.long(current[0])}`
-    : 'Choose date'
+        t.changeDateTime(fmt.long(current[0]), fmt.time(current[1]))
+      : t.chooseDateTime
+    : current[0] ? t.changeDate(fmt.long(current[0]))
+    : t.chooseDate
 
   // what the form sends: ISO values, whatever the field shows
   const sent =
@@ -735,12 +737,12 @@ const DatePicker: FC<Props> = (props) => {
         popover='manual'
         role='dialog'
         aria-label={
-          isRange ? 'Choose dates'
+          isRange ? t.chooseDates
           : kind === 'time' ?
-            'Choose time'
+            t.chooseTime
           : kind === 'datetime' ?
-            'Choose date and time'
-          : 'Choose date'
+            t.chooseDateTime
+          : t.chooseDate
         }
         data-slot='date-picker-popover'
         onKeyDown={(e) => {
@@ -775,12 +777,12 @@ const DatePicker: FC<Props> = (props) => {
                           <div className='flex items-center justify-between gap-2 pb-2'>
                             {/* the arrows sit on the outer edges: ‹ on the first month, › on the last */}
                             {k === 0 ?
-                              <button type='button' aria-label='Previous month' disabled={!!minDate && addMonths(view, -1) < monthOf(minDate)} onClick={() => shift(-1)} className={tm(NAV, part.nav, corner({ radius }))}>
+                              <button type='button' aria-label={t.previousMonth} disabled={!!minDate && addMonths(view, -1) < monthOf(minDate)} onClick={() => shift(-1)} className={tm(NAV, part.nav, corner({ radius }))}>
                                 <ChevronIcon flip />
                               </button>
                             : <span aria-hidden='true' className={part.nav} />}
                             {/* the title opens the months, to jump far without clicking through them */}
-                            <button type='button' aria-label={`Choose month and year, ${fmt.title(month)}`} onClick={() => openMonths(month)} className={tm(TITLE_BUTTON, part.navHeight, part.title, corner({ radius }))}>
+                            <button type='button' aria-label={t.chooseMonth(fmt.title(month))} onClick={() => openMonths(month)} className={tm(TITLE_BUTTON, part.navHeight, part.title, corner({ radius }))}>
                               <span id={titleId(k)} aria-live='polite' className='first-letter:uppercase'>
                                 {fmt.title(month)}
                               </span>
@@ -789,7 +791,7 @@ const DatePicker: FC<Props> = (props) => {
                               </span>
                             </button>
                             {k === months - 1 ?
-                              <button type='button' aria-label='Next month' disabled={!!maxDate && addMonths(view, months) > monthOf(maxDate)} onClick={() => shift(1)} className={tm(NAV, part.nav, corner({ radius }))}>
+                              <button type='button' aria-label={t.nextMonth} disabled={!!maxDate && addMonths(view, months) > monthOf(maxDate)} onClick={() => shift(1)} className={tm(NAV, part.nav, corner({ radius }))}>
                                 <ChevronIcon />
                               </button>
                             : <span aria-hidden='true' className={part.nav} />}
@@ -864,14 +866,14 @@ const DatePicker: FC<Props> = (props) => {
                       <div className='flex items-center justify-between gap-2 pb-2'>
                         <button
                           type='button'
-                          aria-label={level === 'months' ? 'Previous year' : 'Previous years'}
+                          aria-label={level === 'months' ? t.previousYear : t.previousYears}
                           disabled={level === 'months' ? panelYear - 1 < minYear : pageOf(panelFocus) - 1 < minYear}
                           onClick={() => (level === 'months' ? setPanelYear(panelYear - 1) : setPanelFocus(panelFocus - 12))}
                           className={tm(NAV, part.nav, corner({ radius }))}>
                           <ChevronIcon flip />
                         </button>
                         {level === 'months' ?
-                          <button type='button' aria-label={`Choose year, ${panelYear}`} onClick={openYears} className={tm(TITLE_BUTTON, part.navHeight, part.title, corner({ radius }))}>
+                          <button type='button' aria-label={t.chooseYear(panelYear)} onClick={openYears} className={tm(TITLE_BUTTON, part.navHeight, part.title, corner({ radius }))}>
                             <span aria-live='polite'>{fmt.year(panelYear)}</span>
                             <span className='rotate-90 opacity-60 [&_svg]:size-3'>
                               <ChevronIcon />
@@ -883,7 +885,7 @@ const DatePicker: FC<Props> = (props) => {
                         }
                         <button
                           type='button'
-                          aria-label={level === 'months' ? 'Next year' : 'Next years'}
+                          aria-label={level === 'months' ? t.nextYear : t.nextYears}
                           disabled={level === 'months' ? panelYear + 1 > maxYear : pageOf(panelFocus) + 12 > maxYear}
                           onClick={() => (level === 'months' ? setPanelYear(panelYear + 1) : setPanelFocus(panelFocus + 12))}
                           className={tm(NAV, part.nav, corner({ radius }))}>
@@ -950,14 +952,14 @@ const DatePicker: FC<Props> = (props) => {
                 <div className={tm('flex flex-col', kind === 'datetime' && 'border-s border-border ps-3')}>
                   {kind === 'datetime' && (
                     <div className={tm('flex shrink-0 items-center justify-center pb-2 font-medium text-foreground-primary', part.title)}>
-                      <span className={tm('flex items-center', part.navHeight)}>Time</span>
+                      <span className={tm('flex items-center', part.navHeight)}>{t.time}</span>
                     </div>
                   )}
                   <div className={tm('relative', kind === 'datetime' ? tm('min-h-0 flex-1', part.listWidth) : part.list)}>
                     <div
                       ref={listRef}
                       role='listbox'
-                      aria-label='Time'
+                      aria-label={t.time}
                       onKeyDown={handleListKeyDown}
                       // a 2px inset, so a focused time's ring isn't cut by the scroll edge
                       className='absolute inset-0 flex flex-col gap-0.5 overflow-y-auto overscroll-contain p-0.5 scrollbar-thin'>
@@ -987,10 +989,10 @@ const DatePicker: FC<Props> = (props) => {
               {isRange ?
                 // what the next pick does, said where the eyes are (and read out)
                 <span aria-live='polite' className={tm('text-foreground-muted', part.status)}>
-                  {picking === 0 ? 'Pick the start date' : 'Pick the end date'}
+                  {picking === 0 ? t.pickStart : t.pickEnd}
                 </span>
               : <button type='button' disabled={!nowOk} onClick={now} className={tm(TEXT_BUTTON, part.text, corner({ radius }))}>
-                  {kind === 'date' ? 'Today' : 'Now'}
+                  {kind === 'date' ? t.today : t.now}
                 </button>
               }
               {(current[0] || current[1]) && (
@@ -1032,6 +1034,8 @@ type Common = VariantProps<typeof styles> & {
   'max'?: string
   /** the field's format and the picker's words: `'en-GB'` reads 31/12/2026 and 14:30. Default `'en-US'` */
   'locale'?: string
+  /** the words read out by screen readers; pass the ones to change, such as a translation */
+  'labels'?: Partial<typeof LABELS>
   /** the calendar's first column: 0 for Sunday, 1 for Monday. Default: the locale's */
   'weekStartsOn'?: number
   'required'?: boolean
@@ -1085,6 +1089,49 @@ type AllProps = Omit<Common, 'label' | 'aria-label'> & {
 }
 
 // consts
+/** the words it shows and reads out, in English; pass `labels` to translate them */
+const LABELS = {
+  date: 'Date',
+  dates: 'Dates',
+  /** the parts of a two-part field: "Date, start" */
+  start: 'start',
+  end: 'end',
+  datePart: 'date',
+  timePart: 'time',
+  chooseDate: 'Choose date',
+  chooseDates: 'Choose dates',
+  chooseTime: 'Choose time',
+  chooseDateTime: 'Choose date and time',
+  /** the trigger once there is a value: "Change date, 3 March 2026" */
+  changeDate: (date: string) => `Change date, ${date}`,
+  changeDates: (from: string, to: string) => `Change dates, ${from} to ${to}`,
+  changeTime: (time: string) => `Change time, ${time}`,
+  changeDateTime: (date: string, time: string) => `Change date and time, ${date}, ${time}`,
+  time: 'Time',
+  today: 'Today',
+  /** what the next pick in a range does, shown under the calendar */
+  pickStart: 'Pick the start date',
+  pickEnd: 'Pick the end date',
+  /** the messages under the field */
+  enterDate: (pattern: string) => `Enter a date as ${pattern}.`,
+  enterTime: (pattern: string) => `Enter a time as ${pattern}.`,
+  dateTooEarly: (min: string) => `Pick a date on or after ${min}.`,
+  dateTooLate: (max: string) => `Pick a date on or before ${max}.`,
+  timeTooEarly: (min: string) => `Pick a time at or after ${min}.`,
+  timeTooLate: (max: string) => `Pick a time at or before ${max}.`,
+  endBeforeStart: 'The end date can’t be before the start date.',
+  now: 'Now',
+  previousMonth: 'Previous month',
+  nextMonth: 'Next month',
+  previousYear: 'Previous year',
+  nextYear: 'Next year',
+  previousYears: 'Previous years',
+  nextYears: 'Next years',
+  /** the month title button: "Choose month and year, March 2026" */
+  chooseMonth: (title: string) => `Choose month and year, ${title}`,
+  /** the year title button: "Choose year, 2026" */
+  chooseYear: (year: number) => `Choose year, ${year}`,
+}
 /** px between the field and the picker */
 const GAP = 4
 /** px kept free between the picker and the window edge */

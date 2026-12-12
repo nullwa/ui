@@ -29,13 +29,13 @@ A switch works like a light switch: flip it, and the setting changes straight aw
 
 ## Anatomy
 
-| Part        | Prop          | Notes                                                                 |
-| ----------- | ------------- | --------------------------------------------------------------------- |
-| Track       | none          | Grey when off, filled with the `state` colour when on.                |
-| Knob        | none          | Slides to the end of the track when on.                               |
-| Label       | `label`       | Names the setting. The first letter is capitalized.                   |
-| Description | `description` | A muted line under the label, read out after it.                      |
-| Card        | `variant`     | With `variant='card'`, a bordered card around all of the above.       |
+| Part        | Prop          | Notes                                                           |
+| ----------- | ------------- | --------------------------------------------------------------- |
+| Track       | none          | Grey when off, filled with the `state` colour when on.          |
+| Knob        | none          | Slides to the end of the track when on.                         |
+| Label       | `label`       | Names the setting. The first letter is capitalized.             |
+| Description | `description` | A muted line under the label, read out after it.                |
+| Card        | `variant`     | With `variant='card'`, a bordered card around all of the above. |
 
 ## Examples
 
@@ -73,11 +73,11 @@ const [enabled, setEnabled] = useState(false)
 
 ### Sizes
 
-| Size | Track    | Text | Use for                          |
-| ---- | -------- | ---- | -------------------------------- |
-| `sm` | 24×14px  | 14px | Dense lists and tables.          |
-| `md` | 28×16px  | 16px | The default.                     |
-| `lg` | 36×20px  | 16px | Touch screens and large cards.   |
+| Size | Track   | Text | Use for                        |
+| ---- | ------- | ---- | ------------------------------ |
+| `sm` | 24×14px | 14px | Dense lists and tables.        |
+| `md` | 28×16px | 16px | The default.                   |
+| `lg` | 36×20px | 16px | Touch screens and large cards. |
 
 <story.WithExample.Sizes />
 
@@ -93,6 +93,12 @@ const [enabled, setEnabled] = useState(false)
 
 <story.WithExample.Disabled />
 
+### Validation
+
+`required` blocks the form until the switch is on, with the browser's message under the label. `error` shows a message from outside, and `validate` takes your own rule, given whether it is on.
+
+<story.WithExample.Validation />
+
 ### Without a label
 
 When the purpose is clear from the layout, leave out `label` and pass an `aria-label`. TypeScript reports an error if both are missing.
@@ -101,31 +107,31 @@ When the purpose is clear from the layout, leave out `label` and pass an `aria-l
 
 ## Content
 
-| Do                                           | Don't                                     |
-| -------------------------------------------- | ----------------------------------------- |
-| Name the setting: "Wi-Fi".                   | Name the action: "Turn on Wi-Fi".         |
-| The same label whether on or off.            | A label that changes: "Wi-Fi is on".      |
-| A positive setting, so on means yes.         | "Disable notifications".                  |
+| Do                                   | Don't                                |
+| ------------------------------------ | ------------------------------------ |
+| Name the setting: "Wi-Fi".           | Name the action: "Turn on Wi-Fi".    |
+| The same label whether on or off.    | A label that changes: "Wi-Fi is on". |
+| A positive setting, so on means yes. | "Disable notifications".             |
 
 ## Behavior
 
-| State          | What happens                                                                          |
-| -------------- | ------------------------------------------------------------------------------------- |
-| Hover          | An off track darkens over 150ms. An on track darkens its fill.                        |
-| Pressed        | The knob stretches toward the side it will move to, for 90ms.                         |
-| On or off      | The knob slides across in 180ms, and the track fills with the `state` colour.         |
-| Focus          | Keyboard focus draws a 2px ring, 2px outside the track, or around the card.           |
-| Disabled       | 60% opacity, a not-allowed cursor, and no clicks or focus.                            |
-| Invalid        | With `aria-invalid`, an off track shows the error border.                             |
-| Reduced motion | The knob jumps across, and doesn't stretch.                                           |
+| State          | What happens                                                                  |
+| -------------- | ----------------------------------------------------------------------------- |
+| Hover          | An off track darkens over 150ms. An on track darkens its fill.                |
+| Pressed        | The knob stretches toward the side it will move to, for 90ms.                 |
+| On or off      | The knob slides across in 180ms, and the track fills with the `state` colour. |
+| Focus          | Keyboard focus draws a 2px ring, 2px outside the track, or around the card.   |
+| Disabled       | 60% opacity, a not-allowed cursor, and no clicks or focus.                    |
+| Invalid        | With `aria-invalid`, an off track shows the error border.                     |
+| Reduced motion | The knob jumps across, and doesn't stretch.                                   |
 
 ## Accessibility
 
-| Key           | Action                               |
-| ------------- | ------------------------------------ |
-| `Tab`         | Moves focus to the next switch.      |
-| `Shift + Tab` | Moves focus to the previous one.     |
-| `Space`       | Turns the focused switch on or off.  |
+| Key           | Action                              |
+| ------------- | ----------------------------------- |
+| `Tab`         | Moves focus to the next switch.     |
+| `Shift + Tab` | Moves focus to the previous one.    |
+| `Space`       | Turns the focused switch on or off. |
 
 - **Role.** The input has `role='switch'`, so screen readers say "on" and "off" instead of "checked".
 - **Name.** The label names the switch. Without one, `aria-label` is required.
@@ -139,6 +145,9 @@ When the purpose is clear from the layout, leave out `label` and pass an `aria-l
 | `label`       | `string`                                                              | none        | Names the setting. Leave it out only with `aria-label`.      |
 | `aria-label`  | `string`                                                              | none        | Accessible name. Required when `label` is left out.          |
 | `description` | `string`                                                              | none        | A muted line under the label.                                |
+| `error`       | `string`                                                              | none        | A message in place of the description, announced at once.    |
+| `required`    | `boolean`                                                             | `false`     | The form won't submit until it is on.                        |
+| `validate`    | `(on: boolean) => string \| undefined`                                | none        | Your rule: return a message to block the form.               |
 | `variant`     | `'default' \| 'card'`                                                 | `'default'` | A plain switch, or a bordered card around it.                |
 | `placement`   | `'start' \| 'end'`                                                    | `'start'`   | The switch before the label, or after it.                    |
 | `state`       | `'default' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'default'` | Track colour when on, and the border of a card that is on.   |
@@ -150,15 +159,15 @@ Every other attribute goes to the `<input>`, including `checked`, `defaultChecke
 
 ## Design tokens
 
-| Token                          | Used for                                          |
-| ------------------------------ | ------------------------------------------------- |
-| `--color-<state>`              | The track when on, and the border of a card that is on. |
-| `--color-<state>-hover`        | The track when on, on hover.                      |
-| `--color-<state>-foreground`   | The knob when on.                                 |
-| `--color-separator-secondary`  | The track when off.                               |
-| `--color-separator-tertiary`   | The track when off, on hover.                     |
-| `--color-foreground-primary`   | The label and the focus ring.                     |
-| `--color-surface`, `--color-border` | The card.                                    |
+| Token                               | Used for                                                |
+| ----------------------------------- | ------------------------------------------------------- |
+| `--color-<state>`                   | The track when on, and the border of a card that is on. |
+| `--color-<state>-hover`             | The track when on, on hover.                            |
+| `--color-<state>-foreground`        | The knob when on.                                       |
+| `--color-separator-secondary`       | The track when off.                                     |
+| `--color-separator-tertiary`        | The track when off, on hover.                           |
+| `--color-foreground-primary`        | The label and the focus ring.                           |
+| `--color-surface`, `--color-border` | The card.                                               |
 
 `<state>` is one of `brand`, `info`, `success`, `warning` or `error`. The `default` state uses `--color-snow` and `--color-eclipse`, inverted in dark mode. The knob is white when off.
 

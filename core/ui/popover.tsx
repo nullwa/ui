@@ -27,6 +27,7 @@ const Popover: FC<Props> = ({
   align = 'start',
   arrow = false,
   closeButton = false,
+  closeLabel = 'Close',
   disabled,
   size,
   radius,
@@ -254,7 +255,7 @@ const Popover: FC<Props> = ({
                 )}
               </div>
               {closeButton && (
-                <button type='button' aria-label='Close' data-slot='popover-close' data-popover-close className={CLOSE}>
+                <button type='button' aria-label={closeLabel} data-slot='popover-close' data-popover-close className={CLOSE}>
                   <CloseIcon />
                 </button>
               )}
@@ -297,6 +298,8 @@ type Props = Omit<ComponentProps<'div'>, 'content' | 'children' | 'title'> &
     arrow?: boolean
     /** a close button in the top corner */
     closeButton?: boolean
+    /** the close button's name for screen readers */
+    closeLabel?: string
     /** keeps it closed and the trigger inert to clicks */
     disabled?: boolean
     /** classes for the inline wrapper around the trigger, e.g. `w-full` for a block child */

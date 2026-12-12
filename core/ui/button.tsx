@@ -89,9 +89,9 @@ const styles = cva(
       state: { default: null, neutral: null, brand: null, error: null, success: null, warning: null, info: null },
       variant: { solid: null, filled: null, outline: null, ghost: 'bg-transparent border-transparent', link: 'bg-transparent border-transparent underline-offset-4 hover:underline' },
       size: {
-        sm: 'h-7 text-sm [&_svg]:size-3.5 data-[onlyicon=true]:w-7 data-[onlyicon=false]:px-2 data-[onlyicon=false]:data-[prefix=true]:pl-1.5 data-[onlyicon=false]:data-[suffix=true]:pr-1.5',
-        md: 'h-8 text-base [&_svg]:size-4 data-[onlyicon=true]:w-8 data-[onlyicon=false]:px-2.5 data-[onlyicon=false]:data-[prefix=true]:pl-2 data-[onlyicon=false]:data-[suffix=true]:pr-2',
-        lg: 'h-9 text-base [&_svg]:size-4.5 data-[onlyicon=true]:w-9 data-[onlyicon=false]:px-4 data-[onlyicon=false]:data-[prefix=true]:pl-3 data-[onlyicon=false]:data-[suffix=true]:pr-3',
+        sm: 'h-7 text-sm [&_svg]:size-3.5 data-[onlyicon=true]:w-7 data-[onlyicon=false]:px-2 data-[onlyicon=false]:data-[prefix=true]:ps-1.5 data-[onlyicon=false]:data-[suffix=true]:pe-1.5',
+        md: 'h-8 text-base [&_svg]:size-4 data-[onlyicon=true]:w-8 data-[onlyicon=false]:px-2.5 data-[onlyicon=false]:data-[prefix=true]:ps-2 data-[onlyicon=false]:data-[suffix=true]:pe-2',
+        lg: 'h-9 text-base [&_svg]:size-4.5 data-[onlyicon=true]:w-9 data-[onlyicon=false]:px-4 data-[onlyicon=false]:data-[prefix=true]:ps-3 data-[onlyicon=false]:data-[suffix=true]:pe-3',
       },
       radius: {
         none: 'rounded-none',

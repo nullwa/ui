@@ -29,13 +29,13 @@ A breadcrumb is a trail from the top of the site down to the current page. Every
 
 ## Anatomy
 
-| Part         | Prop        | Notes                                                              |
-| ------------ | ----------- | ------------------------------------------------------------------ |
-| Level        | `items`     | A link to a page above the current one.                            |
-| Current page | `items`     | The last item. Never a link, marked with `aria-current='page'`.    |
+| Part         | Prop        | Notes                                                               |
+| ------------ | ----------- | ------------------------------------------------------------------- |
+| Level        | `items`     | A link to a page above the current one.                             |
+| Current page | `items`     | The last item. Never a link, marked with `aria-current='page'`.     |
 | Separator    | `separator` | A chevron, a slash or your own element. Hidden from screen readers. |
-| More button  | `maxItems`  | The "…" button that stands in for the collapsed levels.            |
-| Icon         | `icon`      | An optional icon before a label, usually a home icon on the first. |
+| More button  | `maxItems`  | The "…" button that stands in for the collapsed levels.             |
+| Icon         | `icon`      | An optional icon before a label, usually a home icon on the first.  |
 
 ## Examples
 
@@ -100,30 +100,30 @@ export function PageBreadcrumb({ items }: { items: BreadcrumbItem[] }) {
 
 ## Content
 
-| Do                                                  | Don't                                         |
-| --------------------------------------------------- | --------------------------------------------- |
-| Use each page's own title as its label.             | Shorten or rename levels in the breadcrumb.   |
-| Start at the top of the site, or of the app section. | Start somewhere in the middle.               |
-| End with the current page.                          | Link the current page to itself.              |
+| Do                                                   | Don't                                       |
+| ---------------------------------------------------- | ------------------------------------------- |
+| Use each page's own title as its label.              | Shorten or rename levels in the breadcrumb. |
+| Start at the top of the site, or of the app section. | Start somewhere in the middle.              |
+| End with the current page.                           | Link the current page to itself.            |
 
 ## Behavior
 
-| State           | What happens                                                                      |
-| --------------- | --------------------------------------------------------------------------------- |
-| Hover a level   | The muted label turns to the primary text colour over 150ms.                       |
-| Hover "…"       | A soft background, and a tooltip listing the hidden levels.                        |
-| Click "…"       | The hidden levels appear in place, each fading in and sliding 4px over 200ms. Focus moves to the first one. |
-| Too long a trail | The levels wrap onto a second line.                                               |
-| Focus           | Keyboard focus draws a 2px ring, 2px outside the level or the button.              |
-| Reduced motion  | Revealed levels fade in without the slide.                                         |
+| State            | What happens                                                                                                |
+| ---------------- | ----------------------------------------------------------------------------------------------------------- |
+| Hover a level    | The muted label turns to the primary text colour over 150ms.                                                |
+| Hover "…"        | A soft background, and a tooltip listing the hidden levels.                                                 |
+| Click "…"        | The hidden levels appear in place, each fading in and sliding 4px over 200ms. Focus moves to the first one. |
+| Too long a trail | The levels wrap onto a second line.                                                                         |
+| Focus            | Keyboard focus draws a 2px ring, 2px outside the level or the button.                                       |
+| Reduced motion   | Revealed levels fade in without the slide.                                                                  |
 
 ## Accessibility
 
-| Key             | Action                                       |
-| --------------- | -------------------------------------------- |
-| `Tab`           | Moves to the next level or the "…" button.   |
-| `Enter`         | Follows the focused link, or presses "…".    |
-| `Space`         | Presses the "…" button.                      |
+| Key     | Action                                     |
+| ------- | ------------------------------------------ |
+| `Tab`   | Moves to the next level or the "…" button. |
+| `Enter` | Follows the focused link, or presses "…".  |
+| `Space` | Presses the "…" button.                    |
 
 - **Landmark.** The breadcrumb is a `<nav>` named "Breadcrumb", so screen reader users can jump to it. Pass `aria-label` to rename it.
 - **List.** The levels are an ordered list, so screen readers announce how many there are.
@@ -133,36 +133,37 @@ export function PageBreadcrumb({ items }: { items: BreadcrumbItem[] }) {
 
 ## API
 
-| Prop          | Type                                     | Default        | Description                                                       |
-| ------------- | ---------------------------------------- | -------------- | ----------------------------------------------------------------- |
-| `items`       | `BreadcrumbItem[]`                       | required       | The levels, from the top of the site down to the current page.    |
-| `maxItems`    | `number`                                 | `4`            | The most levels shown before the middle collapses into "…".       |
-| `itemsBefore` | `number`                                 | `1`            | Levels kept at the start when collapsed.                          |
-| `itemsAfter`  | `number`                                 | `2`            | Levels kept at the end when collapsed, the current page included. |
-| `separator`   | `'chevron' \| 'slash' \| ReactNode`      | `'chevron'`    | What sits between levels.                                         |
-| `size`        | `'sm' \| 'md'`                           | `'md'`         | Text size: 14px or 16px.                                          |
-| `linkAs`      | `ElementType`                            | `'a'`          | The element or component used for links, such as `Link`.         |
-| `aria-label`  | `string`                                 | `'Breadcrumb'` | The name of the navigation landmark.                              |
-| `className`   | `string`                                 | none           | Extra classes for the `<nav>`.                                    |
+| Prop          | Type                                | Default        | Description                                                       |
+| ------------- | ----------------------------------- | -------------- | ----------------------------------------------------------------- |
+| `items`       | `BreadcrumbItem[]`                  | required       | The levels, from the top of the site down to the current page.    |
+| `maxItems`    | `number`                            | `4`            | The most levels shown before the middle collapses into "…".       |
+| `itemsBefore` | `number`                            | `1`            | Levels kept at the start when collapsed.                          |
+| `itemsAfter`  | `number`                            | `2`            | Levels kept at the end when collapsed, the current page included. |
+| `separator`   | `'chevron' \| 'slash' \| ReactNode` | `'chevron'`    | What sits between levels.                                         |
+| `size`        | `'sm' \| 'md'`                      | `'md'`         | Text size: 14px or 16px.                                          |
+| `linkAs`      | `ElementType`                       | `'a'`          | The element or component used for links, such as `Link`.          |
+| `aria-label`  | `string`                            | `'Breadcrumb'` | The name of the navigation landmark.                              |
+| `labels`      | `Partial<Labels>`                   | English        | `more(count)`: the name of the "…" button.                        |
+| `className`   | `string`                            | none           | Extra classes for the `<nav>`.                                    |
 
 Every other attribute goes to the `<nav>`.
 
 ### BreadcrumbItem
 
-| Field   | Type        | Description                                                  |
-| ------- | ----------- | ------------------------------------------------------------ |
-| `label` | `ReactNode` | The level's name, usually the page title. Text or any element. |
+| Field   | Type        | Description                                                                               |
+| ------- | ----------- | ----------------------------------------------------------------------------------------- |
+| `label` | `ReactNode` | The level's name, usually the page title. Text or any element.                            |
 | `title` | `string`    | Plain text for the hover title and the "…" list. Defaults to `label` when it is a string. |
-| `href`  | `string`    | Where the level links to. Ignored on the last item.          |
-| `icon`  | `ReactNode` | An optional icon before the label.                           |
+| `href`  | `string`    | Where the level links to. Ignored on the last item.                                       |
+| `icon`  | `ReactNode` | An optional icon before the label.                                                        |
 
 ## Design tokens
 
-| Token                          | Used for                                            |
-| ------------------------------ | --------------------------------------------------- |
-| `--color-foreground-muted`     | Levels above the current page, and the separators.  |
-| `--color-foreground-primary`   | The current page, hovered levels and the focus ring. |
-| `--color-surface-secondary`    | The "…" button on hover.                            |
+| Token                        | Used for                                             |
+| ---------------------------- | ---------------------------------------------------- |
+| `--color-foreground-muted`   | Levels above the current page, and the separators.   |
+| `--color-foreground-primary` | The current page, hovered levels and the focus ring. |
+| `--color-surface-secondary`  | The "…" button on hover.                             |
 
 ## FAQ
 
