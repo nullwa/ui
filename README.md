@@ -15,30 +15,31 @@
 
 Each component is a single file in [`core/ui`](core/ui). Copy the file and it works, with nothing else to install from this repo beyond the shared setup below.
 
-| Component    | What it does                                                                  |
-| ------------ | ----------------------------------------------------------------------------- |
-| Accordion    | Headings that show or hide sections. One or several open, three looks.        |
-| Alert        | Page messages in six states, four variants and three sizes, with dismiss.     |
-| Avatar       | An image for a person, team or product, with initials when there is none.     |
-| Badge        | A short label or count, in every colour state.                                |
-| Breadcrumb   | Where a page sits. Long trails collapse and expand on click.                  |
-| Button       | Solid, filled, outline, ghost and link, with icons and a loading state.       |
-| Button group | Joins buttons into one control, and shares their size, state and variant.     |
-| Checkbox     | Animated tick and dash, an indeterminate state, and a card layout.            |
-| Label        | Names a field or a group, with required, optional and a link at the end.      |
-| Input        | Prefix and suffix, number stepper, and the browser's own form validation.     |
-| Textarea     | Grows with its text up to a limit, counts characters, validates like Input.   |
-| Date picker  | Date, time, datetime or a range: typed or picked, with limits and locales.   |
-| Calendar     | An inline calendar: one day, a range or several, with closed and marked days. |
-| File upload  | A file field like Input: a dropzone, previews, limits, uploads and retry.     |
-| Loader       | A small animated grid, or a label with the time taken so far.                 |
-| Radio        | One choice from a set, as a list or as cards.                                 |
-| Select       | Select, combobox and menu in one: search, several choices, custom options.    |
-| Slider       | Progress bar, slider and range picker in one component.                       |
-| Switch       | An on/off setting that applies at once.                                       |
+| Component    | What it does                                                                                               |
+| ------------ | ---------------------------------------------------------------------------------------------------------- |
+| Accordion    | Headings that show or hide sections. One or several open, three looks.                                     |
+| Alert        | Page messages in six states, four variants and three sizes, with dismiss.                                  |
+| Avatar       | An image for a person, team or product, with initials when there is none.                                  |
+| Badge        | A short label or count, in every colour state.                                                             |
+| Breadcrumb   | Where a page sits. Long trails collapse and expand on click.                                               |
+| Button       | Solid, filled, outline, ghost and link, with icons and a loading state.                                    |
+| Button group | Joins buttons into one control, and shares their size, state and variant.                                  |
+| Checkbox     | Animated tick and dash, an indeterminate state, and a card layout.                                         |
+| Label        | Names a field or a group, with required, optional and a link at the end.                                   |
+| Input        | Prefix and suffix, number stepper, and the browser's own form validation.                                  |
+| Textarea     | Grows with its text up to a limit, counts characters, validates like Input.                                |
+| Date picker  | Date, time, datetime or a range: typed or picked, with limits and locales.                                 |
+| Calendar     | An inline calendar: one day, a range or several, with closed and marked days.                              |
+| File upload  | A file field like Input: a dropzone, previews, limits, uploads and retry.                                  |
+| Loader       | A small animated grid, or a label with the time taken so far.                                              |
+| Radio        | One choice from a set, as a list or as cards.                                                              |
+| Select       | Select, combobox and menu in one: search, several choices, custom options.                                 |
+| Slider       | Progress bar, slider and range picker in one component.                                                    |
+| Switch       | An on/off setting that applies at once.                                                                    |
+| Popover      | A panel beside a button for links, settings or a short form, opened on a click.                            |
 | Table        | Sorts its own rows, selects them with select-all and shift-click, scrolls with a sticky header and column. |
-| Tabs         | Underline, segment and pill tabs, with a sliding indicator.                   |
-| Tooltip      | A short hint for any element, on hover or keyboard focus.                     |
+| Tabs         | Underline, segment and pill tabs, with a sliding indicator.                                                |
+| Tooltip      | A short hint for any element, on hover or keyboard focus.                                                  |
 
 Every component takes the same props for its look, so they line up on a page:
 
@@ -63,9 +64,9 @@ Then copy three things:
 3. **The component.** Any file from [`core/ui`](core/ui).
 
 ```tsx
-import { Button } from '@/core/ui/button'
+import { Button } from "@/core/ui/button";
 
-<Button label='Save changes' state='brand' />
+<Button label="Save changes" state="brand" />;
 ```
 
 Every component starts with `'use client'`, so it can be imported straight into a Next.js server component.
@@ -94,16 +95,16 @@ Set `NEXT_PUBLIC_SITE_URL` in production, so social preview images get absolute 
 
 ## Project structure
 
-| Path                                     | What it holds                                                   |
-| ---------------------------------------- | --------------------------------------------------------------- |
-| [`core/ui`](core/ui)                     | The components, one file each.                                  |
-| [`core/utils`](core/utils)               | `tm()`, the Tailwind class merger, and `cva` for variants.      |
-| [`styles`](styles)                       | `theme.css` (tokens), `global.css` (docs styles), `overrides.css`. |
-| [`docs`](docs)                           | The docs pages, in MDX. `docs/base` has one page per component. |
-| [`components/stories`](components/stories) | The playground and examples for each component.               |
-| [`components`](components)               | Docs-only pieces: the landing page, colour swatches, previews.  |
-| [`app`](app)                             | The Next.js app: docs routes, search, social images, icons.     |
-| [`public/brand`](public/brand)           | The BYRSA logo, in colour and mono.                             |
+| Path                                       | What it holds                                                      |
+| ------------------------------------------ | ------------------------------------------------------------------ |
+| [`core/ui`](core/ui)                       | The components, one file each.                                     |
+| [`core/utils`](core/utils)                 | `tm()`, the Tailwind class merger, and `cva` for variants.         |
+| [`styles`](styles)                         | `theme.css` (tokens), `global.css` (docs styles), `overrides.css`. |
+| [`docs`](docs)                             | The docs pages, in MDX. `docs/base` has one page per component.    |
+| [`components/stories`](components/stories) | The playground and examples for each component.                    |
+| [`components`](components)                 | Docs-only pieces: the landing page, colour swatches, previews.     |
+| [`app`](app)                               | The Next.js app: docs routes, search, social images, icons.        |
+| [`public/brand`](public/brand)             | The BYRSA logo, in colour and mono.                                |
 
 ## Adding a component
 

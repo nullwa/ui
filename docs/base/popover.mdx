@@ -1,0 +1,194 @@
+---
+title: Popover
+description: Popovers open a small panel beside a button on a click, for links, settings or a short form.
+icon: MessageSquareMore
+---
+
+import { story } from "@/components/stories/popover.story";
+
+<story.WithControl />
+
+```tsx
+import { Popover } from "@/core/ui/popover";
+```
+
+## Overview
+
+A popover opens a panel next to its trigger when the trigger is clicked, and keeps it open until it is dismissed. Unlike a tooltip, it can hold links, buttons, switches and small forms. Wrap any element or component: the popover listens for the click itself, so the child needs no ref or extra props.
+
+The panel opens in the browser's top layer, so a parent's `overflow: hidden` or `z-index` can't clip or cover it. It sits on the side you ask for, and flips to the opposite side when there is no room.
+
+### When to use
+
+- Quick settings that apply at once, such as notification switches or a filter.
+- A short form of one to three fields: rename, resize, share a link.
+- More detail about a person or an item, with an action or two.
+
+### When not to use
+
+- **For a short label on hover.** Use a tooltip.
+- **For a choice from a list.** Use a select.
+- **For a long form, or a decision the page must wait on.** Use a dialog.
+
+## Anatomy
+
+| Part         | Prop          | Notes                                                                     |
+| ------------ | ------------- | ------------------------------------------------------------------------- |
+| Trigger      | `children`    | Any element. Wrapped in an inline `<span>`.                               |
+| Title        | `title`       | Optional. Names the panel for screen readers.                             |
+| Description  | `description` | Optional. A muted line under the title.                                   |
+| Close button | `closeButton` | Optional. An × in the top corner.                                         |
+| Content      | `content`     | Anything: text, links, buttons, a form.                                   |
+| Arrow        | `arrow`       | Optional. Points at the centre of the trigger, even when the panel moves. |
+
+## Examples
+
+### Basic
+
+<story.WithExample.Basic />
+
+### A small form
+
+Focus moves to the first field when the panel opens. Any element inside with a `data-popover-close` attribute closes the panel when clicked, so Cancel and Apply need no handlers, and the content can be rendered on the server.
+
+<story.WithExample.Form />
+
+```tsx
+<Popover
+  title="Dimensions"
+  closeButton
+  content={
+    <form>
+      … <Button label="Apply" type="submit" data-popover-close />
+    </form>
+  }
+>
+  <Button label="Resize" />
+</Popover>
+```
+
+### Settings
+
+Settings that apply at once need no buttons. Without a `title`, name the panel with `aria-label`.
+
+<story.WithExample.Settings />
+
+### Any child
+
+A child with nothing focusable, such as an avatar, is made focusable and given `role='button'`, so it opens with `Enter` or `Space` too.
+
+<story.WithExample.AnyChild />
+
+### Sides
+
+`side` sets the preferred side. Near a window edge the panel flips to the opposite side, and it is always kept 8px inside the window.
+
+<story.WithExample.Sides />
+
+### Sizes
+
+`sm` uses 12px text, `md` and `lg` 14px, like the fields they sit next to. Each step is wider (256, 288 and 320px) with more padding. Pass a width in `className` for anything else.
+
+<story.WithExample.Sizes />
+
+### Corner radius
+
+<story.WithExample.Radius />
+
+### Opening it from code
+
+Pass `open` and `onOpenChange` to control it. `defaultOpen` opens it on the first render, without moving focus.
+
+```tsx
+const [open, setOpen] = useState(false)
+
+<Popover open={open} onOpenChange={setOpen} title='Filters' content={…}>
+  <Button label='Filters' />
+</Popover>
+```
+
+## Behavior
+
+| State                | What happens                                                                                               |
+| -------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Click the trigger    | Opens it, with a fade and a 4px slide away from the trigger over 150ms. A second click closes it.          |
+| Opening              | Focus moves to the element marked `autofocus` or `data-autofocus`, else the first control, else the panel. |
+| Click outside        | Closes it. Focus stays where the click put it.                                                             |
+| Focus leaves         | Tabbing past the last control, or focusing something outside, closes it.                                   |
+| `data-popover-close` | A click on that element closes it and returns focus to the trigger.                                        |
+| `Escape`             | Closes the innermost open popover and returns focus to its trigger.                                        |
+| Scroll or resize     | The panel follows the trigger, and moves when its own size changes.                                        |
+| Tall content         | The panel scrolls inside, never past the window.                                                           |
+| Nested popovers      | A popover inside another's panel works: clicks in it don't close the outer one.                            |
+| Reduced motion       | It fades in and out, without the slide.                                                                    |
+
+## Accessibility
+
+| Key               | Action                                                            |
+| ----------------- | ----------------------------------------------------------------- |
+| `Enter` / `Space` | On the trigger, opens or closes the panel.                        |
+| `Tab`             | Moves through the panel's controls; past the last one, closes it. |
+| `Shift` + `Tab`   | From the first control, goes back to the trigger.                 |
+| `Escape`          | Closes it. Focus returns to the trigger.                          |
+
+- **Role.** The panel has `role='dialog'`, named by `title` (or your `aria-label`) and described by `description`.
+- **Trigger.** The first focusable element inside the trigger gets `aria-haspopup='dialog'`, `aria-expanded` and `aria-controls`.
+- **Reading order.** The panel follows the trigger in the page, so `Tab` reaches it next and screen readers find it after the trigger.
+- **Not modal.** The rest of the page stays usable. For a task the page must wait on, use a dialog.
+
+## API
+
+| Prop               | Type                                     | Default    | Description                                              |
+| ------------------ | ---------------------------------------- | ---------- | -------------------------------------------------------- |
+| `content`          | `ReactNode`                              | required   | What the panel holds.                                    |
+| `children`         | `ReactNode`                              | required   | The trigger: any element or component.                   |
+| `title`            | `ReactNode`                              | none       | A heading that also names the panel.                     |
+| `description`      | `ReactNode`                              | none       | A muted line under the title.                            |
+| `open`             | `boolean`                                | none       | Opens or closes it from outside.                         |
+| `defaultOpen`      | `boolean`                                | `false`    | Opens it on the first render, without moving focus.      |
+| `onOpenChange`     | `(open: boolean) => void`                | none       | Called when it opens or closes.                          |
+| `side`             | `'top' \| 'right' \| 'bottom' \| 'left'` | `'bottom'` | The preferred side. Flips when there is no room.         |
+| `align`            | `'start' \| 'center' \| 'end'`           | `'start'`  | How the panel lines up with the trigger along that side. |
+| `arrow`            | `boolean`                                | `false`    | A small arrow pointing at the trigger.                   |
+| `closeButton`      | `boolean`                                | `false`    | An × button in the top corner.                           |
+| `size`             | `'sm' \| 'md' \| 'lg'`                   | `'md'`     | Width, padding and text size.                            |
+| `radius`           | `'none' \| 'sm' \| 'md' \| 'lg'`         | `'none'`   | Corner radius of the panel.                              |
+| `disabled`         | `boolean`                                | `false`    | Keeps it closed; clicks on the trigger do nothing.       |
+| `className`        | `string`                                 | none       | Extra classes for the panel, such as a width.            |
+| `triggerClassName` | `string`                                 | none       | Extra classes for the inline wrapper around the trigger. |
+
+Every other attribute goes to the panel element.
+
+## Design tokens
+
+| Token                      | Used for                              |
+| -------------------------- | ------------------------------------- |
+| `--color-surface`          | The panel and its arrow.              |
+| `--color-border`           | The panel's border and its arrow's.   |
+| `--color-foreground-muted` | The description and the close button. |
+| `--shadow-lg`              | The panel's shadow.                   |
+
+## FAQ
+
+### How do I close it from a button inside?
+
+Add `data-popover-close` to the button. It works in server-rendered content, where you can't pass a click handler. For anything else, control it with `open` and `onOpenChange`.
+
+### Why does my child get wrapped in a `<span>`?
+
+So the popover works with any child, including components that don't pass a ref or event handlers to their element. The wrapper is `inline-flex` and doesn't change how the child looks. Use `triggerClassName` when the child should be a block.
+
+## Related
+
+<Cards>
+  <Card
+    title="Tooltip"
+    href="/base/tooltip"
+    description="A short label on hover or focus, without controls."
+  />
+  <Card
+    title="Date Picker"
+    href="/base/date-picker"
+    description="A calendar in a popover, tied to a field."
+  />
+</Cards>
