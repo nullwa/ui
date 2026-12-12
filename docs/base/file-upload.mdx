@@ -1,0 +1,212 @@
+---
+title: File upload
+description: A file field built like Input, with a dropzone, previews, limits, upload progress and retry.
+icon: CloudUpload
+---
+
+import { story } from '@/components/stories/file-upload.story'
+
+<story.WithControl />
+
+```tsx
+import { FileUpload } from '@/core/ui/file-upload'
+```
+
+## Overview
+
+It's built like an [Input](/base/input): a label, the field (here a dropzone, with an optional `hint` inside), and a description under it that an error replaces. People drop files on the dropzone, click it to browse, or paste files while it has focus. Each file gets a row with a preview (for images) or an icon for its kind, its name and size, and then its progress, a check once it's uploaded, or the reason it can't be used.
+
+Files are checked as they arrive. A file that breaks a rule stays in the list with the reason, so nothing disappears without a word, and it's never uploaded.
+
+### When to use
+
+- For attachments, documents, images and imports: anything where people pick files from their device.
+- When people need to see what they've added before they go on, and remove what they didn't mean to add.
+
+### When not to use
+
+- **For one quick image with an inline preview,** such as an avatar you crop. Use a dedicated image picker.
+- **For pasting a link to a file.** Use an [Input](/base/input) with `type='url'`.
+
+## Anatomy
+
+| Part        | Prop          | Notes                                                                    |
+| ----------- | ------------- | ------------------------------------------------------------------------ |
+| Label       | `label`       | Above the field, as on Input, with a red `*` when `required`.            |
+| Dropzone    | `placeholder` | The field. The whole area is one button. "Drop files here" by default.   |
+| Hint        | `hint`        | Inside the dropzone, under its words, in muted text: "or click to browse". |
+| Browse cue  |               | Looks like a small outline Button. The whole dropzone is the button.     |
+| Description | `description` | Under the field, as on Input: what's allowed, in words.                  |
+| Message     | `error`       | Takes the description's place, with Input's icon, and turns the border red.     |
+| File row    |               | A preview or kind icon, the name, the size, the status, and a ×.         |
+
+## Examples
+
+### Basic
+
+Without `action` or `onUpload`, the files are only collected and checked. Read them with `onChange`.
+
+<story.WithExample.Basic />
+
+### Upload
+
+`action` uploads each good file as soon as it's added, like a form's `action`. Each file is sent alone, under `name` (or `file`).
+
+- **A URL** gets a `POST` with the file. The bar shows real upload progress.
+- **A server action** gets the `FormData`. It can't report progress, so the bar pulses until it's done.
+
+Throw, or answer with an error status, to fail the file: it gets a retry button. Removing a file stops its upload. The example below is a server action written in the story file. Name a file "fail" to see a retry.
+
+<story.WithExample.Upload />
+
+For your own transport, pass `onUpload` instead, from a client component. It runs once per good file. Report progress from 0 to 100, resolve when it's done and reject when it fails. Removing the file aborts `signal`.
+
+```tsx
+'use client'
+
+<FileUpload
+  label='Attachments'
+  onUpload={async (file, { onProgress, signal }) => {
+    await myStorage.put(file, { signal, onProgress })
+  }}
+/>
+```
+
+### One file
+
+`multiple={false}` keeps one file. A new pick replaces it and stops the old upload.
+
+<story.WithExample.Single />
+
+### Limits
+
+`accept`, `maxSize` and `maxFiles` are checked as files arrive. A file that breaks one stays listed with the reason and a ×, and is never uploaded.
+
+| Rule       | Reason shown                       |
+| ---------- | ---------------------------------- |
+| `accept`   | This file type isn't accepted.     |
+| `maxSize`  | Larger than 1 MB.                  |
+| `maxFiles` | You can add up to 3 files.         |
+
+<story.WithExample.Limits />
+
+`accept` works like the input's: `.pdf` matches by name, `image/*` by family, and `application/zip` exactly.
+
+### In a form
+
+`name` sends the good files with the form, like a plain `<input type='file' name='resume'>`. `required` blocks the submit until there's a good file, and shows the browser's message under the field, as Input does. It goes away as soon as a file is added. A form reset empties the list.
+
+<story.WithExample.Form />
+
+### Variants
+
+The same two as Input. `outline` has a dashed grey border that darkens on hover. `filled` sits on a tinted field with a quieter border, for panels and cards.
+
+<story.WithExample.Variants />
+
+### States
+
+As on Input, `state` colours the border on focus. `success`, `warning` and `info` colour it at rest too. While files are over the dropzone, it also takes the state's tint. `error` replaces the description with the message and turns the border red. `disabled` dims the field and ignores drops.
+
+<story.WithExample.States />
+
+### Sizes
+
+| Size | Dropzone padding | Label and field text | Hint | Upload icon | File preview | × and retry |
+| ---- | ---------------- | -------------------- | ---- | ----------- | ------------ | ----------- |
+| `sm` | 12 × 10px        | 14px                 | 14px | 16px        | 32px         | 24px        |
+| `md` | 12px             | 16px                 | 14px | 20px        | 36px         | 28px        |
+| `lg` | 16px             | 16px                 | 14px | 24px        | 40px         | 32px        |
+
+<story.WithExample.Sizes />
+
+### Corner radius
+
+The previews, the progress bar and the buttons take corners a step tighter than the dropzone and the rows, so they nest.
+
+<story.WithExample.Radius />
+
+## Behavior
+
+| Moment          | What happens                                                                                     |
+| --------------- | ------------------------------------------------------------------------------------------------ |
+| Hover           | The dashed border darkens, as an Input's does.                                                   |
+| Files dragged over | The border goes solid in the state colour, the dropzone tints, the arrow lifts 2px, and the headline reads "Release to add". |
+| File added      | Its row unfolds and fades in, in 200ms.                                                          |
+| Uploading       | A thin bar fills in the state colour, and the row says "Uploading 42%". With a server action, the bar pulses and the row says "Uploading…". |
+| Done            | The bar folds away, the row says "Uploaded", and a check draws itself.                           |
+| Failed          | The row says "Upload failed" in red, with a retry button.                                        |
+| Removed         | The upload stops, the row folds away, and focus moves to the next row's ×.                       |
+| Submit, `required` and empty | The message shows under the field and focus moves to the dropzone.                   |
+| Form reset      | Uploads stop, and the list and the message clear.                                                |
+| Reduced motion  | Everything happens at once.                                                                      |
+
+## Accessibility
+
+- **One button.** The dropzone is `role='button'`, reached with Tab and opened with Enter or Space. The real file input is hidden from the keyboard and screen readers. It stays the `<label>`'s target and holds the files for the form and for `required`.
+- **Names.** The dropzone is named by the label and the placeholder, and described by its hint and by the description, or by the error while there is one. Without a `label`, pass `aria-label` or `aria-labelledby`, as on Input. Each row's buttons say which file they act on: "Remove report.pdf", "Retry report.pdf".
+- **Announcements.** A polite live region says what happened: "2 files added.", "1 file can't be used.", "report.pdf uploaded.", "report.pdf removed." Progress isn't read out, but each bar is a `progressbar` with its value.
+- **Focus.** After a remove, focus moves to the next row's ×, else the previous row's, else the dropzone.
+- **Colour** is never the only signal: every status is also written in the row.
+
+## API
+
+| Prop           | Type                                                                  | Default       | Description                                                                 |
+| -------------- | --------------------------------------------------------------------- | ------------- | --------------------------------------------------------------------------- |
+| `label`        | `string`                                                              | none          | Above the field. Without it, pass `aria-label` or `aria-labelledby`.         |
+| `description`  | `string`                                                              | none          | Under the field, as on Input. An error takes its place.                         |
+| `error`        | `string`                                                              | none          | An error from outside, shown and announced at once.                         |
+| `placeholder`  | `string`                                                              | by `multiple` | The dropzone's words.                                                       |
+| `hint`         | `string`                                                              | none          | A short line inside the dropzone, under its words.                          |
+| `variant`      | `'outline' \| 'filled'`                                               | `'outline'`   | As on Input.                                                                |
+| `state`        | `'default' \| 'brand' \| 'error' \| 'success' \| 'warning' \| 'info'` | `'default'`   | Border, focus, drag and progress colour.                                    |
+| `size`         | `'sm' \| 'md' \| 'lg'`                                                | `'md'`        | Label, padding, text, icons and buttons.                                    |
+| `radius`       | `'none' \| 'sm' \| 'md' \| 'lg'`                                      | `'none'`      | Corner radius.                                                              |
+| `id`           | `string`                                                              | generated     | The file input's id, which the label points at.                             |
+| `name`         | `string`                                                              | none          | Sends the good files with the form. Also the field `action` posts under.    |
+| `accept`       | `string`                                                              | any file      | Like the input's: `.pdf,image/*`.                                           |
+| `multiple`     | `boolean`                                                             | `true`        | More than one file. `false` keeps one; a new pick replaces it.              |
+| `maxSize`      | `number`                                                              | none          | The largest file, in bytes.                                                 |
+| `maxFiles`     | `number`                                                              | none          | The most good files the list holds.                                         |
+| `required`     | `boolean`                                                             | `false`       | Blocks the form's submit until a good file is in.                           |
+| `disabled`     | `boolean`                                                             | `false`       | Dims the field and ignores new files.                                       |
+| `value`        | `FileUploadItem[]`                                                    | none          | The list, controlled.                                                       |
+| `defaultValue` | `FileUploadItem[]`                                                    | `[]`          | The list to start with.                                                     |
+| `onChange`     | `(items: FileUploadItem[]) => void`                                   | none          | The whole next list, on every add and remove.                               |
+| `action`       | `string \| ((data: FormData) => Promise<unknown>)`                    | none          | Uploads each good file: a URL with progress, or a server action.            |
+| `onUpload`     | `(file: File, { onProgress, signal }) => Promise<void>`               | none          | Uploads each good file your way, in place of `action`. Client components only. |
+| `className`    | `string`                                                              | none          | Extra classes for the wrapper.                                              |
+
+`FileUploadItem` is `{ id: string; file: File; error?: string }`. `onChange` includes the files that can't be used, with their `error`, so you can tell them apart.
+
+## Design tokens
+
+| Token                            | Used for                                                       |
+| -------------------------------- | -------------------------------------------------------------- |
+| `--color-field-background`       | The `outline` dropzone.                                        |
+| `--color-surface-secondary`      | The `filled` dropzone, which goes to `--color-field-hover` on hover. |
+| `--color-separator-tertiary`     | The dashed border at rest. It darkens to `--color-foreground-muted` on hover. |
+| `--color-<state>`                | The border while focused or while files are over it, and the progress fill. |
+| `--color-<state>-alt`            | The dropzone's tint while files are over it.                  |
+| `--color-surface`                | The file rows and the browse cue.                              |
+| `--color-surface-secondary`      | The preview tile behind a kind icon.                           |
+| `--color-separator-secondary`    | The progress track.                                            |
+| `--color-error-alt-foreground`   | Reasons, failed uploads and the field's message.               |
+| `--color-success-alt-foreground` | The check.                                                     |
+
+## FAQ
+
+### How do I upload everything at once instead of file by file?
+
+Leave out `action` and `onUpload`, keep the list with `onChange`, and send the files without an `error` when the person submits.
+
+### Can I clear the list?
+
+Control it: keep `value` in state, and set it to `[]`. Inside a form, a reset clears it too.
+
+## Related
+
+<Cards>
+  <Card title='Input' href='/base/input' description='A text field with the same label, sizes and focus ring.' />
+  <Card title='Slider' href='/base/slider' description='Progress on its own, as a bar.' />
+</Cards>
