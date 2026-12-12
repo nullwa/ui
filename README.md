@@ -32,6 +32,7 @@ Each component is a single file in [`core/ui`](core/ui). Copy the file and it wo
 | Date picker     | Date, time, datetime or a range: typed or picked, with limits and locales.                                 |
 | Calendar        | An inline calendar: one day, a range or several, with closed and marked days.                              |
 | Drawer          | A panel sliding in from any edge over a dimmed page, closed by Escape, a click outside or a drag.          |
+| Modal           | A window in the middle of the screen over a dimmed page, for short forms and confirmations.                |
 | File upload     | A file field like Input: a dropzone, previews, limits, uploads and retry.                                  |
 | Loader          | A small animated grid, or a label with the time taken so far.                                              |
 | Radio           | One choice from a set, as a list or as cards.                                                              |

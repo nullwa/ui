@@ -94,11 +94,13 @@ const Drawer: FC<Props> = ({
 
   // Escape: the browser fires `cancel`; a drawer that isn't dismissible stays
   const onCancel = (e: SyntheticEvent) => {
+    // React passes `cancel` and `close` up through nested dialogs; only this one's own count
+    if (e.target !== dialog.current) return
     e.preventDefault()
     if (dismissible) setOpen(false)
   }
   // closed some other way, e.g. a `<form method='dialog'>` inside it
-  const onClose = () => open && setOpen(false)
+  const onClose = (e: SyntheticEvent) => e.target === dialog.current && open && setOpen(false)
 
   const onClick = (e: MouseEvent) => {
     const target = e.target as HTMLElement

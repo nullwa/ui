@@ -1,0 +1,192 @@
+---
+title: Modal
+description: A modal opens a window in the middle of the screen, over a dimmed page, and waits for it to be closed.
+icon: AppWindow
+---
+
+import { story } from "@/components/stories/modal.story";
+
+<story.WithControl />
+
+```tsx
+import { Modal } from "@/core/ui/modal";
+```
+
+## Overview
+
+A modal opens in the middle of the window and dims the page behind it. Nothing else on the page can be used until it closes, so it suits short tasks that need an answer before going on: a small form, a confirmation, a choice.
+
+It is built on the native modal `<dialog>`. The browser keeps focus inside it, makes the page behind inert to clicks, keys and screen readers, and puts focus back on the trigger when it closes. The page behind doesn't scroll while it is open.
+
+### When to use
+
+- A short form that belongs to one action: inviting someone, renaming a file.
+- Confirming something that can't be undone.
+- A choice the next step depends on.
+
+### When not to use
+
+- **For long forms or details next to a list.** Use a drawer, which keeps the page in view.
+- **For a few links or a quick setting.** Use a popover.
+- **For a message that needs no answer.** Use an alert on the page.
+
+## Anatomy
+
+| Part         | Prop                   | Notes                                                                       |
+| ------------ | ---------------------- | --------------------------------------------------------------------------- |
+| Trigger      | `trigger`              | Any element. Optional: without it, open the modal with `open`.              |
+| Backdrop     |                        | Dims the page. A click on it closes the modal.                              |
+| Header       | `title`, `description` | Names and describes the modal.                                              |
+| Close button | `closeButton`          | An × in the header.                                                         |
+| Body         | `children`             | Scrolls when the modal is taller than the window.                           |
+| Footer       | `footer`               | Actions, aligned to the end. They wrap onto a second row on narrow screens. |
+
+## Examples
+
+### Basic
+
+Any element inside with a `data-modal-close` attribute closes the modal when clicked, so Cancel and Send need no handlers in content rendered on the server. Focus goes to the first control in the modal, which is the × unless something has `autoFocus`.
+
+<story.WithExample.Basic />
+
+```tsx
+<Modal
+  trigger={<Button label="Invite people" />}
+  title="Invite people"
+  description="They get an email with a link to join Northwind."
+  footer={
+    <>
+      <Button label="Cancel" variant="outline" data-modal-close />
+      <Button label="Send invite" data-modal-close />
+    </>
+  }
+>
+  <Input label="Email" type="email" autoFocus />
+</Modal>
+```
+
+### Confirm
+
+`dismissible={false}` makes it an `alertdialog` that waits for an answer: Escape and clicks on the page do nothing but make it pulse once. Put `autoFocus` on the safe choice.
+
+<story.WithExample.Confirm />
+
+```tsx
+<Modal
+  size="sm"
+  dismissible={false}
+  closeButton={false}
+  trigger={<Button label="Delete project" state="error" />}
+  title="Delete this project?"
+  description="Its 48 files and history go with it. This can’t be undone."
+  footer={
+    <>
+      <Button label="Keep it" variant="outline" data-modal-close autoFocus />
+      <Button label="Delete project" state="error" data-modal-close />
+    </>
+  }
+/>
+```
+
+### Long content
+
+When the modal is taller than the window, the body scrolls on its own and lines appear under the header and above the footer.
+
+<story.WithExample.LongContent />
+
+### Nested
+
+A modal opened from a modal sits on top of it. Escape and `data-modal-close` close the top one first.
+
+<story.WithExample.Nested />
+
+### Sizes
+
+`sm`, `md` and `lg` are up to 384, 512 and 672px wide, and always 16px from the window's edges. Padding and the title grow with the size; the body text stays 14px.
+
+<story.WithExample.Sizes />
+
+### Corner radius
+
+<story.WithExample.Radius />
+
+### Opening it from code
+
+Leave out `trigger` and pass `open` and `onOpenChange`.
+
+```tsx
+const [open, setOpen] = useState(false)
+
+<Modal open={open} onOpenChange={setOpen} title='Session expired'>…</Modal>
+```
+
+## Behavior
+
+| State                     | What happens                                                                                                                  |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Opening                   | Fades in over 200ms, rising 8px and growing from 96%, on a curve that starts at once and lands softly. The page dims with it. |
+| Closing                   | Fades out in 120ms, shrinking slightly.                                                                                       |
+| Escape, click outside     | Closes it. With `dismissible={false}`, it pulses once and stays.                                                              |
+| A press that ends outside | Selecting text inside and releasing on the page doesn't close it.                                                             |
+| `data-modal-close`        | A click on that element closes the modal it is in.                                                                            |
+| `<form method='dialog'>`  | Submitting closes it.                                                                                                         |
+| Page scroll               | Locked while any modal is open: wheel and touch scrolling only move scrollable parts of the modal. Nothing shifts.            |
+| Reduced motion            | It only fades, and doesn't pulse.                                                                                             |
+
+## Accessibility
+
+| Key             | Action                                                                 |
+| --------------- | ---------------------------------------------------------------------- |
+| `Enter`/`Space` | On the trigger, opens the modal.                                       |
+| `Tab`           | Moves between the modal's controls; focus stays inside it.             |
+| `Escape`        | Closes it, unless `dismissible={false}`. Focus returns to the trigger. |
+
+- **Role.** A modal `dialog`, or an `alertdialog` when `dismissible={false}`. It is named by `title` (or your `aria-label`) and described by `description`.
+- **The page behind** is inert while the modal is open: it can't be clicked, focused or read.
+- **Trigger.** It gets `aria-haspopup='dialog'`, `aria-expanded` and `aria-controls`.
+- **First focus.** The first control, or the one with `autoFocus`. In a confirmation, put it on the choice that loses nothing.
+
+## API
+
+| Prop               | Type                             | Default  | Description                                                           |
+| ------------------ | -------------------------------- | -------- | --------------------------------------------------------------------- |
+| `trigger`          | `ReactNode`                      | none     | The element that opens it.                                            |
+| `children`         | `ReactNode`                      | none     | The content.                                                          |
+| `title`            | `ReactNode`                      | none     | A heading that also names the modal.                                  |
+| `description`      | `ReactNode`                      | none     | A line under the title.                                               |
+| `footer`           | `ReactNode`                      | none     | Actions at the bottom.                                                |
+| `open`             | `boolean`                        | none     | Opens or closes it from outside.                                      |
+| `defaultOpen`      | `boolean`                        | `false`  | Opens it on the first render.                                         |
+| `onOpenChange`     | `(open: boolean) => void`        | none     | Called when it opens or closes.                                       |
+| `size`             | `'sm' \| 'md' \| 'lg'`           | `'md'`   | Its widest: 384, 512 or 672px.                                        |
+| `radius`           | `'none' \| 'sm' \| 'md' \| 'lg'` | `'none'` | Corner radius.                                                        |
+| `closeButton`      | `boolean`                        | `true`   | The × in the header.                                                  |
+| `dismissible`      | `boolean`                        | `true`   | Closes on Escape and a click outside. `false` makes it `alertdialog`. |
+| `className`        | `string`                         | none     | Extra classes for the modal.                                          |
+| `triggerClassName` | `string`                         | none     | Extra classes for the wrapper around the trigger.                     |
+
+Every other attribute goes to the `<dialog>`.
+
+## Design tokens
+
+| Token                      | Used for                                                   |
+| -------------------------- | ---------------------------------------------------------- |
+| `--color-surface`          | The modal.                                                 |
+| `--color-border`           | Its edge, and the lines that appear when the body scrolls. |
+| `--color-foreground-muted` | The description and the close button.                      |
+| `--shadow-xl`              | The modal's shadow.                                        |
+
+## Related
+
+<Cards>
+  <Card
+    title="Drawer"
+    href="/base/drawer"
+    description="A panel sliding in from an edge, for longer work beside the page."
+  />
+  <Card
+    title="Popover"
+    href="/base/popover"
+    description="A small panel beside a button, without dimming the page."
+  />
+</Cards>
