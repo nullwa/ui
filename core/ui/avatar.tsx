@@ -38,23 +38,31 @@ type Props = Omit<ComponentProps<'div'>, 'children'> &
   }
 
 // styles
-const styles = cva(['relative select-none shrink-0 overflow-hidden', 'flex items-center justify-center leading-none font-medium', 'bg-default text-default-foreground'], {
-  variants: {
-    size: {
-      sm: 'size-7 text-xs',
-      md: 'size-8 text-sm',
-      lg: 'size-9 text-base',
+const styles = cva(
+  [
+    'relative select-none shrink-0 overflow-hidden',
+    'flex items-center justify-center leading-none font-medium',
+    'bg-default text-default-foreground',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eclipse dark:focus-visible:outline-snow',
+  ],
+  {
+    variants: {
+      size: {
+        sm: 'size-7 text-xs',
+        md: 'size-8 text-sm',
+        lg: 'size-9 text-base',
+      },
+      radius: {
+        none: 'rounded-none',
+        sm: 'rounded-sm',
+        md: 'rounded-md',
+        lg: 'rounded-lg',
+        rounded: 'rounded-full',
+      },
     },
-    radius: {
-      none: 'rounded-none',
-      sm: 'rounded-sm',
-      md: 'rounded-md',
-      lg: 'rounded-lg',
-      rounded: 'rounded-full',
+    defaultVariants: {
+      size: 'md',
+      radius: 'none',
     },
-  },
-  defaultVariants: {
-    size: 'md',
-    radius: 'none',
-  },
-})
+  }
+)
