@@ -1,6 +1,6 @@
 ---
 title: Navigation Menu
-description: A site's main navigation, a row of links and of buttons that open panels of links.
+description: A site's main navigation, a row or a column of links and of buttons that open panels of links.
 icon: Compass
 ---
 
@@ -66,6 +66,16 @@ const items: NavigationItem[] = [
 
 <story.WithExample.InAHeader />
 
+### Vertical
+
+`orientation='vertical'` stacks the items in a column for a sidebar. Every item takes the full width, chevrons point toward the panels, and panels open beside the column with their first link level with the button, on the other side when there is no room. Switching between items moves the panel up and down, and the links slide vertically.
+
+<story.WithExample.Vertical />
+
+```tsx
+<NavigationMenu orientation="vertical" aria-label="Workspace" items={items} />
+```
+
 ### The current page
 
 `current` gives a link `aria-current='page'` and a tint. A button whose panel holds the current page is marked too.
@@ -111,15 +121,15 @@ Without icons or descriptions, a panel is a plain list. Panels with more than th
 
 ## Accessibility
 
-| Key                        | Action                                                                              |
-| -------------------------- | ----------------------------------------------------------------------------------- |
-| `Tab`                      | Moves through the row and into an open panel, in page order.                        |
-| `Enter` / `Space`          | On a button, opens or closes its panel.                                             |
-| `ArrowLeft` / `ArrowRight` | Moves between items in the row. An open panel follows focus.                        |
-| `Home` / `End`             | Moves to the first or last item in the row.                                         |
-| `ArrowDown`                | On a button, opens its panel and focuses the first link. In a panel, the next link. |
-| `ArrowUp`                  | In a panel, the previous link; from the first, back to the button.                  |
-| `Escape`                   | Closes the panel and returns focus to its button.                                   |
+| Key                        | Action                                                                                                                                                               |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Tab`                      | Moves through the row and into an open panel, in page order.                                                                                                         |
+| `Enter` / `Space`          | On a button, opens or closes its panel.                                                                                                                              |
+| `ArrowLeft` / `ArrowRight` | In a row, moves between items; an open panel follows focus. In a column, `ArrowRight` opens a panel and focuses its first link, `ArrowLeft` goes back to its button. |
+| `Home` / `End`             | Moves to the first or last item in the row.                                                                                                                          |
+| `ArrowDown`                | In a row, on a button, opens its panel and focuses the first link. In a column, moves to the next item. In a panel, the next link.                                   |
+| `ArrowUp`                  | In a column, moves to the previous item. In a panel, the previous link; from the first, back to the button.                                                          |
+| `Escape`                   | Closes the panel and returns focus to its button.                                                                                                                    |
 
 - **Landmark.** The menu is a `<nav>`, named by `aria-label`. Give each navigation on a page its own name.
 - **Disclosure, not menu.** Buttons have `aria-expanded` and `aria-controls`. Links are plain `<a>` elements in lists, so screen readers announce how many there are.
@@ -127,14 +137,15 @@ Without icons or descriptions, a panel is a plain list. Panels with more than th
 
 ## API
 
-| Prop         | Type                                          | Default  | Description                                         |
-| ------------ | --------------------------------------------- | -------- | --------------------------------------------------- |
-| `items`      | `NavigationItem[]`                            | required | The row: links, and buttons with panels.            |
-| `aria-label` | `string`                                      | `'Main'` | Names the navigation landmark.                      |
-| `hover`      | `boolean`                                     | `true`   | Opens a panel when the pointer rests on its button. |
-| `size`       | `'sm' \| 'md' \| 'lg'`                        | `'md'`   | Text size and height of the row.                    |
-| `radius`     | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'` | `'none'` | Corner radius of the items and panels.              |
-| `className`  | `string`                                      | none     | Extra classes for the `<nav>`.                      |
+| Prop          | Type                                          | Default        | Description                                         |
+| ------------- | --------------------------------------------- | -------------- | --------------------------------------------------- |
+| `items`       | `NavigationItem[]`                            | required       | The row: links, and buttons with panels.            |
+| `aria-label`  | `string`                                      | `'Main'`       | Names the navigation landmark.                      |
+| `orientation` | `'horizontal' \| 'vertical'`                  | `'horizontal'` | A row for a header, or a column for a sidebar.      |
+| `hover`       | `boolean`                                     | `true`         | Opens a panel when the pointer rests on its button. |
+| `size`        | `'sm' \| 'md' \| 'lg'`                        | `'md'`         | Text size and height of the row.                    |
+| `radius`      | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'` | `'none'`       | Corner radius of the items and panels.              |
+| `className`   | `string`                                      | none           | Extra classes for the `<nav>`.                      |
 
 Every other attribute goes to the `<nav>`.
 

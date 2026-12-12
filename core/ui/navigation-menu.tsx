@@ -7,7 +7,7 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * // core/ui/navigation-menu.tsx
  * Figma source: → Navigation Menu;
  *
- * A site's main navigation: a row of links, and of buttons that open a panel of links,
+ * A site's main navigation: a row (or, with `orientation='vertical'`, a column) of links, and of buttons that open a panel of links,
  * each with an icon and a line of description. Items are plain data. It follows the ARIA
  * disclosure pattern for navigation, not the menu pattern: links stay links, Tab moves
  * through everything, and each button says whether its panel is open.
@@ -18,7 +18,8 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * ones leave the other way. The panel sits in the browser's top layer, so a header's
  * `overflow` can't clip it.
  */
-const NavigationMenu: FC<Props> = ({ items, hover = true, size, radius, className, 'aria-label': ariaLabel = 'Main', ...rest }) => {
+const NavigationMenu: FC<Props> = ({ items, orientation = 'horizontal', hover = true, size, radius, className, 'aria-label': ariaLabel = 'Main', ...rest }) => {
+  const vertical = orientation === 'vertical'
   const id = useId()
   const nav = useRef<HTMLElement>(null)
   const viewport = useRef<HTMLDivElement>(null)
@@ -93,7 +94,7 @@ const NavigationMenu: FC<Props> = ({ items, hover = true, size, radius, classNam
         for (const c of contents) c.hidden = c !== next
       }
       if (!wasOpen) vp.showPopover()
-      place(vp, trigger)
+      place(vp, trigger, vertical)
     } else {
       // switching: start from wherever the panel is now, even half way through another switch
       const from = vp.getBoundingClientRect()
@@ -104,23 +105,25 @@ const NavigationMenu: FC<Props> = ({ items, hover = true, size, radius, classNam
         // both keep their own width while the panel resizes around them, so no text rewraps mid-move
         old.style.width = `${old.offsetWidth}px`
         old.setAttribute('data-leaving', '')
-        place(vp, trigger)
+        place(vp, trigger, vertical)
         next.style.width = `${next.offsetWidth}px`
         const to = vp.getBoundingClientRect()
         const dir = order(open) > order(prev) ? 1 : -1
+        // the content slides along the menu: sideways in a row, up and down in a column
+        const axis = vertical ? 'translateY' : 'translateX'
         vp.setAttribute('data-switching', '')
         anims.current = [
           vp.animate(
             [
-              { left: `${from.left}px`, width: `${from.width}px`, height: `${from.height}px` },
-              { left: `${to.left}px`, width: `${to.width}px`, height: `${to.height}px` },
+              { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` },
+              { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px` },
             ],
             { duration: SWITCH, easing: TRAVEL }
           ),
           // the new links wait for the old ones to thin out, then ride the panel's curve and land with it
           next.animate(
             [
-              { opacity: 0, transform: `translateX(${dir * SHIFT}px)` },
+              { opacity: 0, transform: `${axis}(${dir * SHIFT}px)` },
               { opacity: 1, transform: 'none' },
             ],
             { duration: SWITCH - ENTER_DELAY, delay: ENTER_DELAY, easing: TRAVEL, fill: 'backwards' }
@@ -128,7 +131,7 @@ const NavigationMenu: FC<Props> = ({ items, hover = true, size, radius, classNam
           old.animate(
             [
               { opacity: 1, transform: 'none' },
-              { opacity: 0, transform: `translateX(${-dir * SHIFT}px)` },
+              { opacity: 0, transform: `${axis}(${-dir * SHIFT}px)` },
             ],
             { duration: LEAVE, easing: EXIT, fill: 'forwards' }
           ),
@@ -136,7 +139,7 @@ const NavigationMenu: FC<Props> = ({ items, hover = true, size, radius, classNam
         Promise.all(anims.current.map((a) => a.finished)).then(settle, () => {})
       } else {
         if (old) old.hidden = true
-        place(vp, trigger)
+        place(vp, trigger, vertical)
       }
     }
     if (focusIn.current) {
@@ -149,7 +152,7 @@ const NavigationMenu: FC<Props> = ({ items, hover = true, size, radius, classNam
   useEffect(() => {
     if (!open) return
     const onDown = (e: globalThis.PointerEvent) => !nav.current?.contains(e.target as Node) && close(false)
-    const onMove = () => viewport.current && place(viewport.current, triggerOf(open))
+    const onMove = () => viewport.current && place(viewport.current, triggerOf(open), vertical)
     document.addEventListener('pointerdown', onDown, true)
     window.addEventListener('scroll', onMove, true)
     window.addEventListener('resize', onMove)
@@ -230,18 +233,28 @@ const NavigationMenu: FC<Props> = ({ items, hover = true, size, radius, classNam
       e.preventDefault()
       return close(true)
     }
-    // in the row: left and right move between items, down opens a panel and enters it
+    // the keys follow the layout: along the menu to move, across it toward the panel to enter
+    const rtl = getComputedStyle(root).direction === 'rtl'
+    const nextKey = vertical ? 'ArrowDown' : 'ArrowRight'
+    const prevKey = vertical ? 'ArrowUp' : 'ArrowLeft'
+    const enterKey =
+      !vertical ? 'ArrowDown'
+      : rtl ? 'ArrowLeft'
+      : 'ArrowRight'
+    const backKey = rtl ? 'ArrowRight' : 'ArrowLeft'
+
+    // on the menu's own items: move along it, or open a panel and enter it
     if (top >= 0) {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      if (e.key === nextKey || e.key === prevKey) {
         e.preventDefault()
-        const next = tops[(top + (e.key === 'ArrowRight' ? 1 : -1) + tops.length) % tops.length]
+        const next = tops[(top + (e.key === nextKey ? 1 : -1) + tops.length) % tops.length]
         next.focus()
         // a panel that was open follows focus to the next button
         if (open) setOpen(next.dataset.key && next.getAttribute('aria-controls') ? next.dataset.key : null)
       } else if (e.key === 'Home' || e.key === 'End') {
         e.preventDefault()
         tops[e.key === 'Home' ? 0 : tops.length - 1].focus()
-      } else if (e.key === 'ArrowDown' && target.getAttribute('aria-controls')) {
+      } else if (e.key === enterKey && target.getAttribute('aria-controls')) {
         e.preventDefault()
         focusIn.current = true
         if (open === target.dataset.key) links(document.getElementById(panelId(open))!)[0]?.focus()
@@ -249,7 +262,11 @@ const NavigationMenu: FC<Props> = ({ items, hover = true, size, radius, classNam
       }
       return
     }
-    // in a panel: up and down move between its links; up from the first goes back to the button
+    // in a panel: up and down move between its links; up from the first goes back to the button, and so does left beside a column
+    if (panel && vertical && e.key === backKey) {
+      e.preventDefault()
+      return open && triggerOf(open)?.focus()
+    }
     if (panel && (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End')) {
       e.preventDefault()
       const list = links(panel)
@@ -262,12 +279,12 @@ const NavigationMenu: FC<Props> = ({ items, hover = true, size, radius, classNam
   }
 
   return (
-    <nav ref={nav} aria-label={ariaLabel} data-slot='navigation-menu' className={tm('flex', className)} onKeyDown={onKeyDown} onBlur={onBlur} {...rest}>
-      <ul className='flex flex-wrap items-center gap-1'>
+    <nav ref={nav} aria-label={ariaLabel} data-slot='navigation-menu' data-orientation={orientation} className={tm('flex', vertical && 'flex-col', className)} onKeyDown={onKeyDown} onBlur={onBlur} {...rest}>
+      <ul className={vertical ? 'flex w-full flex-col gap-0.5' : 'flex flex-wrap items-center gap-1'}>
         {items.map((item, i) => {
           const key = keyOf(item, i)
           const isOpen = open === key
-          const look = topStyles({ size, radius })
+          const look = topStyles({ size, radius, orientation })
           if (!item.items)
             return (
               <li key={key} onPointerEnter={(e) => onEnter(e, null)}>
@@ -291,7 +308,7 @@ const NavigationMenu: FC<Props> = ({ items, hover = true, size, radius, classNam
                 className={look}>
                 {item.prefix}
                 {item.label}
-                <Chevron />
+                <Chevron vertical={vertical} />
               </button>
             </li>
           )
@@ -302,6 +319,7 @@ const NavigationMenu: FC<Props> = ({ items, hover = true, size, radius, classNam
         ref={viewport}
         popover='manual'
         data-slot='navigation-menu-panel'
+        data-orientation={orientation}
         onPointerEnter={(e) => hover && e.pointerType !== 'touch' && clearTimers()}
         onPointerLeave={onLeave}
         // a link chosen in a single-page app doesn't reload the page: close the panel by hand
@@ -312,7 +330,7 @@ const NavigationMenu: FC<Props> = ({ items, hover = true, size, radius, classNam
           const key = keyOf(item, i)
           const cols = item.columns ?? (item.items.length > 3 ? 2 : 1)
           return (
-            <div key={key} id={panelId(key)} data-slot='navigation-menu-content' className='data-leaving:absolute data-leaving:start-2 data-leaving:top-2'>
+            <div key={key} id={panelId(key)} data-slot='navigation-menu-content' className='data-leaving:absolute data-leaving:inset-s-2 data-leaving:top-2'>
               <ul className={tm('grid gap-1', COLUMNS[cols])}>
                 {item.items.map((link, j) => (
                   <li key={link.value ?? j}>
@@ -373,6 +391,8 @@ type Props = Omit<ComponentProps<'nav'>, 'children'> &
   VariantProps<typeof panelStyles> & {
     /** the row: links, and buttons with panels */
     items: NavigationItem[]
+    /** a row for a header, or a column for a sidebar, whose panels open beside it */
+    orientation?: 'horizontal' | 'vertical'
     /** opens a panel when the pointer rests on its button; clicks open it either way */
     hover?: boolean
     /** 12px text in `sm`, 14px in `md` and `lg` */
@@ -410,19 +430,36 @@ const clamp = (value: number, min: number, max: number) => Math.min(Math.max(val
 
 const links = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLElement>('a[href]')]
 
-/** under its button, its start edge on the button's; moved in to stay inside the window */
-const place = (panel: HTMLElement, trigger: HTMLElement | null | undefined) => {
+/**
+ * A row: under its button, its start edge on the button's. A column: beside its button, its first
+ * link level with the button, on the other side when there is no room. Always inside the window.
+ */
+const place = (panel: HTMLElement, trigger: HTMLElement | null | undefined, vertical: boolean) => {
   if (!trigger) return
   const t = trigger.getBoundingClientRect()
   const b = panel.getBoundingClientRect()
   const vw = document.documentElement.clientWidth
+  const vh = document.documentElement.clientHeight
   const rtl = getComputedStyle(trigger).direction === 'rtl'
-  const x = clamp(rtl ? t.right - b.width : t.left, EDGE, vw - b.width - EDGE)
-  panel.style.left = `${Math.round(x)}px`
-  panel.style.top = `${Math.round(t.bottom + GAP)}px`
+  let x: number
+  let y: number
+  if (vertical) {
+    const after = rtl ? t.left - b.width - GAP : t.right + GAP
+    const before = rtl ? t.right + GAP : t.left - b.width - GAP
+    const fits = rtl ? after >= EDGE : after + b.width <= vw - EDGE
+    x = fits ? after : before
+    const style = getComputedStyle(panel)
+    y = t.top - parseFloat(style.paddingTop) - parseFloat(style.borderTopWidth)
+  } else {
+    x = rtl ? t.right - b.width : t.left
+    y = t.bottom + GAP
+  }
+  panel.style.left = `${Math.round(clamp(x, EDGE, vw - b.width - EDGE))}px`
+  panel.style.top = `${Math.round(vertical ? clamp(y, EDGE, vh - b.height - EDGE) : y)}px`
 }
 
-const Chevron = () => (
+/** points down in a row, turning up while open; points toward the panel in a column */
+const Chevron = ({ vertical }: { vertical: boolean }) => (
   <svg
     viewBox='0 0 16 16'
     fill='none'
@@ -431,7 +468,7 @@ const Chevron = () => (
     strokeLinecap='round'
     strokeLinejoin='round'
     aria-hidden='true'
-    className='size-3.5! text-foreground-muted transition-transform duration-200 ease-[cubic-bezier(.2,.8,.2,1)] in-data-open:rotate-180 motion-reduce:transition-none'>
+    className={tm('size-3.5! shrink-0 text-foreground-muted transition-transform duration-200 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none', vertical ? 'ms-auto -rotate-90 rtl:rotate-90' : 'in-data-open:rotate-180')}>
     <path d='M4 6l4 4 4-4' />
   </svg>
 )
@@ -453,8 +490,10 @@ const topStyles = cva(
         lg: 'h-9 px-3 text-base [&_svg]:size-4.5',
       },
       radius: { none: 'rounded-none', sm: 'rounded-sm', md: 'rounded-md', lg: 'rounded-lg', rounded: 'rounded-full' },
+      // in a column every item is full width, so the hover tints line up
+      orientation: { horizontal: null, vertical: 'flex w-full justify-start text-start' },
     },
-    defaultVariants: { size: 'md', radius: 'none' },
+    defaultVariants: { size: 'md', radius: 'none', orientation: 'horizontal' },
   }
 )
 
@@ -467,7 +506,10 @@ const panelStyles = cva(
     'fixed inset-auto m-0 max-w-[calc(100vw-16px)] overflow-visible p-2 data-switching:overflow-hidden',
     'border border-border bg-surface text-foreground-primary shadow-lg',
     'opacity-0 transition-[opacity,translate,display,overlay] transition-discrete duration-120 ease-[cubic-bezier(.2,.8,.2,1)]',
-    'open:opacity-100 open:duration-200 starting:open:opacity-0 motion-safe:starting:open:-translate-y-1.5',
+    'open:opacity-100 open:duration-200 starting:open:opacity-0',
+    // it arrives from its button: dropping 6px under a row, sliding 6px out from beside a column
+    'motion-safe:data-[orientation=horizontal]:starting:open:-translate-y-1.5',
+    'motion-safe:data-[orientation=vertical]:starting:open:-translate-x-1.5 motion-safe:rtl:data-[orientation=vertical]:starting:open:translate-x-1.5',
   ],
   {
     variants: {

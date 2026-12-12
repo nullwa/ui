@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, Boxes, CreditCard, FileText, GraduationCap, LifeBuoy, Newspaper, ShieldCheck, Workflow } from 'lucide-react'
+import { BarChart3, BookOpen, Boxes, CreditCard, FileText, FolderKanban, GraduationCap, House, Inbox, LifeBuoy, Newspaper, Settings, ShieldCheck, Users, Workflow } from 'lucide-react'
 import { defineStory } from '@/lib/story'
 import { NavigationMenu, type NavigationItem } from '@/core/ui/navigation-menu'
 
@@ -39,6 +39,7 @@ export const story = defineStory({
       'items': MAIN,
       'size': 'md',
       'radius': 'none',
+      'orientation': 'horizontal',
       'hover': true,
       'aria-label': 'Main',
     },
@@ -57,6 +58,44 @@ export const story = defineStory({
           Log in
         </a>
       </header>
+    ),
+    // `orientation='vertical'`: a column for a sidebar; panels open beside it and travel up and down between items
+    Vertical: () => (
+      <aside className='w-60 border border-border bg-surface p-2'>
+        <NavigationMenu
+          orientation='vertical'
+          aria-label='Workspace'
+          items={[
+            { value: 'home', label: 'Home', href: '#home', prefix: <House />, current: true },
+            { value: 'inbox', label: 'Inbox', href: '#inbox', prefix: <Inbox /> },
+            {
+              value: 'projects',
+              label: 'Projects',
+              prefix: <FolderKanban />,
+              items: [
+                { label: 'Website relaunch', href: '#relaunch', description: 'Due 20 December, 12 open tasks.' },
+                { label: 'Mobile app', href: '#mobile', description: 'In review, 4 open tasks.' },
+                { label: 'Brand refresh', href: '#brand', description: 'Planning, no tasks yet.' },
+              ],
+              footer: (
+                <a href='#projects' className='font-medium text-foreground-primary underline-offset-4 hover:underline'>
+                  All projects →
+                </a>
+              ),
+            },
+            {
+              value: 'team',
+              label: 'Team',
+              prefix: <Users />,
+              items: [
+                { label: 'Members', href: '#members', description: 'Invite people and set their roles.', prefix: <Users /> },
+                { label: 'Billing', href: '#billing', description: 'Seats, plan and invoices.', prefix: <CreditCard /> },
+              ],
+            },
+            { value: 'settings', label: 'Settings', href: '#settings', prefix: <Settings /> },
+          ]}
+        />
+      </aside>
     ),
     // `current` marks the page you are on; a button whose panel holds it is marked too
     Current: () => (
