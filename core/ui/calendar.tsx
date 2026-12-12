@@ -705,7 +705,7 @@ const day = cva(
     // the days around the month: there, but quiet
     'data-outside:not-data-selected:text-foreground-muted',
     'aria-[current=date]:font-semibold aria-[current=date]:after:absolute aria-[current=date]:after:bottom-[15%] aria-[current=date]:after:size-1 aria-[current=date]:after:rounded-full aria-[current=date]:after:bg-current',
-    'data-marked:before:absolute data-marked:before:top-[12%] data-marked:before:end-[12%] data-marked:before:size-1.5 data-marked:before:rounded-full data-marked:before:bg-brand data-selected:data-marked:before:bg-current',
+    'data-marked:before:absolute data-marked:before:top-[12%] data-marked:before:inset-e-[12%] data-marked:before:size-1.5 data-marked:before:rounded-full data-marked:before:bg-brand data-selected:data-marked:before:bg-current',
   ],
   {
     variants: {
