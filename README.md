@@ -44,6 +44,7 @@ Each component is a single file in [`core/ui`](core/ui). Copy the file and it wo
 | Popover         | A panel beside a button for links, settings or a short form, opened on a click.                            |
 | Table           | Sorts its own rows, selects them with select-all and shift-click, scrolls with a sticky header and column. |
 | Tabs            | Underline, segment and pill tabs, with a sliding indicator.                                                |
+| Toast           | Short messages in a corner of the window that stack, pause on hover and go away on their own.              |
 | Tooltip         | A short hint for any element, on hover or keyboard focus.                                                  |
 
 Every component takes the same props for its look, so they line up on a page:

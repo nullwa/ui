@@ -1,0 +1,258 @@
+---
+title: Toast
+description: A toast is a short message in a corner of the window, after something happened. It goes away on its own.
+icon: BellRing
+---
+
+import { story } from "@/components/stories/toast.story";
+import { Toaster } from "@/core/ui/toast";
+
+<Toaster />
+
+<story.WithControl />
+
+```tsx
+import { Toaster, toast, toastPromise, dismissToast } from "@/core/ui/toast";
+```
+
+## Overview
+
+A toast tells people that something happened: a file saved, an invite sent, a request failed. It appears in a corner of the window, doesn't move anything on the page, and goes away after a few seconds.
+
+Mount one `<Toaster />` near the root of the app, then call `toast()` from anywhere in client code.
+
+```tsx
+// app/layout.tsx
+<body>
+  {children}
+  <Toaster />
+</body>;
+
+// anywhere in client code
+toast("Changes saved", { state: "success" });
+```
+
+### When to use
+
+- Confirming an action whose result isn't visible on the page: "Invite sent".
+- A short-lived problem that doesn't block the page: "Couldn't save, retrying".
+- Offering a quick way back: "Conversation archived · Undo".
+
+### When not to use
+
+- **For a problem that needs fixing on the page.** Use an alert, next to the problem.
+- **For a question that needs an answer.** Use a modal.
+- **For anything people must read.** A toast can be missed: it goes away.
+
+## Anatomy
+
+| Part         | Option          | Notes                                                   |
+| ------------ | --------------- | ------------------------------------------------------- |
+| Toaster      | `<Toaster />`   | The region that holds the stacks. One per app.          |
+| Icon         | `state`, `icon` | Coloured by the state. None for `default`.              |
+| Title        | first argument  | The message, in a few words.                            |
+| Description  | `description`   | A second line, muted.                                   |
+| Action       | `action`        | One button, such as Undo.                               |
+| Close button | `dismissible`   | An ×. The Toaster's `closeButton` turns it off for all. |
+
+## Examples
+
+### Basic
+
+`<ToastTrigger>` shows a toast when its child is clicked, for content rendered on the server. It takes the same options as `toast()`, with the message as `title`.
+
+<story.WithExample.Basic />
+
+```tsx
+// client code
+toast("Changes saved", { description: "Your profile is up to date." });
+
+// content rendered on the server
+<ToastTrigger title="Changes saved" description="Your profile is up to date.">
+  <Button label="Save" />
+</ToastTrigger>;
+```
+
+### States
+
+`state` colours the icon. `error` is read out at once; the others when the screen reader is free. `loading` shows a spinner and stays until the toast is updated: try Loading, then Finish upload.
+
+<story.WithExample.States />
+
+### Variants
+
+`variant` follows Alert: `default` is a quiet card with the colour in the icon, `filled` a tint of the state, `outline` a border in it, and `solid` the colour itself, for the one message that can't be missed. Set it on the Toaster for every toast, or on one toast.
+
+<story.WithExample.Variants />
+
+### Updating a toast
+
+Calling `toast()` with the `id` of a toast that is showing changes it in place, and its time starts again.
+
+```tsx
+const id = toast("Uploading 3 files…", { state: "loading" });
+await upload(files);
+toast("3 files uploaded", { id, state: "success" });
+```
+
+### Promises
+
+`toastPromise` shows a loading toast while a promise runs, then turns it into a success or an error. It returns the promise.
+
+```tsx
+toastPromise(saveProject(), {
+  loading: "Saving…",
+  success: (project) => `${project.name} saved`,
+  error: "Couldn’t save",
+});
+```
+
+### Progress
+
+`progress` adds a bar along the bottom that shows the time left. It stops with the timer.
+
+<story.WithExample.Progress />
+
+### Action
+
+One button, such as Undo. A click runs `onClick` and closes the toast.
+
+<story.WithExample.Action />
+
+```tsx
+toast("Conversation archived", { action: { label: "Undo", onClick: restore } });
+```
+
+### Stacking
+
+Click a few times. The newest toast is in front, with up to two older ones peeking out behind it. Hovering the stack, or moving focus into it, fans it out and pauses every timer. Past `visible`, older toasts wait hidden.
+
+<story.WithExample.Stacking />
+
+### Expanded
+
+`expand` keeps the stack fanned out instead of folding it. Timers still run until it is hovered or focused.
+
+<story.WithExample.Expanded />
+
+### Positions
+
+The Toaster's `position` sets the corner; a toast can pick another with its own `position`. Each corner keeps a stack of its own.
+
+<story.WithExample.Positions />
+
+### Persistent
+
+`duration: Infinity` keeps a toast until it is closed.
+
+<story.WithExample.Persistent />
+
+### Sizes
+
+The Toaster's `size` sets the text, padding and width: 288, 320 and 384px. When a page needs more than one Toaster, give each an `id`, and pass it to `toast()` as `toaster`.
+
+<story.WithExample.Sizes />
+
+### Corner radius
+
+<story.WithExample.Radius />
+
+## Behavior
+
+| State               | What happens                                                                                                                                                   |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Entering            | Slides in from its edge over 400ms, on a curve that starts at once and lands softly. The ones behind move back.                                                |
+| Timer               | 5 seconds by default. Paused while the stack is hovered or focused, and while the tab is in the background.                                                    |
+| Hover, focus or tap | The stack fans out, each toast at its full height, 8px apart. On a touch screen a tap fans it out and a press elsewhere folds it.                              |
+| Swipe               | Toward the nearest side, or down (up for top stacks), it follows the pointer and fades; released past 60px or flicked, it flies off. The other way it resists. |
+| Closing             | Fades out in 200ms, sinking 8px toward its edge, and the others close the gap.                                                                                 |
+| Over a modal        | While a modal or drawer is open, the region moves into it: toasts show above it and can be clicked and focused. Escape on a toast closes only the toast.       |
+| Reduced motion      | Toasts only fade.                                                                                                                                              |
+
+## Accessibility
+
+| Key      | Action                                                         |
+| -------- | -------------------------------------------------------------- |
+| `F8`     | Moves focus to the newest toast. Change it with `hotkey`.      |
+| `Tab`    | Moves between toasts and their buttons.                        |
+| `Escape` | On a toast, closes it. Focus moves to the next one, then back. |
+
+- **Region.** The Toaster is a landmark named "Notifications (F8)", so screen-reader users can find it.
+- **Read out.** Each toast is a `status`, read when the screen reader is free; an `error` toast is an `alert`, read at once.
+- **Time.** Focus and hover pause the timer, so there's time to read and reach the action. Keep anything that must not be missed out of toasts.
+- **Swiping is extra.** Every toast that can be swiped away can also be closed with its × or Escape.
+
+## API
+
+### toast(title, options)
+
+Shows a toast and returns its id.
+
+| Option        | Type                                                                               | Default                     | Description                                              |
+| ------------- | ---------------------------------------------------------------------------------- | --------------------------- | -------------------------------------------------------- |
+| `id`          | `string`                                                                           | a new one                   | An id that is showing updates that toast.                |
+| `description` | `ReactNode`                                                                        | none                        | A second line.                                           |
+| `state`       | `'default' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error' \| 'loading'` | `'default'`                 | Colour, icon and how it is read out.                     |
+| `variant`     | `'default' \| 'filled' \| 'outline' \| 'solid'`                                    | the Toaster's               | Its look.                                                |
+| `icon`        | `ReactNode \| false`                                                               | the state's                 | Replaces the icon; `false` shows none.                   |
+| `duration`    | `number`                                                                           | the Toaster's               | Milliseconds; `Infinity` keeps it. Loading: Infinity.    |
+| `progress`    | `boolean`                                                                          | the Toaster's               | A bar showing the time left.                             |
+| `action`      | `{ label: string; onClick?: () => void }`                                          | none                        | One button that also closes the toast.                   |
+| `dismissible` | `boolean`                                                                          | `true`                      | `false` hides the ×, ignores Escape and can't be swiped. |
+| `position`    | `'top-left' \| 'top-center' \| 'top-right' \| 'bottom-…'`                          | the Toaster's               | Another corner for this toast.                           |
+| `toaster`     | `string`                                                                           | the Toaster without an `id` | Which Toaster shows it.                                  |
+| `onDismiss`   | `() => void`                                                                       | none                        | Called once it has closed, for any reason.               |
+
+`dismissToast(id?)` closes one toast, or all of them without an id.
+
+### toastPromise(promise, messages, options)
+
+Shows `messages.loading` until the promise settles, then `messages.success` or `messages.error`: each a node, or a function of the value or the error. Returns the promise.
+
+### Toaster
+
+| Prop          | Type                                            | Default           | Description                                         |
+| ------------- | ----------------------------------------------- | ----------------- | --------------------------------------------------- |
+| `id`          | `string`                                        | none              | Tells Toasters apart when there is more than one.   |
+| `position`    | `'top-left' \| … \| 'bottom-right'`             | `'bottom-right'`  | The corner toasts appear in.                        |
+| `duration`    | `number`                                        | `5000`            | How long a toast stays, in ms.                      |
+| `visible`     | `number`                                        | `3`               | How many toasts show in a stack.                    |
+| `expand`      | `boolean`                                       | `false`           | Keeps every stack fanned out.                       |
+| `variant`     | `'default' \| 'filled' \| 'outline' \| 'solid'` | `'default'`       | The toasts' look.                                   |
+| `size`        | `'sm' \| 'md' \| 'lg'`                          | `'md'`            | Text, padding and width.                            |
+| `radius`      | `'none' \| 'sm' \| 'md' \| 'lg'`                | `'none'`          | Corner radius.                                      |
+| `closeButton` | `boolean`                                       | `true`            | The × on each toast.                                |
+| `progress`    | `boolean`                                       | `false`           | A bar on each toast showing the time left.          |
+| `label`       | `string`                                        | `'Notifications'` | Names the region.                                   |
+| `hotkey`      | `string`                                        | `'F8'`            | Moves focus to the newest toast; `''` turns it off. |
+
+### ToastTrigger
+
+Every `toast()` option, plus `title` (the message), `children` (the element to click) and `className` (for the wrapper).
+
+## Design tokens
+
+| Token                      | Used for                                                         |
+| -------------------------- | ---------------------------------------------------------------- |
+| `--color-surface`          | The toast.                                                       |
+| `--color-border`           | Its edge and the action's.                                       |
+| `--color-foreground-muted` | The description and the close button.                            |
+| `--color-*-alt-foreground` | The icon of each state, and the title on `filled` and `outline`. |
+| `--color-*-alt`            | The `filled` tint.                                               |
+| `--color-*`                | The `outline` border, the `solid` fill and the progress bar.     |
+| `--shadow-lg`              | The toast's shadow.                                              |
+
+## Related
+
+<Cards>
+  <Card
+    title="Alert"
+    href="/base/alert"
+    description="A message inside the page, next to what it is about."
+  />
+  <Card
+    title="Modal"
+    href="/base/modal"
+    description="A window that waits for an answer."
+  />
+</Cards>
