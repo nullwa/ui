@@ -8,6 +8,8 @@ type ColorToken = {
   className: string
   on?: string
   kind?: 'text'
+  /** Backdrop for a text token, when the page background would hide it. */
+  bg?: string
 }
 
 const colorTokens: Record<string, ColorToken[]> = {
@@ -32,7 +34,7 @@ const colorTokens: Record<string, ColorToken[]> = {
   foreground: [
     { label: 'Primary', className: 'text-foreground-primary', kind: 'text' },
     { label: 'Muted', className: 'text-foreground-muted', kind: 'text' },
-    { label: 'Segment', className: 'text-foreground-segment', kind: 'text' },
+    { label: 'Segment', className: 'text-foreground-segment', kind: 'text', bg: 'bg-background-inverse' },
   ],
   brand: [
     { label: 'Brand', className: 'bg-brand', on: 'text-brand-foreground!' },
@@ -149,7 +151,7 @@ const TokenCard = ({ token }: { token: ColorToken }) => {
   return (
     <div className='overflow-hidden rounded-lg border border-border bg-surface'>
       {isText ?
-        <div className='flex h-20 items-center bg-background-main px-3'>
+        <div className={`${token.bg ?? 'bg-background-main'} flex h-20 items-center px-3`}>
           <span ref={ref} className={`${token.className} text-2xl font-semibold tracking-tight`}>
             Aa
           </span>
