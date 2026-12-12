@@ -332,7 +332,7 @@ const styles = cva(
   [
     // the dialog's own margin and size limits would centre it; it is pinned to its edge instead
     'fixed m-0 max-h-none max-w-none overflow-hidden border-border bg-surface p-0 text-foreground-primary shadow-xl outline-none',
-    'transition-[translate,opacity,display,overlay] transition-discrete duration-200 ease-[cubic-bezier(.4,0,1,1)] open:duration-300 open:ease-[cubic-bezier(.22,1,.36,1)]',
+    'transition-[translate,opacity,display,overlay] transition-discrete duration-200 ease-in open:duration-300 open:ease-[cubic-bezier(.22,1,.36,1)]',
     'motion-reduce:opacity-0 motion-reduce:open:opacity-100 motion-reduce:starting:open:opacity-0',
     'backdrop:bg-black/40 backdrop:opacity-0 backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-200',
     'open:backdrop:opacity-100 open:backdrop:duration-300 starting:open:backdrop:opacity-0 dark:backdrop:bg-black/60',
@@ -351,7 +351,7 @@ const styles = cva(
       // beside the page: a width, never wider than the window less a strip of page to click
       { side: ['left', 'right'], size: 'sm', class: 'w-80 max-w-[calc(100vw-3rem)]' },
       { side: ['left', 'right'], size: 'md', class: 'w-96 max-w-[calc(100vw-3rem)]' },
-      { side: ['left', 'right'], size: 'lg', class: 'w-[32rem] max-w-[calc(100vw-3rem)]' },
+      { side: ['left', 'right'], size: 'lg', class: 'w-lg max-w-[calc(100vw-3rem)]' },
       // above or below: as tall as its content, up to a share of the window
       { side: ['top', 'bottom'], size: 'sm', class: 'max-h-[40dvh]' },
       { side: ['top', 'bottom'], size: 'md', class: 'max-h-[60dvh]' },
