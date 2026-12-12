@@ -284,7 +284,7 @@ const styles = cva(
     'fixed inset-0 m-auto h-fit max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] overflow-hidden border border-border bg-surface p-0 text-foreground-primary shadow-xl outline-none',
     'opacity-0 open:opacity-100 starting:open:opacity-0',
     'motion-safe:translate-y-1 motion-safe:scale-[.98] motion-safe:open:translate-y-0 motion-safe:open:scale-100 motion-safe:starting:open:translate-y-2 motion-safe:starting:open:scale-[.96]',
-    'transition-[opacity,translate,scale,display,overlay] transition-discrete duration-120 ease-[cubic-bezier(.4,0,1,1)] open:duration-200 open:ease-[cubic-bezier(.22,1,.36,1)]',
+    'transition-[opacity,translate,scale,display,overlay] transition-discrete duration-120 ease-in open:duration-200 open:ease-[cubic-bezier(.22,1,.36,1)]',
     'backdrop:bg-black/40 backdrop:opacity-0 backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-120',
     'open:backdrop:opacity-100 open:backdrop:duration-200 starting:open:backdrop:opacity-0 dark:backdrop:bg-black/60',
   ],
