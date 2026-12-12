@@ -1,0 +1,144 @@
+---
+title: Skeleton
+description: Skeletons hold the place of content that is still loading, in the shape it will take.
+icon: SquareDashed
+---
+
+import { story } from "@/components/stories/skeleton.story";
+
+<story.WithControl />
+
+```tsx
+import { Skeleton } from "@/core/ui/skeleton";
+```
+
+## Overview
+
+A skeleton is a grey stand-in drawn where content will appear. Because it already has the content's shape and size, the page doesn't jump when the content arrives, and people can see what kind of thing is coming.
+
+There are three shapes: a block, lines of text, and a circle. Text lines are exactly one line-height tall, so a paragraph of skeleton lines is as tall as the paragraph. Circles match the Avatar sizes. Wrap real content and pass `loading` to get a stand-in of its exact size.
+
+### When to use
+
+- For content that loads in place and has a known shape: cards, lists, profile headers, table rows.
+- When loading takes more than a moment, roughly 300ms or more.
+
+### When not to use
+
+- **For an action the person started**, such as saving or sending. Use a loader in the button.
+- **When the shape is unknown.** A loader says "wait" without promising a layout it can't keep.
+- **For very short waits.** A skeleton that flashes for 100ms is worse than none.
+
+## Anatomy
+
+| Part   | Prop             | Notes                                                                  |
+| ------ | ---------------- | ---------------------------------------------------------------------- |
+| Block  | `shape='block'`  | Full width, 96px tall. Set both with `className`.                      |
+| Text   | `shape='text'`   | `lines` lines; with more than one, the last is 60% wide.               |
+| Circle | `shape='circle'` | Round, sized like an Avatar.                                           |
+| Fit    | `children`       | Takes the exact size of its children while `loading`, then shows them. |
+
+## Examples
+
+### Basic
+
+<story.WithExample.Basic />
+
+### Text
+
+<story.WithExample.Text />
+
+### Building a card
+
+Compose the shape of what's coming. Put `aria-busy` and a label on the region that is loading: the skeletons themselves are hidden from screen readers.
+
+<story.WithExample.Card />
+
+### A list
+
+<story.WithExample.List />
+
+### Shimmer
+
+`animation='shimmer'` sweeps a band of light across instead of fading. Every skeleton on the page moves in step, even ones that appear later.
+
+<story.WithExample.Shimmer />
+
+### Fitting content
+
+Wrap the real content. While `loading` is true, the skeleton takes its exact size, and the content stays in the layout without being seen, read or reachable by keyboard. Once `loading` is false, the content is shown as it is, with nothing around it.
+
+<story.WithExample.FitContent />
+
+```tsx
+<Skeleton loading={!user}>
+  <Button label="Follow" />
+</Skeleton>
+```
+
+### Sizes
+
+`sm`, `md` and `lg` size text lines for 12, 14 and 16px text, and circles like the Avatar sizes (28, 32 and 36px). Blocks are sized with `className`.
+
+<story.WithExample.Sizes />
+
+### Corner radius
+
+<story.WithExample.Radius />
+
+### Still
+
+<story.WithExample.Still />
+
+## Behavior
+
+| State          | What happens                                                                   |
+| -------------- | ------------------------------------------------------------------------------ |
+| `pulse`        | Fades to 45% and back over 2s.                                                 |
+| `shimmer`      | A band of light crosses from left to right every 1.8s.                         |
+| In step        | Animations are timed from the page's start, so every skeleton pulses together. |
+| Reduced motion | Skeletons stay still.                                                          |
+| Dark mode      | The grey and the shimmer's light are both toned for dark surfaces.             |
+
+## Accessibility
+
+- **Hidden.** Every skeleton has `aria-hidden='true'`. Screen readers skip the grey shapes.
+- **Busy region.** Put `aria-busy='true'` and an `aria-label` such as "Loading profile" on the container, and remove `aria-busy` once the content is in.
+- **Fitted content.** While `loading`, wrapped children are `inert`, so they can't be focused or clicked.
+- **Motion.** The animation stops for people who ask for reduced motion.
+
+## API
+
+| Prop        | Type                                          | Default   | Description                                                      |
+| ----------- | --------------------------------------------- | --------- | ---------------------------------------------------------------- |
+| `shape`     | `'block' \| 'text' \| 'circle'`               | `'block'` | The shape to draw.                                               |
+| `lines`     | `number`                                      | `1`       | How many lines a `text` skeleton draws.                          |
+| `size`      | `'sm' \| 'md' \| 'lg'`                        | `'md'`    | Text line height (12, 14, 16px text) or circle size.             |
+| `animation` | `'pulse' \| 'shimmer' \| 'none'`              | `'pulse'` | How it moves.                                                    |
+| `radius`    | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'` | `'none'`  | Corner radius. Circles are always round.                         |
+| `loading`   | `boolean`                                     | `true`    | With children: the skeleton while true, the children once false. |
+| `children`  | `ReactNode`                                   | none      | Real content to take the size of.                                |
+| `className` | `string`                                      | none      | Extra classes, such as a width or height.                        |
+
+Every other attribute goes to the outer element.
+
+## Design tokens
+
+| Token                      | Used for             |
+| -------------------------- | -------------------- |
+| `--color-surface-tertiary` | The skeleton's grey. |
+
+## Related
+
+<Cards>
+  <Card
+    title="Loader"
+    href="/base/loader"
+    description="For waits without a known shape, and actions in progress."
+  />
+  <Card
+    title="Avatar"
+    href="/base/avatar"
+    description="Circle skeletons share its sizes."
+  />
+</Cards>

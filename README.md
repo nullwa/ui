@@ -33,6 +33,7 @@ Each component is a single file in [`core/ui`](core/ui). Copy the file and it wo
 | File upload  | A file field like Input: a dropzone, previews, limits, uploads and retry.                                  |
 | Loader       | A small animated grid, or a label with the time taken so far.                                              |
 | Radio        | One choice from a set, as a list or as cards.                                                              |
+| Skeleton     | Grey stand-ins in the shape of loading content: blocks, text lines, circles, or the size of real content.  |
 | Select       | Select, combobox and menu in one: search, several choices, custom options.                                 |
 | Slider       | Progress bar, slider and range picker in one component.                                                    |
 | Switch       | An on/off setting that applies at once.                                                                    |
