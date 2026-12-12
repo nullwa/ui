@@ -9,6 +9,7 @@ export const story = defineStory({
     initial: {
       label: 'Check-in',
       description: 'Type it, or pick it from the calendar',
+      type: 'date',
       locale: 'en-US',
       required: false,
       disabled: false,
@@ -25,6 +26,17 @@ export const story = defineStory({
     Value: () => <DatePicker label='Due date' defaultValue='2026-12-31' description='Invoices are due by the end of the year' className='max-w-xs' />,
     // days outside `min` and `max` can't be picked, and typing one shows a message
     Limits: () => <DatePicker label='Delivery' min='2026-12-14' max='2027-01-15' defaultValue='2026-12-18' description='Between Dec 14 and Jan 15' className='max-w-xs' />,
+    // `type='time'` holds a time, '14:30': typed on any clock, or picked from a list every `timeStep` minutes
+    Time: () => <DatePicker type='time' label='Reminder' defaultValue='09:30' timeStep={15} description='Any minute can be typed' className='max-w-xs' />,
+    // `type='datetime'` holds both, '2026-12-31T14:30': a date and a time side by side, the calendar and the times together
+    DateTime: () => <DatePicker type='datetime' label='Meeting' defaultValue='2026-12-18T14:30' description='Pick a day, then a time' className='max-w-xs' />,
+    // limits take the type's format; a datetime's first and last day also limit the times
+    TimeLimits: () => (
+      <div className='flex w-full max-w-xs flex-col gap-4'>
+        <DatePicker type='time' label='Opening hours' min='09:00' max='17:30' description='9:00 AM to 5:30 PM' />
+        <DatePicker type='datetime' label='Pickup' min='2026-12-14T10:00' max='2026-12-24T16:00' description='From Dec 14, 10:00 AM, to Dec 24, 4:00 PM' />
+      </div>
+    ),
     // `mode='range'` picks an interval: the first pick is the start, the second the end, with the band following the pointer between them
     Range: () => <DatePicker mode='range' label='Stay' defaultValue={{ start: '2026-12-18', end: '2026-12-22' }} description='Check-in and check-out' className='max-w-sm' />,
     // a range takes the same limits; the end can't come before the start, typed or picked

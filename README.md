@@ -26,7 +26,7 @@ Each component is a single file in [`core/ui`](core/ui). Copy the file and it wo
 | Button group | Joins buttons into one control, and shares their size, state and variant.     |
 | Checkbox     | Animated tick and dash, an indeterminate state, and a card layout.            |
 | Input        | Prefix and suffix, number stepper, and the browser's own form validation.     |
-| Date picker  | One day or an interval: type it or pick it, with limits, locales and keys.   |
+| Date picker  | Date, time, datetime or a range: typed or picked, with limits and locales.   |
 | File upload  | A file field like Input: a dropzone, previews, limits, uploads and retry.     |
 | Loader       | A small animated grid, or a label with the time taken so far.                 |
 | Radio        | One choice from a set, as a list or as cards.                                 |
