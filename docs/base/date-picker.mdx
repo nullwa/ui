@@ -4,12 +4,12 @@ description: A date and time field built like Input, for a day, a time, both, or
 icon: CalendarDays
 ---
 
-import { story } from '@/components/stories/date-picker.story'
+import { story } from "@/components/stories/date-picker.story";
 
 <story.WithControl />
 
 ```tsx
-import { DatePicker } from '@/core/ui/date-picker'
+import { DatePicker } from "@/core/ui/date-picker";
 ```
 
 ## Overview
@@ -18,11 +18,11 @@ A date picker is built like an [Input](/base/input): a label, the field and a hi
 
 `type` sets what it holds, with the same values as the native inputs:
 
-| `type`     | Value                | Field                    | Picker                          |
-| ---------- | -------------------- | ------------------------ | ------------------------------- |
-| `date`     | `'2026-12-31'`       | MM/DD/YYYY               | A calendar.                     |
-| `time`     | `'14:30'`            | hh:mm AM                 | A list of times.                |
-| `datetime` | `'2026-12-31T14:30'` | MM/DD/YYYY and hh:mm AM  | A calendar with the times beside it. |
+| `type`     | Value                | Field                   | Picker                               |
+| ---------- | -------------------- | ----------------------- | ------------------------------------ |
+| `date`     | `'2026-12-31'`       | MM/DD/YYYY              | A calendar.                          |
+| `time`     | `'14:30'`            | hh:mm AM                | A list of times.                     |
+| `datetime` | `'2026-12-31T14:30'` | MM/DD/YYYY and hh:mm AM | A calendar with the times beside it. |
 
 With `mode='range'` it picks an interval of dates: two dates in one field, and two months side by side. Its value is `{ start, end }`.
 
@@ -43,16 +43,16 @@ Values are ISO strings. They pass from a server component and are sent with the 
 
 ## Anatomy
 
-| Part            | Prop          | Notes                                                                   |
-| --------------- | ------------- | ----------------------------------------------------------------------- |
-| Label           | `label`       | Above the field, with a red `*` when `required`.                        |
-| Field           | `placeholder` | A text field. The placeholder is the format: MM/DD/YYYY in `en-US`.     |
-| Calendar button |               | Opens the calendar. Its name says the chosen date.                      |
-| Description     | `description` | A muted hint under the field.                                           |
-| Message         | `error`       | Takes the hint's place while the date is wrong.                         |
-| Calendar        |               | The month and its arrows, six weeks of days, Today and Clear.           |
-| Times           | `timeStep`    | With `time` and `datetime`: a list every 30 minutes, then Now.          |
-| Range           | `mode`        | Two fields with a dash between, two months, a band from start to end.   |
+| Part            | Prop          | Notes                                                                 |
+| --------------- | ------------- | --------------------------------------------------------------------- |
+| Label           | `label`       | Above the field, with a red `*` when `required`.                      |
+| Field           | `placeholder` | A text field. The placeholder is the format: MM/DD/YYYY in `en-US`.   |
+| Calendar button |               | Opens the calendar. Its name says the chosen date.                    |
+| Description     | `description` | A muted hint under the field.                                         |
+| Message         | `error`       | Takes the hint's place while the date is wrong.                       |
+| Calendar        |               | The month and its arrows, six weeks of days, Today and Clear.         |
+| Times           | `timeStep`    | With `time` and `datetime`: a list every 30 minutes, then Now.        |
+| Range           | `mode`        | Two fields with a dash between, two months, a band from start to end. |
 
 ## Examples
 
@@ -64,6 +64,12 @@ Values are ISO strings. They pass from a server component and are sent with the 
 
 <story.WithExample.Value />
 
+### Jumping to a month or a year
+
+Click the month's title to see the year's twelve months, and the year above them to see twelve years at a time. Picking a year goes back to its months, and picking a month goes back to its days. A date of birth is three clicks away, with no paging through months.
+
+Escape goes back to the days. `min` and `max` dim the months and years outside them, and the arrows stop there.
+
 ### Time
 
 `type='time'` holds a time, such as `'14:30'`. The list shows one every `timeStep` minutes (30 by default), opens on the chosen time or the one nearest now, and picks with a click or Enter. Any minute can still be typed.
@@ -74,7 +80,7 @@ The field shows the locale's clock: 2:30 PM in `en-US`, 14:30 in `en-GB`. Typing
 
 ### Date and time
 
-`type='datetime'` holds both, such as `'2026-12-31T14:30'`. The field has a date part and a time part, and the picker puts the times beside the calendar. Picking a day moves focus to the times, and picking a time closes the picker. Alt+↓ in the time part opens the picker straight on the times.
+`type='datetime'` holds both, such as `'2026-12-31T14:30'`. The field has a date part and a time part, and the picker puts the times beside the calendar. Picking a day moves focus to the times, and picking a time closes the picker. When the time is already in, picking a day closes it at once. Alt+↓ in the time part opens the picker straight on the times.
 
 `onValueChange` runs once both the date and the time are in. Until then, the value is `null`.
 
@@ -156,21 +162,23 @@ The days and buttons take corners a step tighter than the field, and the calenda
 
 ## Behavior
 
-| Moment                 | What happens                                                                                      |
-| ---------------------- | ------------------------------------------------------------------------------------------------- |
-| Typing                 | Nothing changes until the field is left or Enter is pressed. The text is then read as a date.      |
+| Moment                 | What happens                                                                                        |
+| ---------------------- | --------------------------------------------------------------------------------------------------- |
+| Typing                 | Nothing changes until the field is left or Enter is pressed. The text is then read as a date.       |
 | Typed text             | Any separator works (12-31-2026, 12.31.26), and an ISO date always works. A two-digit year is 20xx. |
-| A date is read         | It becomes the value, and the field rewrites it in its format.                                    |
-| Not a date             | "Enter a date as MM/DD/YYYY." shows under the field once it's left, and the form won't submit.    |
-| Calendar opens         | It slides 4px toward the field and fades in, under the field, or above when there's no room.      |
-| Month changes          | The days slide in from the side the month came from.                                              |
-| Day picked             | The calendar closes, focus goes back to the button, and the field shows the date.                 |
-| Datetime: day picked   | Focus moves to the times, on the chosen time or the nearest one.                                  |
-| Time picked            | The picker closes. For a datetime without a date yet, focus moves to the calendar instead.        |
+| A date is read         | It becomes the value, and the field rewrites it in its format.                                      |
+| Not a date             | "Enter a date as MM/DD/YYYY." shows under the field once it's left, and the form won't submit.      |
+| Calendar opens         | It slides 4px toward the field and fades in, under the field, or above when there's no room.        |
+| Month changes          | The days slide in from the side the month came from.                                                |
+| Title clicked          | The year's months cover the days, on the month shown. The year above them opens twelve years.       |
+| Month or year picked   | A year opens its months; a month opens its days, on the same day of the month where it has one.     |
+| Day picked             | The calendar closes, focus goes back to the button, and the field shows the date.                   |
+| Datetime: day picked   | With a time already in, the picker closes. Without one, focus moves to the times.                   |
+| Time picked            | The picker closes. For a datetime without a date yet, focus moves to the calendar instead.          |
 | Range: start picked    | The calendar stays open and says "Pick the end date". The band follows the pointer or the keyboard. |
-| Range: end picked      | The calendar closes with both dates in the field.                                                 |
-| Click outside, Tab out | The calendar closes.                                                                              |
-| Reduced motion         | Everything happens at once.                                                                       |
+| Range: end picked      | The calendar closes with both dates in the field.                                                   |
+| Click outside, Tab out | The calendar closes.                                                                                |
+| Reduced motion         | Everything happens at once.                                                                         |
 
 ## Accessibility
 
@@ -179,63 +187,68 @@ The days and buttons take corners a step tighter than the field, and the calenda
 - **A range's fields** are named "Stay, start" and "Stay, end". The calendar's status line ("Pick the end date") is a polite live region, and the band's days have `aria-selected`.
 - **A datetime's fields** are named "Meeting, date" and "Meeting, time". The times are a `listbox` of `option`s, with `aria-selected` on the chosen one and `aria-disabled` outside the limits.
 - **The calendar** is a `dialog` named by the month, with a `grid` of days. Each day is named in full ("Thursday, December 31, 2026"), today has `aria-current='date'`, the picked day has `aria-selected`, and days out of range have `aria-disabled`. The month name is a polite live region.
+- **The months and the years** are `grid`s too. The title buttons are named "Choose month and year, December 2026" and "Choose year, 2026", and the year shown is a polite live region.
 - **Keyboard:**
 
-| Key                       | In the calendar                                    |
-| ------------------------- | -------------------------------------------------- |
-| ← → ↑ ↓                   | A day, or a week. ← and → swap on a right-to-left page. |
-| Home, End                 | The start or the end of the week.                  |
-| Page Up, Page Down        | The previous or next month.                        |
-| Shift + Page Up/Page Down | The previous or next year.                         |
-| Enter, Space              | Picks the day.                                     |
-| Escape                    | Closes, and focus goes back to the button.         |
-| Alt + ↓ (in the field)    | Opens the picker, on the times from a time part.  |
-| ↑ ↓ (in the times)        | The previous or next time.                         |
-| Page Up, Page Down (times) | An hour earlier or later.                         |
-| Home, End (times)         | The first or last time.                            |
+| Key                         | In the calendar                                                                                 |
+| --------------------------- | ----------------------------------------------------------------------------------------------- |
+| ← → ↑ ↓                     | A day, or a week. ← and → swap on a right-to-left page.                                         |
+| Home, End                   | The start or the end of the week.                                                               |
+| Page Up, Page Down          | The previous or next month.                                                                     |
+| Shift + Page Up/Page Down   | The previous or next year.                                                                      |
+| Enter, Space                | Picks the day.                                                                                  |
+| Escape                      | Closes, and focus goes back to the button. In the months or years, goes back to the days first. |
+| ← → ↑ ↓ (months, years)     | The next one, or the one above or below. Months run on into the next year.                      |
+| Page Up, Page Down (months) | The previous or next year; with Shift, ten years.                                               |
+| Page Up, Page Down (years)  | The previous or next twelve years.                                                              |
+| Home, End (months, years)   | The first or last of the grid.                                                                  |
+| Alt + ↓ (in the field)      | Opens the picker, on the times from a time part.                                                |
+| ↑ ↓ (in the times)          | The previous or next time.                                                                      |
+| Page Up, Page Down (times)  | An hour earlier or later.                                                                       |
+| Home, End (times)           | The first or last time.                                                                         |
 
 ## API
 
-| Prop            | Type                                                                  | Default       | Description                                                          |
-| --------------- | --------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------- |
-| `label`         | `string`                                                              | none          | Above the field. Without it, pass `aria-label` or `aria-labelledby`.  |
-| `description`   | `string`                                                              | none          | A hint under the field. An error takes its place.                    |
-| `error`         | `string`                                                              | none          | An error from outside, shown and announced at once.                  |
-| `placeholder`   | `string`                                                              | the format    | Shown while the field is empty.                                      |
-| `variant`       | `'outline' \| 'filled'`                                               | `'outline'`   | As on Input.                                                         |
-| `state`         | `'default' \| 'brand' \| 'error' \| 'success' \| 'warning' \| 'info'` | `'default'`   | Border, focus and picked-day colour.                                 |
-| `size`          | `'sm' \| 'md' \| 'lg'`                                                | `'md'`        | Field and calendar.                                                  |
-| `radius`        | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'`                         | `'none'`      | Corner radius.                                                       |
-| `id`            | `string`                                                              | generated     | The text field's id.                                                 |
-| `name`          | `string`                                                              | none          | Sends the date with the form, as `2026-12-31`. A range sends two.    |
-| `type`          | `'date' \| 'time' \| 'datetime'`                                      | `'date'`      | What it holds. A range is always of dates.                           |
-| `mode`          | `'single' \| 'range'`                                                 | `'single'`    | One value, or an interval of dates.                                  |
-| `timeStep`      | `number`                                                              | `30`          | Minutes between the times in the list.                               |
-| `value`         | `string \| null`, or `DateRange \| null` with `range`                 | none          | The date or the interval, controlled.                                |
-| `defaultValue`  | `string \| null`, or `DateRange \| null` with `range`                 | none          | The date or the interval to start with.                              |
-| `onValueChange` | `(value: string \| null) => void`, or `(value: DateRange) => void`     | none          | The new date (`null` when emptied), or the new interval.             |
-| `min`           | `string`                                                              | none          | The earliest value, in the type's format: `'09:00'`, `'2026-01-01T09:00'`. |
-| `max`           | `string`                                                              | none          | The latest value, in the type's format.                              |
-| `locale`        | `string`                                                              | `'en-US'`     | The field's format and the calendar's words.                         |
-| `weekStartsOn`  | `number`                                                              | the locale's  | The first column: 0 for Sunday, 1 for Monday.                        |
-| `required`      | `boolean`                                                             | `false`       | Blocks the form's submit until there's a date.                       |
-| `disabled`      | `boolean`                                                             | `false`       | Dims the field and ignores input.                                    |
-| `className`     | `string`                                                              | none          | Extra classes for the wrapper.                                       |
+| Prop            | Type                                                                  | Default      | Description                                                                |
+| --------------- | --------------------------------------------------------------------- | ------------ | -------------------------------------------------------------------------- |
+| `label`         | `string`                                                              | none         | Above the field. Without it, pass `aria-label` or `aria-labelledby`.       |
+| `description`   | `string`                                                              | none         | A hint under the field. An error takes its place.                          |
+| `error`         | `string`                                                              | none         | An error from outside, shown and announced at once.                        |
+| `placeholder`   | `string`                                                              | the format   | Shown while the field is empty.                                            |
+| `variant`       | `'outline' \| 'filled'`                                               | `'outline'`  | As on Input.                                                               |
+| `state`         | `'default' \| 'brand' \| 'error' \| 'success' \| 'warning' \| 'info'` | `'default'`  | Border, focus and picked-day colour.                                       |
+| `size`          | `'sm' \| 'md' \| 'lg'`                                                | `'md'`       | Field and calendar.                                                        |
+| `radius`        | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'`                         | `'none'`     | Corner radius.                                                             |
+| `id`            | `string`                                                              | generated    | The text field's id.                                                       |
+| `name`          | `string`                                                              | none         | Sends the date with the form, as `2026-12-31`. A range sends two.          |
+| `type`          | `'date' \| 'time' \| 'datetime'`                                      | `'date'`     | What it holds. A range is always of dates.                                 |
+| `mode`          | `'single' \| 'range'`                                                 | `'single'`   | One value, or an interval of dates.                                        |
+| `timeStep`      | `number`                                                              | `30`         | Minutes between the times in the list.                                     |
+| `value`         | `string \| null`, or `DateRange \| null` with `range`                 | none         | The date or the interval, controlled.                                      |
+| `defaultValue`  | `string \| null`, or `DateRange \| null` with `range`                 | none         | The date or the interval to start with.                                    |
+| `onValueChange` | `(value: string \| null) => void`, or `(value: DateRange) => void`    | none         | The new date (`null` when emptied), or the new interval.                   |
+| `min`           | `string`                                                              | none         | The earliest value, in the type's format: `'09:00'`, `'2026-01-01T09:00'`. |
+| `max`           | `string`                                                              | none         | The latest value, in the type's format.                                    |
+| `locale`        | `string`                                                              | `'en-US'`    | The field's format and the calendar's words.                               |
+| `weekStartsOn`  | `number`                                                              | the locale's | The first column: 0 for Sunday, 1 for Monday.                              |
+| `required`      | `boolean`                                                             | `false`      | Blocks the form's submit until there's a date.                             |
+| `disabled`      | `boolean`                                                             | `false`      | Dims the field and ignores input.                                          |
+| `className`     | `string`                                                              | none         | Extra classes for the wrapper.                                             |
 
 ## Design tokens
 
-| Token                          | Used for                                                    |
-| ------------------------------ | ----------------------------------------------------------- |
-| `--color-field-background`     | The `outline` field.                                        |
-| `--color-surface-secondary`    | The `filled` field, and a day under the pointer.            |
-| `--color-separator-tertiary`   | The field's border at rest.                                 |
-| `--color-surface`              | The calendar.                                               |
-| `--color-border`               | The calendar's border and the line above Today and Clear.   |
-| `--color-eclipse`, `--color-snow` | The picked day, with the default state.                  |
-| `--color-<state>`              | The border on focus, and the picked day or time (a range's ends). |
-| `--color-<state>-alt`          | The band between a range's ends. The default state uses `--color-eclipse` at 8%. |
-| `--color-foreground-muted`     | Weekday names and the days of the months around.            |
-| `--color-error-alt-foreground` | The message.                                                |
+| Token                             | Used for                                                                         |
+| --------------------------------- | -------------------------------------------------------------------------------- |
+| `--color-field-background`        | The `outline` field.                                                             |
+| `--color-surface-secondary`       | The `filled` field, and a day under the pointer.                                 |
+| `--color-separator-tertiary`      | The field's border at rest.                                                      |
+| `--color-surface`                 | The calendar.                                                                    |
+| `--color-border`                  | The calendar's border and the line above Today and Clear.                        |
+| `--color-eclipse`, `--color-snow` | The picked day, with the default state.                                          |
+| `--color-<state>`                 | The border on focus, and the picked day or time (a range's ends).                |
+| `--color-<state>-alt`             | The band between a range's ends. The default state uses `--color-eclipse` at 8%. |
+| `--color-foreground-muted`        | Weekday names and the days of the months around.                                 |
+| `--color-error-alt-foreground`    | The message.                                                                     |
 
 ## FAQ
 
@@ -250,6 +263,14 @@ Use `mode='range'`. Its value is `DateRange`, `{ start: string | null; end: stri
 ## Related
 
 <Cards>
-  <Card title='Input' href='/base/input' description='The same label, sizes, focus ring and validation.' />
-  <Card title='Select' href='/base/select' description='The same popover, for picking from a list.' />
+  <Card
+    title="Input"
+    href="/base/input"
+    description="The same label, sizes, focus ring and validation."
+  />
+  <Card
+    title="Select"
+    href="/base/select"
+    description="The same popover, for picking from a list."
+  />
 </Cards>

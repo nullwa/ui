@@ -279,9 +279,14 @@ const DatePicker: FC<Props> = (props) => {
   // the day under the pointer, while a range's end is being picked
   const [hovered, setHovered] = useState<string | null>(null)
   // where focus goes after the next render: a day, a time, or nowhere (a month arrow keeps it)
-  const focusTarget = useRef<'day' | 'time' | null>(null)
+  // what the calendar shows: the days, a year's months, or a page of twelve years
+  const [level, setLevel] = useState<'days' | 'months' | 'years'>('days')
+  // the year the months show, and where the keyboard is in the months (0–11) or the years (a year)
+  const [panelYear, setPanelYear] = useState(0)
+  const [panelFocus, setPanelFocus] = useState(0)
+  const focusTarget = useRef<'day' | 'time' | 'cell' | null>(null)
   const [focusTick, setFocusTick] = useState(0)
-  const focusNext = (target: 'day' | 'time') => {
+  const focusNext = (target: 'day' | 'time' | 'cell') => {
     focusTarget.current = target
     setFocusTick((n) => n + 1)
   }
@@ -314,6 +319,7 @@ const DatePicker: FC<Props> = (props) => {
       setView(monthOf(at))
       setDirection(0)
       setHovered(null)
+      setLevel('days')
     }
     if (hasTime) setFocusedTime(nearest(slots, timeValue ?? nowTime()))
     focusNext(kind === 'time' || (kind === 'datetime' && from === 1) ? 'time' : 'day')
@@ -346,13 +352,91 @@ const DatePicker: FC<Props> = (props) => {
     setFocused(addMonths(focused, by))
   }
 
+  // ─── months and years: the title opens a year's months, and the year opens a page of twelve years ────
+  const monthOk = (y: number, m: number) => {
+    const start = `${y}-${pad(m + 1)}-01`
+    return (!minDate || addDays(addMonths(start, 1), -1) >= minDate) && (!maxDate || start <= maxDate)
+  }
+  const yearOk = (y: number) => (!minDate || `${y}-12-31` >= minDate) && (!maxDate || `${y}-01-01` <= maxDate)
+  const yearOf = (iso: string) => Number(iso.slice(0, 4))
+  const minYear = minDate ? yearOf(minDate) : -Infinity
+  const maxYear = maxDate ? yearOf(maxDate) : Infinity
+
+  const openMonths = (month: string) => {
+    setPanelYear(yearOf(month))
+    setPanelFocus(Number(month.slice(5, 7)) - 1)
+    setLevel('months')
+    focusNext('cell')
+  }
+  const openYears = () => {
+    setPanelFocus(panelYear)
+    setLevel('years')
+    focusNext('cell')
+  }
+  const backToDays = () => {
+    setLevel('days')
+    focusNext('day')
+  }
+
+  // the month picked becomes the first month shown; the keyboard's day keeps its date where the month has it
+  const chooseMonth = (m: number) => {
+    if (!monthOk(panelYear, m)) return
+    const start = `${panelYear}-${pad(m + 1)}-01`
+    const length = Number(addDays(addMonths(start, 1), -1).slice(8))
+    const to = clampISO(`${start.slice(0, 8)}${pad(Math.min(Number(focused.slice(8)), length))}`, minDate, maxDate)
+    setDirection(Math.sign(start.localeCompare(view)))
+    setView(start)
+    setFocused(to)
+    backToDays()
+  }
+  const chooseYear = (y: number) => {
+    if (!yearOk(y)) return
+    setPanelYear(y)
+    setPanelFocus(Number(view.slice(5, 7)) - 1)
+    setLevel('months')
+    focusNext('cell')
+  }
+
+  const handlePanelKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const rtl = root.current && getComputedStyle(root.current).direction === 'rtl'
+    const steps: Record<string, number> = { ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1, ArrowUp: -3, ArrowDown: 3 }
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      return level === 'months' ? chooseMonth(panelFocus) : chooseYear(panelFocus)
+    }
+    if (level === 'months') {
+      // past December runs on into the next year, before January into the last
+      let at = panelYear * 12 + panelFocus
+      if (e.key in steps) at += steps[e.key]
+      else if (e.key === 'Home') at = panelYear * 12
+      else if (e.key === 'End') at = panelYear * 12 + 11
+      else if (e.key === 'PageUp' || e.key === 'PageDown') at += (e.key === 'PageUp' ? -12 : 12) * (e.shiftKey ? 10 : 1)
+      else return
+      e.preventDefault()
+      setPanelYear(Math.floor(at / 12))
+      setPanelFocus(((at % 12) + 12) % 12)
+    } else {
+      const page = pageOf(panelFocus)
+      let y = panelFocus
+      if (e.key in steps) y += steps[e.key]
+      else if (e.key === 'Home') y = page
+      else if (e.key === 'End') y = page + 11
+      else if (e.key === 'PageUp' || e.key === 'PageDown') y += e.key === 'PageUp' ? -12 : 12
+      else return
+      e.preventDefault()
+      setPanelFocus(y)
+    }
+    focusNext('cell')
+  }
+
   const chooseDay = (iso: string) => {
     if (!dayOk(iso)) return
     setMessages([])
     if (kind === 'datetime') {
-      // the date, then on to its time
       commit([iso, second])
-      setFocusedTime(nearest(slots, second ?? focusedTime))
+      // with a time already in, the pick is done; without one, on to the times
+      if (second) return close(true)
+      setFocusedTime(nearest(slots, focusedTime))
       return focusNext('time')
     }
     if (!isRange) {
@@ -469,10 +553,13 @@ const DatePicker: FC<Props> = (props) => {
     const target = focusTarget.current
     if (!open || !target) return
     focusTarget.current = null
-    const el = target === 'day' ? pop.current?.querySelector<HTMLElement>(`[data-date="${focused}"]`) : listRef.current?.querySelector<HTMLElement>(`[data-time="${focusedTime}"]`)
+    const el =
+      target === 'day' ? pop.current?.querySelector<HTMLElement>(`[data-date="${focused}"]`)
+      : target === 'cell' ? pop.current?.querySelector<HTMLElement>('[data-cell][tabindex="0"]')
+      : listRef.current?.querySelector<HTMLElement>(`[data-time="${focusedTime}"]`)
     el?.focus({ preventScroll: true })
     if (target === 'time') el?.scrollIntoView({ block: 'nearest' })
-  }, [open, focused, focusedTime, focusTick])
+  }, [open, focused, focusedTime, focusTick, level, panelYear, panelFocus])
 
   // while open: follow scrolling and resizing; a press outside closes it
   useEffect(() => {
@@ -660,6 +747,8 @@ const DatePicker: FC<Props> = (props) => {
           if (e.key !== 'Escape') return
           e.preventDefault()
           e.stopPropagation()
+          // in the months or the years, Escape goes back to the days first
+          if (level !== 'days') return backToDays()
           close(true)
         }}
         // Tab out of the picker closes it
@@ -672,90 +761,187 @@ const DatePicker: FC<Props> = (props) => {
           <>
             <div className={tm('flex', isRange ? 'flex-col gap-4 sm:flex-row' : 'gap-3')}>
               {hasDate && (
-                <div onKeyDown={handleGridKeyDown} onPointerLeave={() => setHovered(null)} className={tm('flex flex-col', isRange && 'gap-4 sm:flex-row')}>
-                  {shown.map((month, k) => {
-                    const weeks = weeksOf(month, firstDay)
-                    return (
-                      <div key={k} className='flex flex-col'>
-                        <div className='flex items-center justify-between gap-2 pb-2'>
-                          {/* the arrows sit on the outer edges: ‹ on the first month, › on the last */}
-                          {k === 0 ?
-                            <button type='button' aria-label='Previous month' disabled={!!minDate && addMonths(view, -1) < monthOf(minDate)} onClick={() => shift(-1)} className={tm(NAV, part.nav, corner({ radius }))}>
-                              <ChevronIcon flip />
+                <div className='relative'>
+                  <div
+                    onKeyDown={handleGridKeyDown}
+                    onPointerLeave={() => setHovered(null)}
+                    // the months and years lie over the days, which keep the picker's size
+                    inert={level !== 'days'}
+                    className={tm('flex flex-col', isRange && 'gap-4 sm:flex-row', level !== 'days' && 'invisible')}>
+                    {shown.map((month, k) => {
+                      const weeks = weeksOf(month, firstDay)
+                      return (
+                        <div key={k} className='flex flex-col'>
+                          <div className='flex items-center justify-between gap-2 pb-2'>
+                            {/* the arrows sit on the outer edges: ‹ on the first month, › on the last */}
+                            {k === 0 ?
+                              <button type='button' aria-label='Previous month' disabled={!!minDate && addMonths(view, -1) < monthOf(minDate)} onClick={() => shift(-1)} className={tm(NAV, part.nav, corner({ radius }))}>
+                                <ChevronIcon flip />
+                              </button>
+                            : <span aria-hidden='true' className={part.nav} />}
+                            {/* the title opens the months, to jump far without clicking through them */}
+                            <button type='button' aria-label={`Choose month and year, ${fmt.title(month)}`} onClick={() => openMonths(month)} className={tm(TITLE_BUTTON, part.navHeight, part.title, corner({ radius }))}>
+                              <span id={titleId(k)} aria-live='polite' className='first-letter:uppercase'>
+                                {fmt.title(month)}
+                              </span>
+                              <span className='rotate-90 opacity-60 [&_svg]:size-3'>
+                                <ChevronIcon />
+                              </span>
                             </button>
-                          : <span aria-hidden='true' className={part.nav} />}
-                          <div id={titleId(k)} aria-live='polite' className={tm('font-medium text-foreground-primary first-letter:uppercase', part.title)}>
-                            {fmt.title(month)}
+                            {k === months - 1 ?
+                              <button type='button' aria-label='Next month' disabled={!!maxDate && addMonths(view, months) > monthOf(maxDate)} onClick={() => shift(1)} className={tm(NAV, part.nav, corner({ radius }))}>
+                                <ChevronIcon />
+                              </button>
+                            : <span aria-hidden='true' className={part.nav} />}
                           </div>
-                          {k === months - 1 ?
-                            <button type='button' aria-label='Next month' disabled={!!maxDate && addMonths(view, months) > monthOf(maxDate)} onClick={() => shift(1)} className={tm(NAV, part.nav, corner({ radius }))}>
+
+                          <div role='grid' aria-labelledby={titleId(k)} aria-multiselectable={isRange || undefined} className='flex flex-col gap-0.5'>
+                            <div role='row' className='grid grid-cols-7 gap-0.5'>
+                              {weeks[0].map((d) => (
+                                <div key={d} role='columnheader' aria-label={fmt.weekdayLong(d)} className={tm('flex items-center justify-center text-foreground-muted', part.weekday)}>
+                                  {fmt.weekdayShort(d)}
+                                </div>
+                              ))}
+                            </div>
+
+                            {/* the key remounts the weeks with each move, so they slide in from the side the months came from */}
+                            <div
+                              key={month}
+                              role='rowgroup'
+                              className={tm(
+                                'flex flex-col gap-0.5 motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:ease-out',
+                                direction > 0 && 'motion-safe:starting:translate-x-2 motion-safe:starting:opacity-0',
+                                direction < 0 && 'motion-safe:starting:-translate-x-2 motion-safe:starting:opacity-0'
+                              )}>
+                              {weeks.map((week) => (
+                                // a range's band runs on unbroken: no gap between its days
+                                <div key={week[0]} role='row' className={tm('grid grid-cols-7', isRange ? 'gap-x-0' : 'gap-0.5')}>
+                                  {week.map((d) => {
+                                    const outside = monthOf(d) !== month
+                                    // two months side by side: the days around each are left out, so no day shows twice
+                                    if (outside && isRange) return <div key={d} role='gridcell' />
+                                    const ends = isRange ? d === first || d === tail : d === dateValue
+                                    const band = !!(isRange && first && tail && d > first && d < tail)
+                                    const joined = !!(isRange && first && tail && tail > first)
+                                    return (
+                                      <div key={d} role='gridcell' aria-selected={isRange ? d === first || d === second || band : ends}>
+                                        <button
+                                          type='button'
+                                          data-date={d}
+                                          data-outside={outside || undefined}
+                                          data-selected={ends || undefined}
+                                          data-in-range={band || undefined}
+                                          tabIndex={d === focused ? 0 : -1}
+                                          aria-label={fmt.full(d)}
+                                          aria-current={d === today ? 'date' : undefined}
+                                          aria-disabled={!dayOk(d) || undefined}
+                                          onClick={() => chooseDay(d)}
+                                          onFocus={() => d !== focused && setFocused(d)}
+                                          onPointerEnter={() => isRange && picking === 1 && setHovered(d)}
+                                          className={tm(
+                                            day({ state, size, radius }),
+                                            // the band's ends join it: square on the inside
+                                            joined && band && 'rounded-none',
+                                            joined && d === first && 'rounded-e-none',
+                                            joined && d === tail && 'rounded-s-none'
+                                          )}>
+                                          {Number(d.slice(8))}
+                                        </button>
+                                      </div>
+                                    )
+                                  })}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+
+                  {level !== 'days' && (
+                    <div onKeyDown={handlePanelKeyDown} className='absolute inset-0 flex flex-col'>
+                      <div className='flex items-center justify-between gap-2 pb-2'>
+                        <button
+                          type='button'
+                          aria-label={level === 'months' ? 'Previous year' : 'Previous years'}
+                          disabled={level === 'months' ? panelYear - 1 < minYear : pageOf(panelFocus) - 1 < minYear}
+                          onClick={() => (level === 'months' ? setPanelYear(panelYear - 1) : setPanelFocus(panelFocus - 12))}
+                          className={tm(NAV, part.nav, corner({ radius }))}>
+                          <ChevronIcon flip />
+                        </button>
+                        {level === 'months' ?
+                          <button type='button' aria-label={`Choose year, ${panelYear}`} onClick={openYears} className={tm(TITLE_BUTTON, part.navHeight, part.title, corner({ radius }))}>
+                            <span aria-live='polite'>{fmt.year(panelYear)}</span>
+                            <span className='rotate-90 opacity-60 [&_svg]:size-3'>
                               <ChevronIcon />
-                            </button>
-                          : <span aria-hidden='true' className={part.nav} />}
-                        </div>
-
-                        <div role='grid' aria-labelledby={titleId(k)} aria-multiselectable={isRange || undefined} className='flex flex-col gap-0.5'>
-                          <div role='row' className='grid grid-cols-7 gap-0.5'>
-                            {weeks[0].map((d) => (
-                              <div key={d} role='columnheader' aria-label={fmt.weekdayLong(d)} className={tm('flex items-center justify-center text-foreground-muted', part.weekday)}>
-                                {fmt.weekdayShort(d)}
-                              </div>
-                            ))}
-                          </div>
-
-                          {/* the key remounts the weeks with each move, so they slide in from the side the months came from */}
-                          <div
-                            key={month}
-                            role='rowgroup'
-                            className={tm(
-                              'flex flex-col gap-0.5 motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:ease-out',
-                              direction > 0 && 'motion-safe:starting:translate-x-2 motion-safe:starting:opacity-0',
-                              direction < 0 && 'motion-safe:starting:-translate-x-2 motion-safe:starting:opacity-0'
-                            )}>
-                            {weeks.map((week) => (
-                              // a range's band runs on unbroken: no gap between its days
-                              <div key={week[0]} role='row' className={tm('grid grid-cols-7', isRange ? 'gap-x-0' : 'gap-0.5')}>
-                                {week.map((d) => {
-                                  const outside = monthOf(d) !== month
-                                  // two months side by side: the days around each are left out, so no day shows twice
-                                  if (outside && isRange) return <div key={d} role='gridcell' />
-                                  const ends = isRange ? d === first || d === tail : d === dateValue
-                                  const band = !!(isRange && first && tail && d > first && d < tail)
-                                  const joined = !!(isRange && first && tail && tail > first)
-                                  return (
-                                    <div key={d} role='gridcell' aria-selected={isRange ? d === first || d === second || band : ends}>
-                                      <button
-                                        type='button'
-                                        data-date={d}
-                                        data-outside={outside || undefined}
-                                        data-selected={ends || undefined}
-                                        data-in-range={band || undefined}
-                                        tabIndex={d === focused ? 0 : -1}
-                                        aria-label={fmt.full(d)}
-                                        aria-current={d === today ? 'date' : undefined}
-                                        aria-disabled={!dayOk(d) || undefined}
-                                        onClick={() => chooseDay(d)}
-                                        onFocus={() => d !== focused && setFocused(d)}
-                                        onPointerEnter={() => isRange && picking === 1 && setHovered(d)}
-                                        className={tm(
-                                          day({ state, size, radius }),
-                                          // the band's ends join it: square on the inside
-                                          joined && band && 'rounded-none',
-                                          joined && d === first && 'rounded-e-none',
-                                          joined && d === tail && 'rounded-s-none'
-                                        )}>
-                                        {Number(d.slice(8))}
-                                      </button>
-                                    </div>
-                                  )
-                                })}
-                              </div>
-                            ))}
-                          </div>
-                        </div>
+                            </span>
+                          </button>
+                        : <span aria-live='polite' className={tm('flex items-center font-medium text-foreground-primary tabular-nums', part.navHeight, part.title)}>
+                            {fmt.year(pageOf(panelFocus))} – {fmt.year(pageOf(panelFocus) + 11)}
+                          </span>
+                        }
+                        <button
+                          type='button'
+                          aria-label={level === 'months' ? 'Next year' : 'Next years'}
+                          disabled={level === 'months' ? panelYear + 1 > maxYear : pageOf(panelFocus) + 12 > maxYear}
+                          onClick={() => (level === 'months' ? setPanelYear(panelYear + 1) : setPanelFocus(panelFocus + 12))}
+                          className={tm(NAV, part.nav, corner({ radius }))}>
+                          <ChevronIcon />
+                        </button>
                       </div>
-                    )
-                  })}
+
+                      <div role='grid' aria-label={level === 'months' ? `Months, ${panelYear}` : 'Years'} className='grid flex-1 grid-rows-4 gap-1'>
+                        {[0, 1, 2, 3].map((r) => (
+                          <div key={r} role='row' className='grid grid-cols-3 gap-1'>
+                            {[0, 1, 2].map((c) => {
+                              const i = r * 3 + c
+                              const picked = dateValue ?? first
+                              if (level === 'months') {
+                                const iso = `${panelYear}-${pad(i + 1)}-01`
+                                const isPicked = !!picked && monthOf(picked) === iso
+                                return (
+                                  <div key={i} role='gridcell' aria-selected={isPicked} className='flex items-center'>
+                                    <button
+                                      type='button'
+                                      data-cell
+                                      data-selected={isPicked || undefined}
+                                      tabIndex={i === panelFocus ? 0 : -1}
+                                      aria-label={fmt.title(iso)}
+                                      aria-current={!!today && monthOf(today) === iso ? 'date' : undefined}
+                                      aria-disabled={!monthOk(panelYear, i) || undefined}
+                                      onClick={() => chooseMonth(i)}
+                                      onFocus={() => i !== panelFocus && setPanelFocus(i)}
+                                      className={pick({ state, size, radius })}>
+                                      {fmt.monthShort(iso)}
+                                    </button>
+                                  </div>
+                                )
+                              }
+                              const y = pageOf(panelFocus) + i
+                              const isPicked = !!picked && yearOf(picked) === y
+                              return (
+                                <div key={i} role='gridcell' aria-selected={isPicked} className='flex items-center'>
+                                  <button
+                                    type='button'
+                                    data-cell
+                                    data-selected={isPicked || undefined}
+                                    tabIndex={y === panelFocus ? 0 : -1}
+                                    aria-current={!!today && yearOf(today) === y ? 'date' : undefined}
+                                    aria-disabled={!yearOk(y) || undefined}
+                                    onClick={() => chooseYear(y)}
+                                    onFocus={() => y !== panelFocus && setPanelFocus(y)}
+                                    className={pick({ state, size, radius })}>
+                                    {fmt.year(y)}
+                                  </button>
+                                </div>
+                              )
+                            })}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -921,6 +1107,8 @@ const GHOST = [
 const TRIGGER = tm('flex shrink-0 items-center justify-center', GHOST, 'focus-visible:outline-offset-0')
 const NAV = tm('flex shrink-0 items-center justify-center', GHOST)
 const TEXT_BUTTON = tm('inline-flex items-center font-medium', GHOST, 'text-foreground-primary')
+/** the month title, and the year above the months: a quiet button that opens the next level up */
+const TITLE_BUTTON = tm('inline-flex items-center gap-1 px-2 font-medium', GHOST, 'text-foreground-primary')
 
 /** a picked day or time, filled in the state colour; a range's days between, tinted */
 const FILL = {
@@ -976,6 +1164,8 @@ const nowTime = () => {
   return `${pad(n.getHours())}:${pad(n.getMinutes())}`
 }
 const monthOf = (iso: string) => `${iso.slice(0, 7)}-01`
+/** the first year of the page of twelve that holds `y`: 2016–2027, 2028–2039… */
+const pageOf = (y: number) => Math.floor(y / 12) * 12
 /** six weeks from the first column on or before the 1st, so the calendar's height never jumps */
 const weeksOf = (month: string, firstDay: number) => {
   const from = addDays(month, -((weekday(month) - firstDay + 7) % 7))
@@ -1077,6 +1267,8 @@ function formats(locale: string) {
     long: at({ dateStyle: 'long' }),
     full: at({ weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
     title: at({ month: 'long', year: 'numeric' }),
+    monthShort: at({ month: 'short' }),
+    year: (y: number) => plain(new Intl.DateTimeFormat(locale, { year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, 6, 1)))),
     weekdayShort: at({ weekday: 'short' }),
     weekdayLong: at({ weekday: 'long' }),
     weekStart: firstDayOf(locale),
@@ -1201,6 +1393,16 @@ const day = cva(
     defaultVariants: { state: 'default', size: 'md', radius: 'none' },
   }
 )
+
+/** a month or a year in their grids: three across, as tall as a day, centred in the space the days leave */
+const pick = cva([...CELL, 'w-full aria-[current=date]:font-semibold'], {
+  variants: {
+    state: FILL,
+    size: { sm: 'h-7 text-sm', md: 'h-8 text-sm', lg: 'h-9 text-base' },
+    radius: { none: 'rounded-none', sm: 'rounded-xs', md: 'rounded-sm', lg: 'rounded-md', rounded: 'rounded-full' },
+  },
+  defaultVariants: { state: 'default', size: 'md', radius: 'none' },
+})
 
 /** one time in the list: a row as tall as a day, filled like one when picked */
 const slot = cva([...CELL, 'w-full shrink-0 px-2'], {

@@ -1,0 +1,224 @@
+---
+title: Calendar
+description: A calendar on the page, for picking one day, a range or several days, or for showing which days have something on.
+icon: Calendar
+---
+
+import { story } from "@/components/stories/calendar.story";
+
+<story.WithControl />
+
+```tsx
+import { Calendar } from "@/core/ui/calendar";
+```
+
+## Overview
+
+A calendar shows a month of days to pick from, always visible, with no field around it. Use it where choosing the day is the main task, such as booking a stay or choosing delivery days, or to show which days have events.
+
+`mode` sets what it picks: one day, an interval, or any number of days. Values are ISO dates (`'2026-12-31'`), so they pass from a server component and send as is with a form.
+
+### When to use
+
+- When the day is the main choice on the screen: a booking page, a delivery step.
+- To pick several days, or a range, and see them all at once.
+- To show which days are free, booked or have events.
+
+### When not to use
+
+- **In a form with other fields.** Use [Date picker](/base/date-picker): it can be typed, and takes less room.
+- **For a date far away**, such as a date of birth. Typing is faster; use Date picker.
+- **For a time.** Use Date picker with `type='time'`.
+
+## Anatomy
+
+| Part         | Notes                                                                                         |
+| ------------ | --------------------------------------------------------------------------------------------- |
+| Month arrows | The previous and next month, on the outer edges.                                              |
+| Title        | The month and year. Click it to pick a month, then a year.                                    |
+| Weekdays     | The day names, starting on the locale's first day, or `weekStartsOn`.                         |
+| Days         | Six weeks, so the height never changes. Today has a dot under it.                             |
+| Mark         | A dot in the corner of a `marked` day.                                                        |
+| Footer       | `children`, under the days. A range shows "Pick the start date" or "Pick the end date" there. |
+
+## Examples
+
+### Basic
+
+One day. Click it again to clear it.
+
+<story.WithExample.Basic />
+
+### With a value
+
+The month shown is the picked day's, or today's when nothing is picked. `defaultMonth` sets it otherwise.
+
+<story.WithExample.Value />
+
+### Range
+
+`mode='range'` picks an interval, over two months side by side. The first pick sets the start; while you pick the end, a band follows the pointer. A day before the start becomes the new start, and a click once both are in starts again.
+
+A range can't run over a day in `disabledDates`: once the start is picked, the days after the next closed date can't be the end. Here, a stay can't run over Christmas.
+
+<story.WithExample.Range />
+
+### Several days
+
+`mode='multiple'` picks any number of days, each on its own. With `maxSelected`, the other days close once it's reached, and clicking a picked day clears it.
+
+<story.WithExample.Multiple />
+
+### Unavailable days
+
+`min` and `max` set the first and last days. `disabledDates` closes single days, such as holidays, and `disabledWeekdays` closes days of the week (0 is Sunday). Closed days are dimmed, can't be picked, and are announced as unavailable.
+
+<story.WithExample.Unavailable />
+
+### Marked days
+
+`marked` puts a dot on days with something on. Screen readers add `markedLabel` to the day's name: "Wednesday, December 16, 2026, has events". With `readOnly`, the calendar shows the days but nothing can be picked, while the months can still be browsed.
+
+<story.WithExample.Marked />
+
+### Footer
+
+`children` go in a footer under the days, for a note or a summary of what's picked.
+
+<story.WithExample.Footer />
+
+### Jumping to a month or a year
+
+Click the title to see the year's months, and the year above them to see twelve years at a time. Picking a year opens its months, and picking a month opens its days. Escape goes back to the days.
+
+### In a form
+
+`name` sends the picked days as ISO dates: one value for a day, the start and the end for a range, one value per day for several. Read them with `data.getAll('stay')`. A form reset puts back `defaultValue`.
+
+<story.WithExample.Form />
+
+### Controlled
+
+Keep the value in state to show it elsewhere, such as the number of nights. A range passes `{ start, end }`; either is `null` until it's picked.
+
+```tsx
+'use client'
+
+const [stay, setStay] = useState<DateRange>({ start: null, end: null })
+
+<Calendar mode='range' value={stay} onValueChange={setStay} />
+```
+
+### Locale
+
+`locale` sets the month and day names, and the first day of the week.
+
+<story.WithExample.Locale />
+
+### Variants
+
+`card` puts the calendar in a bordered box. `plain` has no frame, to sit inside a panel of your own.
+
+<story.WithExample.Variants />
+
+### States
+
+`state` fills the picked days, and tints a range's band.
+
+<story.WithExample.States />
+
+### Sizes
+
+| Size | Day  | Title | Frame padding |
+| ---- | ---- | ----- | ------------- |
+| `sm` | 28px | 12px  | 8px           |
+| `md` | 32px | 14px  | 10px          |
+| `lg` | 36px | 14px  | 12px          |
+
+<story.WithExample.Sizes />
+
+### Corner radius
+
+The days take corners a step tighter than the frame, so they nest. `rounded` makes the days round.
+
+<story.WithExample.Radius />
+
+## Behavior
+
+| Moment                | What happens                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------ |
+| Month changes         | The days slide in from the side the month came from.                                 |
+| Day picked            | It fills in the state colour. In a single calendar, clicking it again clears it.     |
+| Range: start picked   | The footer says "Pick the end date", and a band follows the pointer or the keyboard. |
+| Range: end picked     | The band joins the two ends.                                                         |
+| `maxSelected` reached | The other days dim until one is cleared.                                             |
+| Form reset            | The value goes back to `defaultValue`.                                               |
+| Reduced motion        | Everything happens at once.                                                          |
+
+## Accessibility
+
+- **The calendar** is a `group`, named "Calendar" or by your `aria-label`. Each month is a `grid` named by its title, which is a polite live region.
+- **Days** are named in full ("Friday, December 18, 2026"). Today has `aria-current='date'`, picked days `aria-selected`, and closed days `aria-disabled`.
+- **Several days or a range** set `aria-multiselectable`; `readOnly` sets `aria-readonly`.
+- **Only one day is in the Tab order**: the picked day, or today. The arrow keys move from there.
+
+| Key                       | Action                                                                      |
+| ------------------------- | --------------------------------------------------------------------------- |
+| ← → ↑ ↓                   | A day, or a week. ← and → swap on a right-to-left page.                     |
+| Home, End                 | The start or the end of the week.                                           |
+| Page Up, Page Down        | The previous or next month.                                                 |
+| Shift + Page Up/Page Down | The previous or next year.                                                  |
+| Enter, Space              | Picks the day, or clears it.                                                |
+| In the months and years   | Arrows move, Page Up/Down a year (or twelve), Escape goes back to the days. |
+
+## API
+
+| Prop               | Type                                                                  | Default          | Description                                            |
+| ------------------ | --------------------------------------------------------------------- | ---------------- | ------------------------------------------------------ |
+| `mode`             | `'single' \| 'range' \| 'multiple'`                                   | `'single'`       | One day, an interval, or any number of days.           |
+| `value`            | `string \| null`, `DateRange`, `string[]`                             | none             | The picked days, by mode, when you control them.       |
+| `defaultValue`     | the same                                                              | none             | The days picked at first.                              |
+| `onValueChange`    | `(value) => void`                                                     | none             | Called with the new value, in the same shape.          |
+| `min`, `max`       | `string`                                                              | none             | The first and last days that can be picked.            |
+| `disabledDates`    | `string[]`                                                            | none             | Days that can't be picked. A range can't run over one. |
+| `disabledWeekdays` | `number[]`                                                            | none             | Weekdays that can't be picked: 0 is Sunday.            |
+| `marked`           | `string[]`                                                            | none             | Days with a dot.                                       |
+| `markedLabel`      | `string`                                                              | `'has events'`   | What a marked day adds to its name for screen readers. |
+| `maxSelected`      | `number`                                                              | none             | Multiple only: at most this many days.                 |
+| `months`           | `number`                                                              | 1, 2 for a range | Months side by side.                                   |
+| `defaultMonth`     | `string`                                                              | today's          | The first month shown when nothing is picked.          |
+| `onMonthChange`    | `(month: string) => void`                                             | none             | Called with the first month shown, as `'2026-12-01'`.  |
+| `locale`           | `string`                                                              | `'en-US'`        | The calendar's words and its first weekday.            |
+| `weekStartsOn`     | `number`                                                              | the locale's     | The first day of the week: 0 is Sunday.                |
+| `name`             | `string`                                                              | none             | Sends the picked days with a form.                     |
+| `variant`          | `'card' \| 'plain'`                                                   | `'card'`         | A bordered box, or no frame.                           |
+| `state`            | `'default' \| 'brand' \| 'success' \| 'warning' \| 'error' \| 'info'` | `'default'`      | The colour of the picked days.                         |
+| `size`             | `'sm' \| 'md' \| 'lg'`                                                | `'md'`           | Day size and padding.                                  |
+| `radius`           | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'`                         | `'none'`         | Corner radius; `rounded` makes the days round.         |
+| `disabled`         | `boolean`                                                             | `false`          | Dims the calendar; nothing can be clicked.             |
+| `readOnly`         | `boolean`                                                             | `false`          | Shows the days; they can't be changed.                 |
+| `children`         | `ReactNode`                                                           | none             | A footer under the days.                               |
+
+`DateRange` is `{ start: string | null; end: string | null }`, exported with the component.
+
+## Design tokens
+
+| Token                        | Used for                                         |
+| ---------------------------- | ------------------------------------------------ |
+| `--color-surface`            | The card.                                        |
+| `--color-border`             | The card's border and the footer's line.         |
+| `--color-surface-secondary`  | A day on hover.                                  |
+| `--color-foreground-primary` | Days and the title.                              |
+| `--color-foreground-muted`   | Weekdays, the days around the month, the footer. |
+| `--color-brand`              | The dot of a marked day.                         |
+
+## Related
+
+<Cards>
+  <Card
+    title="Date picker"
+    href="/base/date-picker"
+    description="A date or time field, typed or picked from this calendar."
+  />
+  <Card title="Input" href="/base/input" description="For text in a form." />
+</Cards>

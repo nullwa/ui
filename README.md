@@ -28,6 +28,7 @@ Each component is a single file in [`core/ui`](core/ui). Copy the file and it wo
 | Input        | Prefix and suffix, number stepper, and the browser's own form validation.     |
 | Textarea     | Grows with its text up to a limit, counts characters, validates like Input.   |
 | Date picker  | Date, time, datetime or a range: typed or picked, with limits and locales.   |
+| Calendar     | An inline calendar: one day, a range or several, with closed and marked days. |
 | File upload  | A file field like Input: a dropzone, previews, limits, uploads and retry.     |
 | Loader       | A small animated grid, or a label with the time taken so far.                 |
 | Radio        | One choice from a set, as a list or as cards.                                 |
