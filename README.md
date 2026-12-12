@@ -34,6 +34,7 @@ Each component is a single file in [`core/ui`](core/ui). Copy the file and it wo
 | Select       | Select, combobox and menu in one: search, several choices, custom options.    |
 | Slider       | Progress bar, slider and range picker in one component.                       |
 | Switch       | An on/off setting that applies at once.                                       |
+| Table        | Sorts its own rows, selects them with select-all and shift-click, scrolls with a sticky header and column. |
 | Tabs         | Underline, segment and pill tabs, with a sliding indicator.                   |
 | Tooltip      | A short hint for any element, on hover or keyboard focus.                     |
 

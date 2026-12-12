@@ -1,0 +1,280 @@
+---
+title: Table
+description: Tables show records in rows and their fields in columns, to scan, compare and sort.
+icon: Table
+---
+
+import { story } from "@/components/stories/table.story";
+
+<story.WithControl />
+
+```tsx
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableEmpty,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableSelect,
+} from "@/core/ui/table";
+```
+
+## Overview
+
+A table lays out records that share the same fields, such as invoices or team members, so people can read across a row and down a column. The parts are the real table elements, so screen readers announce the row and column of every cell.
+
+Give a header a `sortKey` and it becomes a sort button: the table sorts its own rows, with no data prop and no state to write.
+
+### When to use
+
+- To compare records field by field: amounts, dates, statuses.
+- For lists people sort or scan for one value.
+
+### When not to use
+
+- **For layout.** Use a grid or flex box.
+- **For one record.** Show its fields as a list of labels and values.
+- **For records with one or two fields.** A plain list reads better.
+
+## Anatomy
+
+| Part      | Component      | Notes                                                                 |
+| --------- | -------------- | --------------------------------------------------------------------- |
+| Frame     | `Table`        | Holds the look and the sort; scrolls when the table is wider than it. |
+| Caption   | `TableCaption` | Names the table, above it or below it. Also names the scroll area.    |
+| Header    | `TableHeader`  | The column headings, in a `TableRow` of `TableHead`s.                 |
+| Body      | `TableBody`    | The rows. Sorting reorders them.                                      |
+| Row       | `TableRow`     | One record. `value` names it for selection.                           |
+| Head cell | `TableHead`    | A column heading, or a row's name when used in the body.              |
+| Cell      | `TableCell`    | One field. `value` sets what it sorts by.                             |
+| Select    | `TableSelect`  | The checkbox column: select-all in the header, one box per row.       |
+| Footer    | `TableFooter`  | Totals or a summary, under the body.                                  |
+| Empty     | `TableEmpty`   | One row across every column, for when there is nothing to show.       |
+
+## Examples
+
+### Basic
+
+Lines between rows and no frame. Right-align numbers with `align='end'` so their digits line up; every table uses tabular figures.
+
+<story.WithExample.Basic />
+
+### Card
+
+`variant='card'` puts the table in a bordered box with a tinted header. Here with a caption and a total in `TableFooter`.
+
+<story.WithExample.Card />
+
+### Sorting
+
+Give a `TableHead` a `sortKey` to make its column sortable. Clicking the header sorts ascending, then descending, then back to the rows' own order. `defaultSort` sorts on first render, on the server too.
+
+The table sorts by each cell's text. Numbers like `€1,250.00` and `12%` sort as numbers, and other text sorts naturally, so "Item 2" comes before "Item 10". When the text isn't enough, give the cell a `value`: an ISO date behind "Nov 28, 2026", or a status behind a badge.
+
+<story.WithExample.Sortable />
+
+To keep the sort yourself, for example to sort on the server, control it and pass `manualSort`. The headers show the sort, and the rows stay in the order you give them.
+
+```tsx
+const [sort, setSort] = useState<Sort | null>({ column: 'date', direction: 'descending' })
+
+<Table sort={sort} onSortChange={setSort} manualSort>…</Table>
+```
+
+### Striped and row headers
+
+`striped` tints every other row, which helps reading across wide rows. A `TableHead` in the body names its row, and is announced before each cell.
+
+<story.WithExample.Striped />
+
+### Selection
+
+Give each row a `value` and put a `TableSelect` first in every row, the header's included. The header box selects or clears every row, and shows a dash when only some are selected. Shift-click selects every row between the last one clicked and this one, in the order shown, sorted or not. A `disabled` row can't be selected, and select-all skips it.
+
+Each box is named "Select" plus the text of the next cell, such as "Select Amara Okafor". Pass `label` for another name.
+
+<story.WithExample.Selection />
+
+To act on the selection, control it:
+
+```tsx
+const [selected, setSelected] = useState<string[]>([])
+
+<Table selected={selected} onSelectionChange={setSelected}>…</Table>
+<Button disabled={!selected.length}>Delete {selected.length} invoices</Button>
+```
+
+### Sticky header
+
+`stickyHeader` keeps the header in view while the body scrolls. Give the table a height with `className`, such as `max-h-64`.
+
+<story.WithExample.StickyHeader />
+
+### Wide tables
+
+A table wider than its container scrolls sideways inside its frame, and the page doesn't. A soft shadow shows on each side that has more columns. The scroll area can then be focused, so keyboard users can scroll it with the arrow keys.
+
+`stickyColumn` keeps the first column in view, so each row stays named while you scroll. Once the table has scrolled, the column draws a line along its edge.
+
+<story.WithExample.Wide />
+
+### Long text
+
+`truncate` keeps a cell to one line and cuts it with an ellipsis at 16rem, or at the width you give, such as `truncate='18rem'`. Hover shows the full text.
+
+<story.WithExample.Truncate />
+
+### Loading
+
+`loading` fades the rows and keeps them from being clicked while new ones load, and marks the table busy for screen readers. Keep the old rows in place so the table doesn't jump.
+
+<story.WithExample.Loading />
+
+### Empty
+
+`TableEmpty` spans every column. Say what will show here and how to get it.
+
+<story.WithExample.Empty />
+
+### Sizes
+
+| Size | Text | Cell padding | Select box | Use for                          |
+| ---- | ---- | ------------ | ---------- | -------------------------------- |
+| `sm` | 12px | 6px × 8px    | 14px       | Dense data and side panels.      |
+| `md` | 14px | 10px × 12px  | 14px       | The default.                     |
+| `lg` | 14px | 14px × 16px  | 16px       | Short tables with room to spare. |
+
+<story.WithExample.Sizes />
+
+## Content
+
+| Do                                                       | Don't                                   |
+| -------------------------------------------------------- | --------------------------------------- |
+| Short headers that name the field: "Amount".             | Sentences in headers.                   |
+| Right-align numbers, and give them the same decimals.    | Center numbers, or mix 1,250 and 480.5. |
+| Put the field people look for first in the first column. | Start with an internal ID nobody reads. |
+| Say why a table is empty and what fills it.              | Leave an empty body, or only "No data". |
+
+## Behavior
+
+| State         | What happens                                                               |
+| ------------- | -------------------------------------------------------------------------- |
+| Sort          | The header turns dark and shows one arrow; the rows reorder at once.       |
+| Hover         | With `hoverable`, the row under the pointer is tinted.                     |
+| Selected      | The row takes the brand tint, over stripes and hover.                      |
+| Loading       | The rows fade to 50% and can't be clicked.                                 |
+| Overflow      | The table scrolls inside its frame; a shadow marks each side with more.    |
+| Sticky header | The header row stays at the top of the frame, its bottom line with it.     |
+| Focus         | Sort buttons and the scroll area draw a 2px ring when focused by keyboard. |
+
+## Accessibility
+
+| Key                | Action                                                    |
+| ------------------ | --------------------------------------------------------- |
+| `Tab`              | Moves to the next sort button, link or control in a cell. |
+| `Enter` or `Space` | Sorts by the focused header, then reverses, then clears.  |
+| `Space`            | Checks or clears the focused selection box.               |
+| `Shift` + click    | Selects or clears every row from the last one clicked.    |
+| Arrow keys         | Scroll the table, once the scroll area has focus.         |
+
+- **Real table markup.** Screen readers announce rows, columns and each cell's header.
+- **Sort.** The sorted header has `aria-sort='ascending'` or `'descending'`; other sortable headers have `'none'`. Each change is announced: "Sorted by Amount, ascending."
+- **Scope.** Headers in `TableHeader` get `scope='col'`, and headers in the body `scope='row'`.
+- **Caption.** A `TableCaption` names the table, and names the scroll area when the table scrolls.
+- **Selection.** Each box is named from its row ("Select Amara Okafor"), the header box is "Select all rows", and it is announced as mixed when only some are selected.
+- **Loading.** The table has `aria-busy` while `loading` is set.
+
+## API
+
+### Table
+
+| Prop                | Type                             | Default     | Description                                                    |
+| ------------------- | -------------------------------- | ----------- | -------------------------------------------------------------- |
+| `variant`           | `'default' \| 'card'`            | `'default'` | Lines between rows, or a bordered box with a tinted header.    |
+| `size`              | `'sm' \| 'md' \| 'lg'`           | `'md'`      | Text size and cell padding.                                    |
+| `radius`            | `'none' \| 'sm' \| 'md' \| 'lg'` | `'none'`    | Corner radius of the card.                                     |
+| `striped`           | `boolean`                        | `false`     | Tints every other body row.                                    |
+| `hoverable`         | `boolean`                        | `false`     | Tints the body row under the pointer.                          |
+| `stickyHeader`      | `boolean`                        | `false`     | Keeps the header in view; give the table a height.             |
+| `stickyColumn`      | `boolean`                        | `false`     | Keeps the first column in view while the table scrolls.        |
+| `loading`           | `boolean`                        | `false`     | Fades the rows and marks the table busy.                       |
+| `sort`              | `Sort \| null`                   | none        | The sorted column and direction, when you control them.        |
+| `defaultSort`       | `Sort \| null`                   | `null`      | The sort on first render.                                      |
+| `onSortChange`      | `(sort: Sort \| null) => void`   | none        | Called when a header is clicked.                               |
+| `manualSort`        | `boolean`                        | `false`     | The rows arrive sorted: show the sort, but don't reorder them. |
+| `selected`          | `string[]`                       | none        | The values of the selected rows, when you control them.        |
+| `defaultSelected`   | `string[]`                       | `[]`        | The rows selected at first.                                    |
+| `onSelectionChange` | `(selected: string[]) => void`   | none        | Called when a box is checked or cleared.                       |
+| `className`         | `string`                         | none        | Classes for the frame, for example a width or a height.        |
+
+Other props go to the `<table>`. `Sort` is `{ column: string; direction: 'ascending' | 'descending' }`, exported with the component.
+
+### TableHead
+
+| Prop      | Type                           | Default   | Description                                           |
+| --------- | ------------------------------ | --------- | ----------------------------------------------------- |
+| `sortKey` | `string`                       | none      | Makes the column sortable; `sort.column` is this key. |
+| `align`   | `'start' \| 'center' \| 'end'` | `'start'` | Text alignment. Match it to the column's cells.       |
+| `scope`   | `'col' \| 'row' \| …`          | auto      | `col` in the header, `row` in the body.               |
+
+### TableCell
+
+| Prop       | Type                               | Default   | Description                                             |
+| ---------- | ---------------------------------- | --------- | ------------------------------------------------------- |
+| `value`    | `string \| number \| Date \| null` | its text  | What the cell sorts by.                                 |
+| `align`    | `'start' \| 'center' \| 'end'`     | `'start'` | Text alignment.                                         |
+| `truncate` | `boolean \| string`                | `false`   | One line with an ellipsis, at 16rem or the width given. |
+
+### TableRow, TableSelect, TableCaption
+
+| Component      | Prop       | Type                | Default | Description                                         |
+| -------------- | ---------- | ------------------- | ------- | --------------------------------------------------- |
+| `TableRow`     | `value`    | `string`            | none    | Names the row for selection.                        |
+| `TableRow`     | `selected` | `boolean`           | none    | Highlights the row, whatever the table's selection. |
+| `TableRow`     | `disabled` | `boolean`           | `false` | The row can't be selected.                          |
+| `TableSelect`  | `label`    | `string`            | auto    | The box's name.                                     |
+| `TableCaption` | `side`     | `'top' \| 'bottom'` | `'top'` | Above the table or below it.                        |
+
+`TableHeader`, `TableBody`, `TableFooter` and `TableEmpty` take the props of their elements.
+
+## Design tokens
+
+| Token                        | Used for                                     |
+| ---------------------------- | -------------------------------------------- |
+| `--color-border`             | The card, and the lines under the header.    |
+| `--color-separator`          | The lines between rows.                      |
+| `--color-surface`            | The card.                                    |
+| `--color-surface-secondary`  | The card's header, stripes and hovered rows. |
+| `--color-surface-tertiary`   | Hovered rows on a striped table.             |
+| `--color-brand-alt`          | Selected rows.                               |
+| `--color-foreground-primary` | Cells, and the header of the sorted column.  |
+| `--color-foreground-muted`   | Headers and the caption.                     |
+
+## FAQ
+
+### Can I sort rows that come from my own components?
+
+Sorting reads the cells of each row directly inside `TableBody`. If a row is wrapped in your own component, the table can't see its cells: sort the data yourself and pass `manualSort`.
+
+### Does sorting work with a lot of rows?
+
+It sorts in the browser, which is fine for a few hundred rows. For more, page or sort on the server and pass `manualSort`.
+
+## Related
+
+<Cards>
+  <Card
+    title="Checkbox"
+    href="/base/checkbox"
+    description="For selecting rows."
+  />
+  <Card
+    title="Badge"
+    href="/base/badge"
+    description="For statuses in a cell."
+  />
+</Cards>
