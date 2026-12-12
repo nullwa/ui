@@ -25,6 +25,7 @@ Each component is a single file in [`core/ui`](core/ui). Copy the file and it wo
 | Button       | Solid, filled, outline, ghost and link, with icons and a loading state.       |
 | Button group | Joins buttons into one control, and shares their size, state and variant.     |
 | Checkbox     | Animated tick and dash, an indeterminate state, and a card layout.            |
+| Label        | Names a field or a group, with required, optional and a link at the end.      |
 | Input        | Prefix and suffix, number stepper, and the browser's own form validation.     |
 | Textarea     | Grows with its text up to a limit, counts characters, validates like Input.   |
 | Date picker  | Date, time, datetime or a range: typed or picked, with limits and locales.   |
