@@ -1,0 +1,160 @@
+---
+title: Textarea
+description: A field for more than one line of text, built like Input. It grows with what's typed and can count characters.
+icon: TextAlignStart
+---
+
+import { story } from '@/components/stories/textarea.story'
+
+<story.WithControl />
+
+```tsx
+import { Textarea } from '@/core/ui/textarea'
+```
+
+## Overview
+
+A textarea is built like an [Input](/base/input): a label, the field and a hint under it, which an error replaces. It has the same variants, colour states, sizes, corners and validation. It wraps a real `<textarea>`, so forms, autofill and the keyboard work natively.
+
+It grows with its text, from `rows` lines up to `maxRows`, then scrolls. With `maxLength`, a count sits under the field.
+
+### When to use
+
+- For free text that can run past one line: a message, a comment, a bio, notes, an address.
+
+### When not to use
+
+- **For one short value,** such as a name or an email. Use an [Input](/base/input).
+- **For formatted text** with bold, lists or links. Use a rich text editor.
+
+## Anatomy
+
+| Part        | Prop          | Notes                                                                 |
+| ----------- | ------------- | --------------------------------------------------------------------- |
+| Label       | `label`       | Above the field, with a red `*` when `required`.                      |
+| Field       | `placeholder` | `rows` lines tall at the least.                                       |
+| Description | `description` | A muted hint under the field, on the left.                            |
+| Message     | `error`       | Replaces the hint while the value is invalid.                         |
+| Count       | `maxLength`   | "42/500" under the field, on the right. Hide it with `showCount={false}`. |
+
+## Examples
+
+### Basic
+
+<story.WithExample.Basic />
+
+### With a description
+
+<story.WithExample.Description />
+
+### Growing with the text
+
+By default the field grows as lines are added, from `rows` lines (3) up to `maxRows` (12), then scrolls. It shrinks again when lines go, and fits again when its width changes.
+
+<story.WithExample.AutoResize />
+
+### Fixed height
+
+`autoResize={false}` keeps the height of `rows` lines and shows a handle to drag it taller.
+
+<story.WithExample.Fixed />
+
+### Character count
+
+`maxLength` stops typing at the limit and shows a count under the field. It turns amber in the last tenth (at least the last 10 characters) and red at the limit. Screen readers hear "8 characters left." as the characters run out.
+
+<story.WithExample.Count />
+
+### Validation
+
+The same as Input: the browser's own checks (`required`, `minLength`, `maxLength`) and an optional `validate` function. A message appears once the person has typed and left the field, or tried to submit the form. It updates as they type, and a form reset clears it.
+
+<story.WithExample.Validation />
+
+### Errors from the server
+
+<story.WithExample.Error />
+
+### Variants
+
+<story.WithExample.Variants />
+
+### Colour states
+
+As on Input, `state` colours the border while the field is focused. `success`, `warning` and `info` colour it at rest too. An invalid field always shows the error colour.
+
+<story.WithExample.States />
+
+### Sizes
+
+| Size | Padding  | Text | One line |
+| ---- | -------- | ---- | -------- |
+| `sm` | 8 × 6px  | 14px | 20px     |
+| `md` | 10 × 8px | 16px | 24px     |
+| `lg` | 12 × 10px | 16px | 24px    |
+
+<story.WithExample.Sizes />
+
+### Corner radius
+
+<story.WithExample.Radius />
+
+## Behavior
+
+| Moment            | What happens                                                                 |
+| ----------------- | ---------------------------------------------------------------------------- |
+| Hover             | The border darkens (outline) or the field tints (filled), in 150ms.          |
+| Focus             | The border takes the state colour and a 3px ring grows around it.            |
+| Typing            | The field grows one line at a time up to `maxRows`, then scrolls.            |
+| Near the limit    | The count turns amber, then red at `maxLength`.                              |
+| Leaving the field | Its message shows, if the value is invalid and something was typed.          |
+| Submit            | The first invalid field gets focus and shows its message.                    |
+| Reset             | Messages clear and the count and height start over.                          |
+
+## Accessibility
+
+- **The label** is a real `<label>` for the field. Without one, pass `aria-label` or `aria-labelledby`.
+- **Described by** the hint, or the error while there is one, and the count.
+- **The error** is a polite live region with `aria-invalid` on the field.
+- **The count** is read out through a polite live region only once characters start running out, so typing isn't interrupted at every key.
+
+## API
+
+Every `<textarea>` prop works too: `name`, `placeholder`, `value`, `defaultValue`, `onChange`, `minLength`, `readOnly` and so on.
+
+| Prop          | Type                                                                  | Default     | Description                                                          |
+| ------------- | --------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------- |
+| `label`       | `string`                                                              | none        | Above the field.                                                     |
+| `description` | `string`                                                              | none        | A hint under the field. An error takes its place.                    |
+| `error`       | `string`                                                              | none        | An error from outside, shown and announced at once.                  |
+| `validate`    | `(value: string) => string \| null \| undefined`                      | none        | Your own rule. Client components only.                               |
+| `rows`        | `number`                                                              | `3`         | The lines it shows at the least.                                     |
+| `maxRows`     | `number`                                                              | `12`        | The lines it grows to before it scrolls.                             |
+| `autoResize`  | `boolean`                                                             | `true`      | Grows with the text. `false` gives a drag handle.                    |
+| `maxLength`   | `number`                                                              | none        | The most characters, with a count.                                   |
+| `showCount`   | `boolean`                                                             | `true` with `maxLength` | Shows the count.                                         |
+| `variant`     | `'outline' \| 'filled'`                                               | `'outline'` | As on Input.                                                         |
+| `state`       | `'default' \| 'brand' \| 'error' \| 'success' \| 'warning' \| 'info'` | `'default'` | Border and focus colour.                                             |
+| `size`        | `'sm' \| 'md' \| 'lg'`                                                | `'md'`      | Padding and text.                                                    |
+| `radius`      | `'none' \| 'sm' \| 'md' \| 'lg'`                                      | `'none'`    | Corner radius.                                                       |
+| `className`   | `string`                                                              | none        | Extra classes for the wrapper.                                       |
+
+## Design tokens
+
+| Token                            | Used for                                           |
+| -------------------------------- | -------------------------------------------------- |
+| `--color-field-background`       | The `outline` field.                               |
+| `--color-surface-secondary`      | The `filled` field.                                |
+| `--color-separator-tertiary`     | The border at rest.                                |
+| `--color-<state>`                | The border on focus, and its ring.                 |
+| `--color-field-placeholder`      | The placeholder.                                   |
+| `--color-foreground-muted`       | The hint and the count.                            |
+| `--color-warning-alt-foreground` | The count near the limit.                          |
+| `--color-error-alt-foreground`   | The message, and the count at the limit.           |
+
+## Related
+
+<Cards>
+  <Card title='Input' href='/base/input' description='One line, with the same label, sizes and validation.' />
+  <Card title='File upload' href='/base/file-upload' description='Attachments to go with a message.' />
+</Cards>
