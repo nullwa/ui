@@ -774,7 +774,7 @@ const DatePicker: FC<Props> = (props) => {
                       aria-label='Time'
                       onKeyDown={handleListKeyDown}
                       // a 2px inset, so a focused time's ring isn't cut by the scroll edge
-                      className='absolute inset-0 flex flex-col gap-0.5 overflow-y-auto overscroll-contain p-0.5 [scrollbar-width:thin]'>
+                      className='absolute inset-0 flex flex-col gap-0.5 overflow-y-auto overscroll-contain p-0.5 scrollbar-thin'>
                       {slots.map((t) => (
                         <button
                           key={t}
