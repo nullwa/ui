@@ -1,5 +1,6 @@
 import { defineStory } from '@/lib/story'
 import { Checkbox } from '@/core/ui/checkbox'
+import { Button } from '@/core/ui/button'
 
 export const story = defineStory({
   file: import.meta.url,
@@ -87,14 +88,14 @@ export const story = defineStory({
         <Checkbox label='Always on' disabled defaultChecked />
       </>
     ),
-    // `aria-invalid` shows the error border; link the message with `aria-describedby`
-    Invalid: () => (
-      <div className='flex flex-col gap-1.5'>
-        <Checkbox label='I accept the terms of service' aria-invalid aria-describedby='terms-error' />
-        <p id='terms-error' className='ps-7 text-sm text-error-alt-foreground'>
-          Accept the terms to create an account.
-        </p>
-      </div>
+    // `error` shows a message in place of the description, the error border, and is read out with the checkbox
+    Invalid: () => <Checkbox label='I accept the terms of service' error='Accept the terms to create an account.' />,
+    // `required`: the form won't submit until it is checked; the browser's message shows under the label
+    Required: () => (
+      <form className='flex flex-col items-start gap-4'>
+        <Checkbox name='terms' label='I accept the terms of service' required />
+        <Button type='submit' label='Create account' />
+      </form>
     ),
     // with no visible label, `aria-label` names the checkbox
     WithoutLabel: () => (
