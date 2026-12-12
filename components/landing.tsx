@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { CSSProperties, ReactNode } from 'react'
-import { ArrowRight, ArrowUpRight, CircleUser, LoaderCircle, MousePointerClick, Tag, type LucideIcon } from 'lucide-react'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { tm } from '@/core/utils/tw-merge'
 
 /**
