@@ -79,6 +79,13 @@ export const story = defineStory({
         ))}
       </>
     ),
+    // `start` and `end` follow the reading direction: in a right-to-left page, `end` is on the left
+    LogicalSides: () => (
+      <div dir='rtl' className='flex gap-3'>
+        <Drawer side='start' trigger={<Button label='بداية' variant='outline' state='neutral' />} title='من البداية' description='في صفحة من اليمين إلى اليسار، البداية على اليمين.' />
+        <Drawer side='end' trigger={<Button label='نهاية' variant='outline' state='neutral' />} title='من النهاية' description='في صفحة من اليمين إلى اليسار، النهاية على اليسار.' />
+      </div>
+    ),
     // a bottom sheet of actions, as on a phone: no header, named with aria-label
     BottomSheet: () => (
       <Drawer side='bottom' radius='lg' closeButton={false} aria-label='File actions' trigger={<Button label='File actions' variant='outline' state='neutral' />}>

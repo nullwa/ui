@@ -28,6 +28,7 @@ const Drawer: FC<Props> = ({
   size,
   radius,
   closeButton = true,
+  closeLabel = 'Close',
   dismissible = true,
   className,
   triggerClassName,
@@ -40,7 +41,7 @@ const Drawer: FC<Props> = ({
   const dialog = useRef<HTMLDialogElement>(null)
   const [openState, setOpenState] = useState(defaultOpen)
   const open = openProp ?? openState
-  const drag = useRef<{ start: number; at: number; time: number; size: number; moved: boolean } | null>(null)
+  const drag = useRef<{ start: number; at: number; time: number; size: number; sign: number; moved: boolean } | null>(null)
 
   const setOpen = useCallback(
     (next: boolean) => {
@@ -113,22 +114,28 @@ const Drawer: FC<Props> = ({
   }
 
   // ─── dragging the header or handle toward the edge closes it ──────────────────
-  const axis = side === 'left' || side === 'right' ? 'x' : 'y'
-  // +1 when closing moves toward larger x or y (right, bottom), -1 toward smaller (left, top)
-  const sign = side === 'right' || side === 'bottom' ? 1 : -1
+  const axis = side === 'top' || side === 'bottom' ? 'y' : 'x'
+  /** +1 when closing moves toward larger x or y (right, bottom), -1 toward smaller (left, top); `start` and `end` follow the text direction */
+  const signOf = (el: HTMLElement) => {
+    if (side === 'right' || side === 'bottom') return 1
+    if (side === 'left' || side === 'top') return -1
+    const rtl = getComputedStyle(el).direction === 'rtl'
+    return (side === 'end') !== rtl ? 1 : -1
+  }
   const offset = (e: PointerEvent) => (axis === 'x' ? e.clientX : e.clientY)
 
   const onDragStart = (e: PointerEvent) => {
     const el = dialog.current
     if (!el || !dismissible || e.button !== 0 || (e.target as Element).closest('button, a, input, select, textarea, [role=button]')) return
     const rect = el.getBoundingClientRect()
-    drag.current = { start: offset(e), at: offset(e), time: e.timeStamp, size: axis === 'x' ? rect.width : rect.height, moved: false }
+    drag.current = { start: offset(e), at: offset(e), time: e.timeStamp, size: axis === 'x' ? rect.width : rect.height, sign: signOf(el), moved: false }
     ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
   }
   const onDragMove = (e: PointerEvent) => {
     const d = drag.current
     const el = dialog.current
     if (!d || !el) return
+    const { sign } = d
     const delta = (offset(e) - d.start) * sign
     if (!d.moved && Math.abs(delta) < 4) return
     d.moved = true
@@ -146,6 +153,7 @@ const Drawer: FC<Props> = ({
     // the click that ends a drag isn't a click on the dimmed page
     setTimeout(() => (drag.current = null))
     if (!d.moved) return
+    const { sign } = d
     const delta = (offset(e) - d.start) * sign
     const speed = ((offset(e) - d.at) * sign) / Math.max(1, e.timeStamp - d.time)
     // past a third of its size, or flicked toward the edge: it closes from where it is; else it springs back
@@ -204,7 +212,7 @@ const Drawer: FC<Props> = ({
                 )}
               </div>
               {closeButton && (
-                <button type='button' aria-label='Close' data-drawer-close className={CLOSE}>
+                <button type='button' aria-label={closeLabel} data-drawer-close className={CLOSE}>
                   <CloseIcon />
                 </button>
               )}
@@ -227,7 +235,7 @@ Drawer.displayName = 'Drawer'
 export { Drawer }
 
 // types
-type Side = 'top' | 'right' | 'bottom' | 'left'
+type Side = 'top' | 'right' | 'bottom' | 'left' | 'start' | 'end'
 type Radius = 'none' | 'sm' | 'md' | 'lg'
 
 type Props = Omit<ComponentProps<'dialog'>, 'title' | 'open'> &
@@ -248,12 +256,14 @@ type Props = Omit<ComponentProps<'dialog'>, 'title' | 'open'> &
     defaultOpen?: boolean
     /** called with `true` when it opens and `false` when it closes */
     onOpenChange?: (open: boolean) => void
-    /** the edge of the window it slides in from */
+    /** the edge of the window it slides in from; `start` and `end` follow the reading direction, so they swap in right-to-left pages */
     side?: Side
     /** rounds the corners on its free edge */
     radius?: Radius
     /** the × button in the header */
     closeButton?: boolean
+    /** the close button's name for screen readers */
+    closeLabel?: string
     /** `false` keeps it open on Escape, a click on the page and a drag: only its own buttons close it */
     dismissible?: boolean
     /** classes for the inline wrapper around the trigger */
@@ -264,35 +274,44 @@ type Props = Omit<ComponentProps<'dialog'>, 'title' | 'open'> &
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 const PAD = { sm: 'px-4 py-3', md: 'px-5 py-4', lg: 'px-6 py-5' }
 const TITLE = { sm: 'text-base', md: 'text-lg', lg: 'text-xl' }
-/** the open drawers: the page scrolls again when the last one closes */
-let locks = 0
 
 // functions
 /**
- * Stops the page scrolling behind an open drawer by cancelling wheel and touch moves, except over a part
- * of the drawer that can still scroll that way. The page's own overflow is left alone: hiding it would
- * leave its scrollbar's space as a strip the dimming can't cover.
+ * Stops the page scrolling behind an open modal or drawer by cancelling wheel and touch moves, except over a part
+ * of it that can still scroll that way. The page's own overflow is left alone: hiding it would leave its
+ * scrollbar's space as a strip the dimming can't cover.
+ *
+ * One lock for the whole page, kept on `globalThis`: Modal and Drawer each carry this code so either file can be
+ * copied alone, and whichever loads first sets it up. A drawer opening a modal then counts as two holds on one lock.
  */
-const lockScroll = () => {
-  if (locks++ > 0) return
-  document.addEventListener('wheel', onWheel, { passive: false })
-  document.addEventListener('touchstart', onTouchStart, { passive: true })
-  document.addEventListener('touchmove', onTouchMove, { passive: false })
-}
-const unlockScroll = () => {
-  if (--locks > 0) return
-  document.removeEventListener('wheel', onWheel)
-  document.removeEventListener('touchstart', onTouchStart)
-  document.removeEventListener('touchmove', onTouchMove)
+const { lock: lockScroll, unlock: unlockScroll } = ((globalThis as { __uiScrollLock?: ScrollLock }).__uiScrollLock ??= createScrollLock())
+
+type ScrollLock = { lock: () => void; unlock: () => void }
+function createScrollLock(): ScrollLock {
+  let holds = 0
+  let touch = { x: 0, y: 0 }
+  const onWheel = (e: WheelEvent) => !canScroll(e.target, e.deltaX, e.deltaY) && e.preventDefault()
+  const onTouchStart = (e: TouchEvent) => (touch = { x: e.touches[0].clientX, y: e.touches[0].clientY })
+  const onTouchMove = (e: TouchEvent) => e.cancelable && !canScroll(e.target, touch.x - e.touches[0].clientX, touch.y - e.touches[0].clientY) && e.preventDefault()
+  return {
+    lock: () => {
+      if (holds++ > 0) return
+      document.addEventListener('wheel', onWheel, { passive: false })
+      document.addEventListener('touchstart', onTouchStart, { passive: true })
+      document.addEventListener('touchmove', onTouchMove, { passive: false })
+    },
+    unlock: () => {
+      holds = Math.max(0, holds - 1)
+      if (holds > 0) return
+      document.removeEventListener('wheel', onWheel)
+      document.removeEventListener('touchstart', onTouchStart)
+      document.removeEventListener('touchmove', onTouchMove)
+    },
+  }
 }
 
-let touch = { x: 0, y: 0 }
-const onWheel = (e: WheelEvent) => !canScroll(e.target, e.deltaX, e.deltaY) && e.preventDefault()
-const onTouchStart = (e: TouchEvent) => (touch = { x: e.touches[0].clientX, y: e.touches[0].clientY })
-const onTouchMove = (e: TouchEvent) => e.cancelable && !canScroll(e.target, touch.x - e.touches[0].clientX, touch.y - e.touches[0].clientY) && e.preventDefault()
-
-/** whether something between the target and its drawer can scroll further in that direction */
-const canScroll = (target: EventTarget | null, dx: number, dy: number) => {
+/** whether something between the target and its dialog can scroll further in that direction */
+function canScroll(target: EventTarget | null, dx: number, dy: number) {
   const vertical = Math.abs(dy) >= Math.abs(dx)
   const delta = vertical ? dy : dx
   for (let el = target instanceof Element ? target : null; el && !(el instanceof HTMLDialogElement); el = el.parentElement) {
@@ -309,6 +328,8 @@ const corner = (side: Side, radius: Radius) => CORNERS[side][radius]
 const CORNERS: Record<Side, Record<Radius, string>> = {
   right: { none: 'rounded-none', sm: 'rounded-l-sm', md: 'rounded-l-md', lg: 'rounded-l-xl' },
   left: { none: 'rounded-none', sm: 'rounded-r-sm', md: 'rounded-r-md', lg: 'rounded-r-xl' },
+  end: { none: 'rounded-none', sm: 'rounded-s-sm', md: 'rounded-s-md', lg: 'rounded-s-xl' },
+  start: { none: 'rounded-none', sm: 'rounded-e-sm', md: 'rounded-e-md', lg: 'rounded-e-xl' },
   bottom: { none: 'rounded-none', sm: 'rounded-t-sm', md: 'rounded-t-md', lg: 'rounded-t-xl' },
   top: { none: 'rounded-none', sm: 'rounded-b-sm', md: 'rounded-b-md', lg: 'rounded-b-xl' },
 }
@@ -346,14 +367,17 @@ const styles = cva(
         left: 'inset-y-0 left-0 right-auto h-dvh max-h-dvh border-r motion-safe:-translate-x-full motion-safe:open:translate-x-0 motion-safe:starting:open:-translate-x-full',
         bottom: 'inset-x-0 bottom-0 top-auto h-auto w-full border-t motion-safe:translate-y-full motion-safe:open:translate-y-0 motion-safe:starting:open:translate-y-full',
         top: 'inset-x-0 top-0 bottom-auto h-auto w-full border-b motion-safe:-translate-y-full motion-safe:open:translate-y-0 motion-safe:starting:open:-translate-y-full',
+        // the reading direction's edges: `end` is the right in English and the left in Arabic; `--out` is where it slides off to
+        end: 'inset-y-0 inset-e-0 inset-s-auto h-dvh max-h-dvh border-s [--out:100%] rtl:[--out:-100%] motion-safe:translate-x-(--out) motion-safe:open:translate-x-0 motion-safe:starting:open:translate-x-(--out)',
+        start: 'inset-y-0 inset-s-0 inset-e-auto h-dvh max-h-dvh border-e [--out:-100%] rtl:[--out:100%] motion-safe:translate-x-(--out) motion-safe:open:translate-x-0 motion-safe:starting:open:translate-x-(--out)',
       },
       size: { sm: null, md: null, lg: null },
     },
     compoundVariants: [
       // beside the page: a width, never wider than the window less a strip of page to click
-      { side: ['left', 'right'], size: 'sm', class: 'w-80 max-w-[calc(100vw-3rem)]' },
-      { side: ['left', 'right'], size: 'md', class: 'w-96 max-w-[calc(100vw-3rem)]' },
-      { side: ['left', 'right'], size: 'lg', class: 'w-lg max-w-[calc(100vw-3rem)]' },
+      { side: ['left', 'right', 'start', 'end'], size: 'sm', class: 'w-80 max-w-[calc(100vw-3rem)]' },
+      { side: ['left', 'right', 'start', 'end'], size: 'md', class: 'w-96 max-w-[calc(100vw-3rem)]' },
+      { side: ['left', 'right', 'start', 'end'], size: 'lg', class: 'w-lg max-w-[calc(100vw-3rem)]' },
       // above or below: as tall as its content, up to a share of the window
       { side: ['top', 'bottom'], size: 'sm', class: 'max-h-[40dvh]' },
       { side: ['top', 'bottom'], size: 'md', class: 'max-h-[60dvh]' },
