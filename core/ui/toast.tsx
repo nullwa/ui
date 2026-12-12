@@ -716,7 +716,7 @@ const styles = cva(
   [
     'absolute inset-x-0 m-0 cursor-default touch-none overflow-hidden shadow-lg outline-none select-none inset-ring',
     'transition-[transform,translate,opacity,height] duration-400 ease-[cubic-bezier(.22,1,.36,1)]',
-    'data-closing:opacity-0 data-closing:duration-200 data-closing:ease-[cubic-bezier(.4,0,1,1)] data-hidden:opacity-0 data-swiping:transition-none',
+    'data-closing:opacity-0 data-closing:duration-200 data-closing:ease-in data-hidden:opacity-0 data-swiping:transition-none',
     'motion-reduce:transition-opacity',
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eclipse dark:focus-visible:outline-snow',
   ],
