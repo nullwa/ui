@@ -1,0 +1,184 @@
+---
+title: Drawer
+description: A drawer slides a panel in from an edge of the window, over a dimmed page.
+icon: PanelRightOpen
+---
+
+import { story } from "@/components/stories/drawer.story";
+
+<story.WithControl />
+
+```tsx
+import { Drawer } from "@/core/ui/drawer";
+```
+
+## Overview
+
+A drawer slides in from an edge of the window and dims the page behind it. It holds work that belongs to the page but needs room: details of a row, filters, a form, a cart, or a sheet of actions on a phone.
+
+It is built on the native modal `<dialog>`. The browser keeps focus inside it, makes the page behind inert to clicks, keys and screen readers, and puts focus back on the trigger when it closes. The page behind doesn't scroll while it is open.
+
+### When to use
+
+- Editing or inspecting one item without losing your place in a list.
+- Filters and settings with more fields than a popover can hold.
+- A sheet of actions sliding up from the bottom, on small screens.
+
+### When not to use
+
+- **For a short question or a confirmation in the middle of the page.** Use a dialog.
+- **For a few links or a quick setting.** Use a popover.
+- **For the site's main navigation on large screens.** Use a navigation menu.
+
+## Anatomy
+
+| Part         | Prop                   | Notes                                                           |
+| ------------ | ---------------------- | --------------------------------------------------------------- |
+| Trigger      | `trigger`              | Any element. Optional: without it, open the drawer with `open`. |
+| Backdrop     |                        | Dims the page. A click on it closes the drawer.                 |
+| Handle       |                        | A grip on top and bottom drawers, for dragging.                 |
+| Header       | `title`, `description` | Names the drawer. Drag it toward the edge to close.             |
+| Close button | `closeButton`          | An × in the header.                                             |
+| Body         | `children`             | Scrolls when it is long.                                        |
+| Footer       | `footer`               | Actions pinned to the bottom.                                   |
+
+## Examples
+
+### Basic
+
+Any element inside with a `data-drawer-close` attribute closes the drawer when clicked, so Cancel and Save need no handlers in content rendered on the server.
+
+<story.WithExample.Basic />
+
+```tsx
+<Drawer
+  trigger={<Button label="Edit profile" />}
+  title="Edit profile"
+  footer={
+    <>
+      <Button label="Cancel" variant="outline" data-drawer-close />
+      <Button label="Save changes" data-drawer-close />
+    </>
+  }
+>
+  <form>…</form>
+</Drawer>
+```
+
+### Sides
+
+`side` picks the edge of the window. Left and right drawers take the full height; top and bottom ones are as tall as their content.
+
+<story.WithExample.Sides />
+
+### Bottom sheet
+
+On a phone, a bottom drawer works as a sheet of actions. Without a title, name it with `aria-label`.
+
+<story.WithExample.BottomSheet />
+
+### Long content
+
+The body scrolls on its own; the header and footer stay in place.
+
+<story.WithExample.LongContent />
+
+### Not dismissible
+
+`dismissible={false}` ignores Escape, clicks on the page and dragging. Only the drawer's own buttons close it. Use it when closing by accident would lose work or skip a decision.
+
+<story.WithExample.NotDismissible />
+
+### Sizes
+
+Beside the page, `sm`, `md` and `lg` are 320, 384 and 512px wide, always leaving 48px of page to click. Above or below it, they cap the height at 40, 60 and 85% of the window. Padding and the title grow with the size; the body text stays 14px.
+
+<story.WithExample.Sizes />
+
+### Corner radius
+
+Only the corners on the free edge are rounded.
+
+<story.WithExample.Radius />
+
+### Opening it from code
+
+Leave out `trigger` and pass `open` and `onOpenChange`.
+
+```tsx
+const [open, setOpen] = useState(false)
+
+<Drawer open={open} onOpenChange={setOpen} title='Filters'>…</Drawer>
+```
+
+## Behavior
+
+| State                    | What happens                                                                                                                                                                               |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Opening                  | Slides in over 300ms on a curve that starts at once and lands softly. The page dims with it.                                                                                               |
+| Closing                  | Slides out over 200ms, accelerating away.                                                                                                                                                  |
+| Escape, click outside    | Closes it, unless `dismissible={false}`.                                                                                                                                                   |
+| `data-drawer-close`      | A click on that element closes it.                                                                                                                                                         |
+| Dragging                 | The header or handle follows the pointer toward the edge, and resists the other way. Released past a third of its size, or flicked, it closes from where it is; otherwise it springs back. |
+| `<form method='dialog'>` | Submitting closes it.                                                                                                                                                                      |
+| Page scroll              | Locked while any drawer is open: wheel and touch scrolling only move scrollable parts of the drawer. The page's scrollbar stays, so nothing shifts.                                        |
+| Reduced motion           | It fades in and out instead of sliding.                                                                                                                                                    |
+
+## Accessibility
+
+| Key             | Action                                                                 |
+| --------------- | ---------------------------------------------------------------------- |
+| `Enter`/`Space` | On the trigger, opens the drawer.                                      |
+| `Tab`           | Moves between the drawer's controls; focus stays inside it.            |
+| `Escape`        | Closes it, unless `dismissible={false}`. Focus returns to the trigger. |
+
+- **Role.** A modal `dialog`, named by `title` (or your `aria-label`) and described by `description`.
+- **The page behind** is inert while the drawer is open: it can't be clicked, focused or read.
+- **Trigger.** It gets `aria-haspopup='dialog'`, `aria-expanded` and `aria-controls`.
+- **Dragging is extra.** Every drawer that can be dragged closed can also be closed with a button or Escape.
+
+## API
+
+| Prop               | Type                                     | Default   | Description                                                   |
+| ------------------ | ---------------------------------------- | --------- | ------------------------------------------------------------- |
+| `trigger`          | `ReactNode`                              | none      | The element that opens it.                                    |
+| `children`         | `ReactNode`                              | none      | The content.                                                  |
+| `title`            | `ReactNode`                              | none      | A heading that also names the drawer.                         |
+| `description`      | `ReactNode`                              | none      | A line under the title.                                       |
+| `footer`           | `ReactNode`                              | none      | Actions pinned to the bottom.                                 |
+| `open`             | `boolean`                                | none      | Opens or closes it from outside.                              |
+| `defaultOpen`      | `boolean`                                | `false`   | Opens it on the first render.                                 |
+| `onOpenChange`     | `(open: boolean) => void`                | none      | Called when it opens or closes.                               |
+| `side`             | `'right' \| 'left' \| 'top' \| 'bottom'` | `'right'` | The edge it slides in from.                                   |
+| `size`             | `'sm' \| 'md' \| 'lg'`                   | `'md'`    | Width beside the page, or the height limit above or below it. |
+| `radius`           | `'none' \| 'sm' \| 'md' \| 'lg'`         | `'none'`  | Corner radius of the free edge.                               |
+| `closeButton`      | `boolean`                                | `true`    | The × in the header.                                          |
+| `dismissible`      | `boolean`                                | `true`    | Closes on Escape, a click outside and a drag.                 |
+| `className`        | `string`                                 | none      | Extra classes for the drawer.                                 |
+| `triggerClassName` | `string`                                 | none      | Extra classes for the wrapper around the trigger.             |
+
+Every other attribute goes to the `<dialog>`.
+
+## Design tokens
+
+| Token                      | Used for                                               |
+| -------------------------- | ------------------------------------------------------ |
+| `--color-surface`          | The drawer.                                            |
+| `--color-border`           | Its edge, the header and footer lines, and the handle. |
+| `--color-foreground-muted` | The description and the close button.                  |
+| `--shadow-xl`              | The drawer's shadow.                                   |
+
+## Related
+
+<Cards>
+  <Card
+    title="Popover"
+    href="/base/popover"
+    description="A small panel beside a button, without dimming the page."
+  />
+  <Card
+    title="Navigation Menu"
+    href="/base/navigation-menu"
+    description="The main navigation, as a row or a column."
+  />
+</Cards>
