@@ -1,0 +1,188 @@
+---
+title: Navigation Menu
+description: A site's main navigation, a row of links and of buttons that open panels of links.
+icon: Compass
+---
+
+import { story } from "@/components/stories/navigation-menu.story";
+
+<story.WithControl />
+
+```tsx
+import { NavigationMenu, type NavigationItem } from "@/core/ui/navigation-menu";
+```
+
+## Overview
+
+A navigation menu is the row of links at the top of a site. An item is either a link, or a button that opens a panel of links, each with an optional icon and a line of description. Items are plain data.
+
+It follows the ARIA disclosure pattern for navigation, not the menu pattern: links stay ordinary links, `Tab` moves through everything, and each button says whether its panel is open. Panels open in the browser's top layer, so a header's `overflow` can't clip them, and they are moved in to stay inside the window.
+
+### When to use
+
+- The main navigation of a website or docs site.
+- Grouping many pages under a few headings, with a description that helps people choose.
+
+### When not to use
+
+- **For actions**, such as Save or Delete. Use Select's menu mode or a context menu.
+- **For switching views within a page.** Use tabs.
+- **As the only navigation on small screens.** The row wraps, but long rows are hard to use on a phone. Show a menu button there instead.
+
+## Anatomy
+
+| Part       | Prop                         | Notes                                               |
+| ---------- | ---------------------------- | --------------------------------------------------- |
+| Navigation | `aria-label`                 | A `<nav>` landmark, "Main" by default.              |
+| Link       | `{ label, href }`            | A link in the row.                                  |
+| Button     | `{ label, items }`           | Opens a panel. A chevron turns while it is open.    |
+| Panel      | `items`, `columns`, `footer` | A grid of links, with an optional line at the foot. |
+| Panel link | `NavigationLink`             | An icon in a small box, a label and a description.  |
+
+## Examples
+
+### Basic
+
+Click a button, or rest the pointer on it, to open its panel. While a panel is open, moving to the next button switches at once: the panel slides across to it and takes the size of the new links, which come in from the side you moved toward while the old ones leave the other way.
+
+<story.WithExample.Basic />
+
+```tsx
+const items: NavigationItem[] = [
+  {
+    label: 'Product',
+    items: [
+      { label: 'Analytics', href: '/analytics', description: 'Dashboards for every team.', prefix: <BarChart3 /> },
+      { label: 'Automations', href: '/automations', description: 'Run work on a trigger.', prefix: <Workflow /> },
+    ],
+  },
+  { label: 'Pricing', href: '/pricing' },
+]
+
+<NavigationMenu items={items} />
+```
+
+### In a header
+
+<story.WithExample.InAHeader />
+
+### The current page
+
+`current` gives a link `aria-current='page'` and a tint. A button whose panel holds the current page is marked too.
+
+<story.WithExample.Current />
+
+### Opening on a click only
+
+`hover={false}` turns off opening on hover. Clicks and the keyboard still open panels.
+
+<story.WithExample.ClickOnly />
+
+### Plain lists
+
+Without icons or descriptions, a panel is a plain list. Panels with more than three links get two columns; set `columns` to choose.
+
+<story.WithExample.Simple />
+
+### Sizes
+
+`sm` uses 12px text, `md` and `lg` 14px, the same heights as Button: 28, 32 and 36px.
+
+<story.WithExample.Sizes />
+
+### Corner radius
+
+<story.WithExample.Radius />
+
+## Behavior
+
+| State                       | What happens                                                                                                                                                                                                                                                                   |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Click a button              | Opens or closes its panel. One panel is open at a time.                                                                                                                                                                                                                        |
+| Pointer rests 150ms         | Opens the panel. A click straight after keeps it open.                                                                                                                                                                                                                         |
+| Moving to the next button   | The panel moves at once and lands on the new button over 280ms, resizing as it goes. The old links slide 12px away and fade in 100ms; the new ones follow after 60ms on the panel's curve and land with it. A switch interrupted by another starts from wherever the panel is. |
+| Pointer leaves              | Closes after 250ms, so the pointer can cross the gap onto the panel.                                                                                                                                                                                                           |
+| Touch                       | Taps open and close panels. Hover is ignored.                                                                                                                                                                                                                                  |
+| Click a link in a panel     | Closes the panel, for single-page apps where the page doesn't reload.                                                                                                                                                                                                          |
+| Click outside, focus leaves | Closes it.                                                                                                                                                                                                                                                                     |
+| Scroll or resize            | The panel follows its button.                                                                                                                                                                                                                                                  |
+| Opening                     | Fades in with a 6px drop over 200ms, and fades out over 120ms.                                                                                                                                                                                                                 |
+| Reduced motion              | Panels fade in and out without moving, and switch in place.                                                                                                                                                                                                                    |
+
+## Accessibility
+
+| Key                        | Action                                                                              |
+| -------------------------- | ----------------------------------------------------------------------------------- |
+| `Tab`                      | Moves through the row and into an open panel, in page order.                        |
+| `Enter` / `Space`          | On a button, opens or closes its panel.                                             |
+| `ArrowLeft` / `ArrowRight` | Moves between items in the row. An open panel follows focus.                        |
+| `Home` / `End`             | Moves to the first or last item in the row.                                         |
+| `ArrowDown`                | On a button, opens its panel and focuses the first link. In a panel, the next link. |
+| `ArrowUp`                  | In a panel, the previous link; from the first, back to the button.                  |
+| `Escape`                   | Closes the panel and returns focus to its button.                                   |
+
+- **Landmark.** The menu is a `<nav>`, named by `aria-label`. Give each navigation on a page its own name.
+- **Disclosure, not menu.** Buttons have `aria-expanded` and `aria-controls`. Links are plain `<a>` elements in lists, so screen readers announce how many there are.
+- **Current page.** `current` sets `aria-current='page'`.
+
+## API
+
+| Prop         | Type                                          | Default  | Description                                         |
+| ------------ | --------------------------------------------- | -------- | --------------------------------------------------- |
+| `items`      | `NavigationItem[]`                            | required | The row: links, and buttons with panels.            |
+| `aria-label` | `string`                                      | `'Main'` | Names the navigation landmark.                      |
+| `hover`      | `boolean`                                     | `true`   | Opens a panel when the pointer rests on its button. |
+| `size`       | `'sm' \| 'md' \| 'lg'`                        | `'md'`   | Text size and height of the row.                    |
+| `radius`     | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'` | `'none'` | Corner radius of the items and panels.              |
+| `className`  | `string`                                      | none     | Extra classes for the `<nav>`.                      |
+
+Every other attribute goes to the `<nav>`.
+
+### NavigationItem
+
+| Field     | Type               | Description                                               |
+| --------- | ------------------ | --------------------------------------------------------- |
+| `label`   | `ReactNode`        | The text in the row.                                      |
+| `href`    | `string`           | Makes it a link. Leave out when it has `items`.           |
+| `items`   | `NavigationLink[]` | Makes it a button that opens a panel of these links.      |
+| `prefix`  | `ReactNode`        | An icon before the label.                                 |
+| `current` | `boolean`          | Marks the current page.                                   |
+| `columns` | `1 \| 2 \| 3`      | Columns in the panel: 1, or 2 with more than three links. |
+| `footer`  | `ReactNode`        | A line at the foot of the panel.                          |
+| `value`   | `string`           | A unique key. Defaults to the position.                   |
+
+### NavigationLink
+
+| Field         | Type        | Description                    |
+| ------------- | ----------- | ------------------------------ |
+| `label`       | `ReactNode` | The link's text.               |
+| `href`        | `string`    | Where it goes.                 |
+| `description` | `ReactNode` | A muted line under the label.  |
+| `prefix`      | `ReactNode` | An icon, shown in a small box. |
+| `current`     | `boolean`   | Marks the current page.        |
+| `value`       | `string`    | A unique key.                  |
+
+## Design tokens
+
+| Token                       | Used for                                       |
+| --------------------------- | ---------------------------------------------- |
+| `--color-surface`           | Panels and icon boxes.                         |
+| `--color-surface-secondary` | Hovered, focused, open and current items.      |
+| `--color-border`            | Panel borders, icon boxes and the footer line. |
+| `--color-foreground-muted`  | Items at rest, descriptions and icons.         |
+| `--shadow-lg`               | The panel's shadow.                            |
+
+## Related
+
+<Cards>
+  <Card
+    title="Breadcrumb"
+    href="/base/breadcrumb"
+    description="Where the current page sits in the site."
+  />
+  <Card
+    title="Tabs"
+    href="/base/tabs"
+    description="Switching views within a page."
+  />
+</Cards>
