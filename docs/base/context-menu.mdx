@@ -1,0 +1,197 @@
+---
+title: Context Menu
+description: A context menu lists actions for an area when it is right-clicked, in place of the browser's own menu.
+icon: SquareMenu
+---
+
+import { story } from "@/components/stories/context-menu.story";
+
+<story.WithControl />
+
+```tsx
+import { ContextMenu, type ContextMenuItem } from "@/core/ui/context-menu";
+```
+
+## Overview
+
+A context menu opens where the pointer right-clicks inside an area, and lists actions for what was clicked: a file, a row, a canvas. It also opens from the keyboard, under the focused element, and from a long press on touch screens.
+
+Items are plain data, as in Select's menu mode: a label, an icon, a shortcut, a group, a link, a check mark, or a submenu of more items. The menu opens in the browser's top layer, so a parent's `overflow` or `z-index` can't clip it, and it opens to the left or upward when there is no room.
+
+### When to use
+
+- Shortcuts to actions on an item that people use often: rename, duplicate, delete.
+- Dense interfaces such as file lists, tables, canvases and editors, where a button on every item would be noise.
+
+### When not to use
+
+- **As the only way to reach an action.** Right-click is hidden and many people never try it. Put every action somewhere visible too, such as a menu button on the row.
+- **For a menu opened by a button.** Use Select with `mode='menu'`.
+- **Over text fields.** People expect the browser's own menu there, to copy and paste.
+
+## Anatomy
+
+| Part      | Prop               | Notes                                                     |
+| --------- | ------------------ | --------------------------------------------------------- |
+| Area      | `children`         | What opens the menu. Wrapped in a `<div>`.                |
+| Menu      | `items`            | The panel, with `role='menu'`. Name it with `aria-label`. |
+| Item      | `ContextMenuItem`  | An icon, a label and a shortcut.                          |
+| Separator | `group`            | A line wherever the group changes.                        |
+| Check     | `checked`          | A check mark column, shown when any item has `checked`.   |
+| Submenu   | `items` on an item | A chevron on the item, and a menu beside it.              |
+
+## Examples
+
+### Basic
+
+Right-click the area, or focus it and press the Menu key or `Shift` + `F10`.
+
+<story.WithExample.Basic />
+
+```tsx
+const items: ContextMenuItem[] = [
+  { value: 'rename', label: 'Rename', prefix: <Pencil />, suffix: 'F2' },
+  { value: 'delete', label: 'Delete', prefix: <Trash2 />, destructive: true, group: 'danger' },
+]
+
+<ContextMenu aria-label='File actions' items={items} onAction={(value) => run(value)}>
+  <FileCard />
+</ContextMenu>
+```
+
+### Submenus
+
+Give an item its own `items` to open a submenu beside it. It opens after the pointer rests on the item for 150ms, so you can cross to it at an angle, or with the right arrow key. Submenus can nest.
+
+<story.WithExample.Submenu />
+
+### Checkbox items
+
+`checked` makes an item a checkbox. Keep the values in state, flip them in `onAction`, and pass them back.
+
+<story.WithExample.Checkboxes />
+
+```tsx
+const [view, setView] = useState({ grid: true, rulers: false })
+
+<ContextMenu
+  aria-label='View'
+  items={[
+    { value: 'grid', label: 'Show grid', checked: view.grid },
+    { value: 'rulers', label: 'Show rulers', checked: view.rulers },
+  ]}
+  onAction={(v) => setView((s) => ({ ...s, [v]: !s[v as keyof typeof s] }))}>
+  <Canvas />
+</ContextMenu>
+```
+
+### Links and disabled items
+
+An item with `href` is a real link, so a middle click opens it in a new tab. Disabled items stay visible but are skipped by the arrow keys.
+
+<story.WithExample.LinksAndDisabled />
+
+### A menu per row
+
+Wrap each row. The trigger wrapper has `data-state='open'` while its menu is open, so the row can stay highlighted with `in-data-[state=open]:`.
+
+<story.WithExample.List />
+
+### Sizes
+
+`sm` uses 12px text, `md` and `lg` 14px, with more room at each step.
+
+<story.WithExample.Sizes />
+
+### Corner radius
+
+<story.WithExample.Radius />
+
+## Behavior
+
+| State                              | What happens                                                                                       |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Right-click                        | Opens at the pointer. To the left or above it when there is no room, always 8px inside the window. |
+| `Shift` + right-click              | Shows the browser's own menu, to copy or inspect.                                                  |
+| Menu key, `Shift` + `F10`          | Opens under the focused element, with the first item focused.                                      |
+| Long press (touch)                 | Opens after 500ms where the finger is, if it hasn't moved. The tap that ends it is not a click.    |
+| Right-click again                  | Moves the menu to the new spot.                                                                    |
+| Choosing an item                   | Runs its `onSelect`, calls `onAction` with its value, closes, and returns focus.                   |
+| Click outside, `Tab`               | Closes it.                                                                                         |
+| Scroll, resize, leaving the window | Closes it, like the browser's own menu.                                                            |
+| Opening                            | Fades in over 100ms; closes at once. Reduced motion skips the fade.                                |
+
+## Accessibility
+
+| Key                       | Action                                                           |
+| ------------------------- | ---------------------------------------------------------------- |
+| Menu key, `Shift` + `F10` | Opens the menu for the focused element.                          |
+| `ArrowDown` / `ArrowUp`   | Moves to the next or previous item, wrapping around.             |
+| `Home` / `End`            | Moves to the first or last item.                                 |
+| A letter                  | Moves to the next item that starts with it; type more to narrow. |
+| `Enter` / `Space`         | Chooses the item, or opens its submenu.                          |
+| `ArrowRight`              | Opens the submenu and focuses its first item.                    |
+| `ArrowLeft`               | Closes the submenu and goes back to its item.                    |
+| `Escape`                  | Closes the submenu, or the menu, and returns focus.              |
+
+- **Roles.** The panel is a `menu`; items are `menuitem`, or `menuitemcheckbox` with `aria-checked`. Items with a submenu have `aria-haspopup='menu'` and `aria-expanded`, and the submenu is named by its item.
+- **A name.** Pass `aria-label`, such as "File actions". The default is "Actions".
+- **Keyboard reach.** Only a focused element can open it from the keyboard: make the area, or something inside it, focusable.
+- **Focus.** Focus goes back to where it was when the menu closes, except after following a link.
+
+## API
+
+| Prop               | Type                                          | Default     | Description                                    |
+| ------------------ | --------------------------------------------- | ----------- | ---------------------------------------------- |
+| `items`            | `ContextMenuItem[]`                           | required    | What the menu lists.                           |
+| `children`         | `ReactNode`                                   | required    | The area that opens the menu.                  |
+| `onAction`         | `(value: string) => void`                     | none        | Called with the value of the chosen item.      |
+| `aria-label`       | `string`                                      | `'Actions'` | Names the menu.                                |
+| `size`             | `'sm' \| 'md' \| 'lg'`                        | `'md'`      | Text size and room in each item.               |
+| `radius`           | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'` | `'none'`    | Corner radius of the menu and its items.       |
+| `disabled`         | `boolean`                                     | `false`     | Keeps the browser's own menu.                  |
+| `className`        | `string`                                      | none        | Extra classes for the menu panel.              |
+| `triggerClassName` | `string`                                      | none        | Extra classes for the `<div>` around the area. |
+
+Every other attribute goes to the menu panel.
+
+### ContextMenuItem
+
+| Field         | Type                | Description                                   |
+| ------------- | ------------------- | --------------------------------------------- |
+| `value`       | `string`            | Passed to `onAction`. Unique within its menu. |
+| `label`       | `ReactNode`         | The item's text.                              |
+| `prefix`      | `ReactNode`         | An icon before the label.                     |
+| `suffix`      | `ReactNode`         | Text after the label, usually a shortcut.     |
+| `group`       | `string`            | A line is drawn wherever the group changes.   |
+| `href`        | `string`            | Makes the item a link.                        |
+| `onSelect`    | `() => void`        | Runs when the item is chosen.                 |
+| `destructive` | `boolean`           | The error colour, for actions like Delete.    |
+| `checked`     | `boolean`           | Makes it a checkbox item.                     |
+| `disabled`    | `boolean`           | Shown faded and skipped by the keys.          |
+| `items`       | `ContextMenuItem[]` | A submenu.                                    |
+
+## Design tokens
+
+| Token                                               | Used for                                      |
+| --------------------------------------------------- | --------------------------------------------- |
+| `--color-surface`                                   | The menu.                                     |
+| `--color-surface-secondary`                         | The focused item, and an open submenu's item. |
+| `--color-border`                                    | The menu's border and separators.             |
+| `--color-error-alt`, `--color-error-alt-foreground` | Destructive items.                            |
+| `--shadow-lg`                                       | The menu's shadow.                            |
+
+## Related
+
+<Cards>
+  <Card
+    title="Select"
+    href="/base/select"
+    description="Its menu mode opens the same kind of list from a button."
+  />
+  <Card
+    title="Popover"
+    href="/base/popover"
+    description="A panel for links, settings or a short form."
+  />
+</Cards>
