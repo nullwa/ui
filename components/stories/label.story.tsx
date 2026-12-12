@@ -48,6 +48,32 @@ export const story = defineStory({
         </div>
       </div>
     ),
+    // `hint` puts an info icon a small gap after the name, with the text in a tooltip
+    Hint: () => (
+      <div className='flex w-full max-w-xs flex-col gap-4'>
+        <div className='flex flex-col gap-1.5'>
+          <Label id='phone-label' htmlFor='phone' hint='Only for delivery updates. We never call.'>
+            Phone number
+          </Label>
+          <Input id='phone' type='tel' aria-labelledby='phone-label' />
+        </div>
+        <div className='flex flex-col gap-1.5'>
+          <Label
+            id='iban-label'
+            htmlFor='iban'
+            required
+            hint='The 27 characters on your bank statement, starting with FR.'
+            suffix={
+              <a href='#' className='font-medium text-brand-alt-foreground underline-offset-2 hover:underline'>
+                Where is it?
+              </a>
+            }>
+            IBAN
+          </Label>
+          <Input id='iban' aria-labelledby='iban-label' required />
+        </div>
+      </div>
+    ),
     // `suffix` sits at the end of the row, outside the label
     Suffix: () => (
       <div className='flex w-full max-w-xs flex-col gap-1.5'>
@@ -67,7 +93,7 @@ export const story = defineStory({
     // `as='legend'` names a group of checkboxes or radios
     Legend: () => (
       <fieldset className='flex flex-col gap-2'>
-        <Label as='legend' required>
+        <Label as='legend' required hint='Sent by email, at most once a day.'>
           Notify me about
         </Label>
         <Checkbox label='New comments' defaultChecked />

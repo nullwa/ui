@@ -22,7 +22,7 @@ It is a real `<label>`: clicking it focuses the field `htmlFor` points at.
 
 - To name a field you built yourself, or a native one.
 - To name a group of checkboxes or radios, with `as='legend'`.
-- For a link or a hint icon on the label's row, such as "Forgot password?".
+- For a short hint in a tooltip, or a link on the label's row, such as "Forgot password?".
 
 ### When not to use
 
@@ -42,6 +42,14 @@ It is a real `<label>`: clicking it focuses the field `htmlFor` points at.
 `required` adds a red asterisk and `optional` a muted "(optional)", or the text you give it. Mark the required fields or the optional ones in a form, whichever are fewer, not both. Put `required` on the field too: the asterisk is hidden from screen readers, which hear the field's own state.
 
 <story.WithExample.RequiredOptional />
+
+### With a hint
+
+`hint` puts an info icon a small gap after the name, with the text in a [Tooltip](/base/tooltip). It opens on hover and on keyboard focus, and screen readers read it as the icon's description. Keep it to a sentence; anything people need to fill the field belongs under it, in the field's description.
+
+The icon is a button outside the `<label>`, so clicking it doesn't jump to the field. It is named "About Phone number"; `hintLabel` names it otherwise.
+
+<story.WithExample.Hint />
 
 ### With a link
 
@@ -80,6 +88,7 @@ The same sizes as the fields: 12px for `sm`, 14px for `md` and `lg`.
 - **A real `<label>`.** Clicking it focuses the field, and screen readers read it as the field's name.
 - **The asterisk** is `aria-hidden`: put `required` on the field, so it is announced as required.
 - **"(optional)"** is read as part of the name: "Company (optional)".
+- **`hint`** is a button named "About Phone number", with the tooltip as its description. It opens on focus, so keyboard users get it too.
 - **`suffix`** sits outside the label, so a link in it is a separate stop for the keyboard.
 
 ## API
@@ -90,6 +99,8 @@ The same sizes as the fields: 12px for `sm`, 14px for `md` and `lg`.
 | `as`        | `'label' \| 'legend' \| 'span'` | `'label'` | A label, a fieldset's legend, or a span for `aria-labelledby`.  |
 | `required`  | `boolean`                       | `false`   | Adds a red asterisk.                                            |
 | `optional`  | `boolean \| string`             | `false`   | Adds "(optional)", or the text given.                           |
+| `hint`      | `ReactNode`                     | none      | A tooltip on an info icon after the name.                       |
+| `hintLabel` | `string`                        | auto      | The icon's name; "About" plus the label by default.             |
 | `suffix`    | `ReactNode`                     | none      | At the end of the row, outside the label.                       |
 | `size`      | `'sm' \| 'md' \| 'lg'`          | `'md'`    | Text size, to match the field.                                  |
 | `disabled`  | `boolean`                       | `false`   | Dims the label.                                                 |

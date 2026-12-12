@@ -1,6 +1,7 @@
 'use client'
 
 import { type ComponentProps, type FC, type ReactNode } from 'react'
+import { Tooltip } from '@/core/ui/tooltip'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
 /**
@@ -12,13 +13,16 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  *
  * `required` adds a red asterisk and `optional` a muted "(optional)": mark one or the other in a form, not both.
  * The asterisk is hidden from screen readers, which hear the field's own `required`.
- * `suffix` sits at the end of the row, outside the label, for a link such as "Forgot password?" or a hint icon.
+ * `hint` puts an info icon a small gap after the name, with the text in a tooltip on hover and keyboard focus.
+ * `suffix` sits at the end of the row, for a link such as "Forgot password?". Both stay outside a <label>.
  */
-const Label: FC<Props> = ({ as = 'label', required = false, optional = false, suffix, size, disabled = false, className, children, ...rest }) => {
+const Label: FC<Props> = ({ as = 'label', required = false, optional = false, hint, hintLabel, suffix, size, disabled = false, className, children, ...rest }) => {
   // one type for the three tags: they take the same props here
   const Tag = as as 'label'
-  const text = (
-    <Tag data-slot='label' data-disabled={disabled || undefined} className={tm(styles({ size }), !suffix && className)} {...rest}>
+  const isLabel = as === 'label'
+
+  const name = (
+    <>
       {children}
       {required && (
         <span aria-hidden='true' className='ms-0.5 text-error-alt-foreground'>
@@ -26,16 +30,43 @@ const Label: FC<Props> = ({ as = 'label', required = false, optional = false, su
         </span>
       )}
       {optional && !required && <span className='ms-1 font-normal text-foreground-muted'>{typeof optional === 'string' ? optional : '(optional)'}</span>}
-    </Tag>
+    </>
   )
 
-  if (!suffix) return text
+  // a small button with the tooltip: focusable, so keyboard and screen reader users get the hint too
+  const tip = hint && (
+    <Tooltip content={hint} side='top'>
+      <button type='button' aria-label={hintLabel ?? (typeof children === 'string' ? `About ${children}` : 'More information')} disabled={disabled} className={tm(HINT, size === 'sm' ? '[&_svg]:size-3' : '[&_svg]:size-3.5')}>
+        <InfoIcon />
+      </button>
+    </Tooltip>
+  )
+  const end = suffix && <span className={tm('ms-auto shrink-0 font-normal', size === 'sm' ? 'text-xs' : 'text-sm')}>{suffix}</span>
 
-  // the row: the label at the start, the suffix at the end, on the label's line
+  // a legend or a span holds the hint and the suffix itself: a legend has to stay the fieldset's first child
+  if (!isLabel)
+    return (
+      <Tag data-slot='label' data-disabled={disabled || undefined} className={tm(styles({ size }), (tip || end) && 'flex items-center gap-1.5', end && 'w-full', className)} {...rest}>
+        <span>{name}</span>
+        {tip}
+        {end}
+      </Tag>
+    )
+
+  const text = (
+    <Tag data-slot='label' data-disabled={disabled || undefined} className={tm(styles({ size }), !tip && !end && className)} {...rest}>
+      {name}
+    </Tag>
+  )
+  if (!tip && !end) return text
+
+  // the row: the label, the hint a small gap after it, and the suffix at the end; the hint and the suffix sit outside
+  // the <label>, so clicking them doesn't focus the field, and a link in them stays its own control
   return (
-    <div data-slot='label-row' className={tm('flex w-full items-baseline justify-between gap-2', className)}>
+    <div data-slot='label-row' className={tm('flex items-center gap-1.5', end ? 'w-full' : 'w-fit', className)}>
       {text}
-      <span className={tm('shrink-0', size === 'sm' ? 'text-xs' : 'text-sm')}>{suffix}</span>
+      {tip}
+      {end}
     </div>
   )
 }
@@ -52,12 +83,33 @@ type Props = Omit<ComponentProps<'label'>, 'prefix'> &
     required?: boolean
     /** adds a muted "(optional)", or the text you give, such as "(if any)" */
     optional?: boolean | string
-    /** at the end of the row, outside the label: a link or a hint icon */
+    /** a short explanation, in a tooltip on an info icon after the name: "We only use it to send your receipt" */
+    hint?: ReactNode
+    /** the info icon's name for screen readers; "About Email address" by default */
+    hintLabel?: string
+    /** at the end of the row, outside the label: a link such as "Forgot password?" */
     suffix?: ReactNode
     /** dims the label, to match a disabled field */
     disabled?: boolean
     children?: ReactNode
   }
+
+// consts
+/** the hint's button: a muted icon that darkens on hover, with the library's focus ring */
+const HINT = [
+  'inline-flex shrink-0 cursor-help items-center justify-center rounded-full text-foreground-muted transition-colors duration-120',
+  'hover:text-foreground-primary focus-visible:text-foreground-primary disabled:cursor-not-allowed disabled:opacity-60',
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-current',
+].join(' ')
+
+// functions
+const InfoIcon = () => (
+  <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' aria-hidden='true'>
+    <circle cx='8' cy='8' r='6.25' />
+    <path d='M8 7.25v3.5' />
+    <circle cx='8' cy='5' r='0.75' fill='currentColor' stroke='none' />
+  </svg>
+)
 
 // styles
 // as wide as its text, so clicking the empty space beside it doesn't focus the field
