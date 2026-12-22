@@ -1,7 +1,10 @@
 'use client'
 
 import { type ComponentProps, type FC, type KeyboardEvent, type MouseEvent, type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react'
+import { Button } from '@/core/ui/button'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
+
+/** #region Component */
 
 /**
  * // core/ui/popover.tsx
@@ -14,6 +17,9 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * The panel is a popover in the browser's top layer, so no `overflow` or `z-index` of a
  * parent can clip or cover it. It closes on Escape, on a click outside, when focus leaves it,
  * and on a click on any element inside it marked `data-popover-close`.
+ *
+ * @param props The trigger, the content, how it opens and where, the look, and every attribute of `<div>` for the panel.
+ * @returns The trigger and the panel.
  */
 const Popover: FC<Props> = ({
   content,
@@ -53,7 +59,7 @@ const Popover: FC<Props> = ({
     [openProp, onOpenChange]
   )
 
-  /** the element that opens it: the child's first focusable element, else the wrapper */
+  // the element that opens it: the child's first focusable element, else the wrapper
   const trigger = useCallback(() => {
     const root = wrapper.current
     if (!root) return null
@@ -255,9 +261,7 @@ const Popover: FC<Props> = ({
                 )}
               </div>
               {closeButton && (
-                <button type='button' aria-label={closeLabel} data-slot='popover-close' data-popover-close className={CLOSE}>
-                  <CloseIcon />
-                </button>
+                <Button aria-label={closeLabel} data-slot='popover-close' data-popover-close variant='ghost' state='neutral' size='sm' prefix={<CloseIcon />} className={CLOSE} />
               )}
             </div>
           )}
@@ -269,66 +273,118 @@ const Popover: FC<Props> = ({
   )
 }
 Popover.displayName = 'Popover'
+
 export { Popover }
 
-// types
+/** #endregion */
+
+/** #region Types */
+
+/**
+ * The sides of the trigger the panel can open on.
+ */
 type Side = 'top' | 'right' | 'bottom' | 'left'
 
+/**
+ * The popover's props, and every attribute of `<div>` for its panel.
+ */
 type Props = Omit<ComponentProps<'div'>, 'content' | 'children' | 'title'> &
   VariantProps<typeof styles> & {
-    /** what the panel holds: text, links, buttons or a small form */
+    /**
+     * What the panel holds: text, links, buttons or a small form.
+     */
     content: ReactNode
-    /** the trigger: any element or component, usually a button */
+    /**
+     * The trigger: any element or component, usually a button.
+     */
     children: ReactNode
-    /** a heading at the top of the panel, which also names it for screen readers; without one, pass `aria-label` */
+    /**
+     * A heading at the top of the panel, which also names it for screen readers; without one, pass `aria-label`.
+     */
     title?: ReactNode
-    /** a line under the title */
+    /**
+     * A line under the title.
+     */
     description?: ReactNode
-    /** opens or closes it from outside; leave unset to let the popover keep its own state */
+    /**
+     * Opens or closes it from outside; leave unset to let the popover keep its own state.
+     */
     open?: boolean
-    /** opens it on the first render, without moving focus */
+    /**
+     * Opens it on the first render, without moving focus.
+     */
     defaultOpen?: boolean
-    /** called with `true` when it opens and `false` when it closes */
+    /**
+     * Called with `true` when it opens and `false` when it closes.
+     */
     onOpenChange?: (open: boolean) => void
-    /** the preferred side; it flips to the opposite side when there is no room */
+    /**
+     * The preferred side; it flips to the opposite side when there is no room.
+     */
     side?: Side
-    /** how the panel lines up with the trigger along that side */
+    /**
+     * How the panel lines up with the trigger along that side.
+     */
     align?: 'start' | 'center' | 'end'
-    /** a small arrow pointing at the trigger */
+    /**
+     * A small arrow pointing at the trigger.
+     */
     arrow?: boolean
-    /** a close button in the top corner */
+    /**
+     * A close button in the top corner.
+     */
     closeButton?: boolean
-    /** the close button's name for screen readers */
+    /**
+     * The close button's name for screen readers.
+     */
     closeLabel?: string
-    /** keeps it closed and the trigger inert to clicks */
+    /**
+     * Keeps it closed and the trigger inert to clicks.
+     */
     disabled?: boolean
-    /** classes for the inline wrapper around the trigger, e.g. `w-full` for a block child */
+    /**
+     * Classes for the inline wrapper around the trigger, e.g. `w-full` for a block child.
+     */
     triggerClassName?: string
   }
 
-// consts
-/** px between the trigger and the panel */
+/** #endregion */
+
+/** #region Constants */
+
+/**
+ * Px between the trigger and the panel.
+ */
 const GAP = 8
-/** px kept free between the panel and the window edge */
+
+/**
+ * Px kept free between the panel and the window edge.
+ */
 const EDGE = 8
+
+/**
+ * The side to flip to when there is no room.
+ */
 const OPPOSITE: Record<Side, Side> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }
+
+/**
+ * What can take focus, to find the trigger and the first control of the panel.
+ */
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-/** the open popovers, innermost last, shared by every popover on the page */
+
+/**
+ * The open popovers, innermost last, shared by every popover on the page.
+ */
 const stack: object[] = []
 
-// functions
-const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), Math.max(min, max))
+/** #endregion */
 
-const CloseIcon = () => (
-  <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' aria-hidden='true' className='size-4'>
-    <path d='M4 4l8 8M12 4l-8 8' />
-  </svg>
-)
+/** #region Styles */
 
-// styles
 /**
- * Opens in 150ms: a fade and a 4px slide away from the trigger. Closes in 100ms with a fade.
- * With reduced motion it only fades. `allow-discrete` lets the popover's display animate too.
+ * The panel.
+ * Opens in 150ms: a fade and a 4px slide away from the trigger. Closes in 100ms with a fade. With reduced motion it only
+ * fades. `allow-discrete` lets the popover's display animate too.
  */
 const styles = cva(
   [
@@ -359,17 +415,26 @@ const styles = cva(
   }
 )
 
-/** the scrolling part, so a tall panel never runs off the window and the arrow outside it isn't clipped */
+/**
+ * The scrolling part.
+ * It sits inside the panel, so a tall one never runs off the window and the arrow outside it isn't clipped.
+ */
 const BODY = 'flex max-h-[calc(100vh-16px)] flex-col overflow-auto rounded-[inherit] scrollbar-thin'
+
+/**
+ * The padding and the gap between the parts, by size.
+ */
 const PAD = { sm: 'gap-2.5 p-3', md: 'gap-3 p-4', lg: 'gap-4 p-5' }
 
-const CLOSE = [
-  '-me-1.5 -mt-1 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[inherit] text-foreground-muted',
-  'transition-colors duration-120 hover:bg-surface-secondary hover:text-foreground-primary',
-  'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-eclipse dark:focus-visible:outline-snow',
-].join(' ')
+/**
+ * What the close button changes on Button: muted until hovered, a 16px icon, and pulled towards the corner.
+ */
+const CLOSE = '-me-1.5 -mt-1 shrink-0 text-foreground-muted hover:text-foreground-primary [&_svg]:size-4'
 
-/** a small square turned 45°, half of it outside the panel, with the panel's border on its two outer sides */
+/**
+ * The arrow.
+ * A small square turned 45°, half of it outside the panel, with the panel's border on its two outer sides.
+ */
 const ARROW = [
   'pointer-events-none absolute size-2.5 rotate-45 border-border bg-surface',
   '[[data-side=top]>&]:-bottom-[5px] [[data-side=top]>&]:left-(--arrow) [[data-side=top]>&]:-translate-x-1/2 [[data-side=top]>&]:border-r [[data-side=top]>&]:border-b',
@@ -377,3 +442,30 @@ const ARROW = [
   '[[data-side=left]>&]:-right-[5px] [[data-side=left]>&]:top-(--arrow) [[data-side=left]>&]:-translate-y-1/2 [[data-side=left]>&]:border-r [[data-side=left]>&]:border-t',
   '[[data-side=right]>&]:-left-[5px] [[data-side=right]>&]:top-(--arrow) [[data-side=right]>&]:-translate-y-1/2 [[data-side=right]>&]:border-l [[data-side=right]>&]:border-b',
 ].join(' ')
+
+/** #endregion */
+
+/** #region Helpers */
+
+/**
+ * Keeps a number between two limits.
+ *
+ * @param value The number.
+ * @param min The lowest it can be.
+ * @param max The highest it can be; `min` wins when it is lower.
+ * @returns The number, or the limit it passed.
+ */
+const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), Math.max(min, max))
+
+/**
+ * The × of the close button.
+ *
+ * @returns The icon.
+ */
+const CloseIcon = () => (
+  <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' aria-hidden='true' className='size-4'>
+    <path d='M4 4l8 8M12 4l-8 8' />
+  </svg>
+)
+
+/** #endregion */

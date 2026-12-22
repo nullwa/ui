@@ -1,6 +1,7 @@
 'use client'
 
 import { type ComponentProps, type FC, type KeyboardEvent, type MouseEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { Kbd } from '@/core/ui/kbd'
 import { type DialogProps, useDialog } from '@/core/utils/dialog'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
@@ -222,16 +223,16 @@ const CommandPalette: FC<Props> = ({ items, onAction, trigger, open: openProp, d
           {hints && (
             <div aria-hidden='true' className='flex shrink-0 items-center gap-4 border-t border-border px-3 py-2 text-sm text-foreground-muted max-sm:hidden'>
               <span className='flex items-center gap-1.5'>
-                <KeyCap>↑</KeyCap>
-                <KeyCap>↓</KeyCap>
+                <Kbd size='sm'>↑</Kbd>
+                <Kbd size='sm'>↓</Kbd>
                 {t.move}
               </span>
               <span className='flex items-center gap-1.5'>
-                <KeyCap>↵</KeyCap>
+                <Kbd size='sm'>↵</Kbd>
                 {t.select}
               </span>
               <span className='flex items-center gap-1.5'>
-                <KeyCap>Esc</KeyCap>
+                <Kbd size='sm'>Esc</Kbd>
                 {t.close}
               </span>
             </div>
@@ -493,13 +494,5 @@ const SearchIcon = () => (
     <path d='M10.5 10.5L14 14' />
   </svg>
 )
-
-/**
- * One key in the row of hints.
- *
- * @param props `children` is the key's name or symbol.
- * @returns The key.
- */
-const KeyCap = ({ children }: { children: ReactNode }) => <kbd className='inline-flex h-5 min-w-5 items-center justify-center border border-b-2 border-border bg-surface px-1 font-sans text-xs text-foreground-primary'>{children}</kbd>
 
 /** #endregion */

@@ -1,6 +1,7 @@
 'use client'
 
 import { type ComponentProps, type FC, type ReactNode, useEffect, useRef } from 'react'
+import { Button } from '@/core/ui/button'
 import { type DialogProps, useDialog } from '@/core/utils/dialog'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
@@ -123,7 +124,7 @@ export { Modal }
  * @param props The dialog's id, the texts, the size, and the close button.
  * @returns The texts, and the button if there is one.
  */
-export const DialogHeading = ({ id, title, description, size, closeButton, closeLabel, closeAttribute }: HeadingProps) => (
+export const DialogHeading = ({ id, title, description, size, closeButton, closeLabel = 'Close', closeAttribute }: HeadingProps) => (
   <>
     <div className='flex min-w-0 flex-1 flex-col gap-1'>
       {title && (
@@ -138,9 +139,7 @@ export const DialogHeading = ({ id, title, description, size, closeButton, close
       )}
     </div>
     {closeButton && (
-      <button type='button' aria-label={closeLabel} {...{ [closeAttribute]: true }} className={CLOSE}>
-        <CloseIcon />
-      </button>
+      <Button aria-label={closeLabel} variant='ghost' state='neutral' size='md' prefix={<CloseIcon />} className={CLOSE} {...{ [closeAttribute]: true }} />
     )}
   </>
 )
@@ -235,13 +234,9 @@ const TITLE = { sm: 'text-base', md: 'text-lg', lg: 'text-xl' }
 /** #region Styles */
 
 /**
- * The close button in the header.
+ * What the close button changes on Button: muted until hovered, and pulled towards the corner.
  */
-const CLOSE = [
-  '-me-1.5 -mt-0.5 inline-flex size-8 shrink-0 cursor-pointer items-center justify-center text-foreground-muted',
-  'transition-colors duration-120 hover:bg-surface-secondary hover:text-foreground-primary',
-  'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-eclipse dark:focus-visible:outline-snow',
-].join(' ')
+const CLOSE = '-me-1.5 -mt-0.5 shrink-0 text-foreground-muted hover:text-foreground-primary'
 
 /**
  * Opens over 200ms: it rises 8px and grows from 96% while it fades in, on a curve that starts at

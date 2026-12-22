@@ -1,7 +1,10 @@
 'use client'
 
 import { type ComponentProps, type FC, type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react'
+import { Button } from '@/core/ui/button'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
+
+/** #region Component */
 
 /**
  * // core/ui/alert.tsx
@@ -17,6 +20,9 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * `error` is `role='alert'`, read out at once; the other states are `role='status'`, read when the reader is free.
  * Hiding (the ×, Escape, or `open={false}`) folds the height away, then the alert leaves the page.
  * If focus was inside, it moves on to the next control on the page instead of being lost.
+ *
+ * @param props The title and details, the actions, how it is hidden, the look, and every attribute of `<div>`.
+ * @returns The alert, or `null` once it is hidden.
  */
 const Alert: FC<Props> = ({
   title,
@@ -78,7 +84,7 @@ const Alert: FC<Props> = ({
     dismiss()
   }
 
-  const shownIcon = icon === false ? null : (icon ?? ICONS[state ?? 'info'])
+  const shownIcon = icon === false ? null : (icon ?? STATE_ICONS[state ?? 'info'])
   const hasText = children !== undefined && children !== null && children !== false && children !== ''
   const inline = layout === 'inline'
   const solid = variant === 'solid'
@@ -129,11 +135,19 @@ const Alert: FC<Props> = ({
           </div>
 
           {closable && (
-            <button type='button' aria-label={name} onClick={dismiss} className={tm(CLOSE, part.close, corner({ radius }), solid ? 'hover:bg-current/15' : 'hover:bg-eclipse/10 dark:hover:bg-snow/10')}>
-              <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' aria-hidden='true'>
-                <path d='m4.5 4.5 7 7m0-7-7 7' />
-              </svg>
-            </button>
+            <Button
+              aria-label={name}
+              onClick={dismiss}
+              variant='ghost'
+              state='neutral'
+              size={part.button}
+              prefix={
+                <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' aria-hidden='true'>
+                  <path d='m4.5 4.5 7 7m0-7-7 7' />
+                </svg>
+              }
+              className={tm(CLOSE, part.close, corner({ radius }), solid ? 'hover:bg-current/15' : 'hover:bg-eclipse/10 dark:hover:bg-snow/10')}
+            />
           )}
         </div>
       </div>
@@ -143,69 +157,92 @@ const Alert: FC<Props> = ({
 Alert.displayName = 'Alert'
 export { Alert }
 
-// types
+/** #endregion */
+
+/** #region Types */
+
+/**
+ * The alert's props, and every attribute of `<div>`.
+ */
 type Props = Omit<ComponentProps<'div'>, 'title'> &
   VariantProps<typeof styles> & {
-    /** the headline, in a few words: "Card expires soon" */
+    /**
+     * The headline, in a few words: "Card expires soon".
+     */
     title: ReactNode
-    /** the details: what happened and what to do next */
+    /**
+     * The details: what happened and what to do next.
+     */
     children?: ReactNode
-    /** replaces the state's icon; `false` shows none */
+    /**
+     * Replaces the state's icon; `false` shows none.
+     */
     icon?: ReactNode | false
-    /** buttons or links: "Update card" */
+    /**
+     * Buttons or links: "Update card".
+     */
     actions?: ReactNode
-    /** `stacked`: the actions under the text; `inline`: at the end of the row, for short messages */
+    /**
+     * `stacked`: the actions under the text; `inline`: at the end of the row, for short messages.
+     */
     layout?: 'stacked' | 'inline'
-    /** shows or hides it from outside; hiding folds it away. Leave it out to let the × hide it */
+    /**
+     * Shows or hides it from outside; hiding folds it away. Leave it out to let the × hide it.
+     */
     open?: boolean
-    /** shows the × (it also shows whenever `onDismiss` is given) */
+    /**
+     * Shows the × (it also shows whenever `onDismiss` is given).
+     */
     dismissible?: boolean
-    /** with `open`: called when the × is pressed. Without: called once the alert has folded away */
+    /**
+     * With `open`: called when the × is pressed. Without: called once the alert has folded away.
+     */
     onDismiss?: () => void
-    /** the × button's name for screen readers, followed by the title: "Dismiss: Card expires soon" */
+    /**
+     * The × button's name for screen readers, followed by the title: "Dismiss: Card expires soon".
+     */
     dismissLabel?: string
   }
 
-// functions
-/** moves focus out of a closing alert: to the next control after it, else the one before, so the keyboard keeps its place */
-function handOffFocus(root: HTMLElement | null) {
-  if (!root || !root.contains(document.activeElement)) return
-  const all = [...document.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => !root.contains(el) && el.checkVisibility?.() !== false)
-  const next = all.find((el) => root.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)
-  const previous = all.findLast((el) => root.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING)
-  ;(next ?? previous)?.focus({ preventScroll: true })
-}
+/** #endregion */
 
-// consts
+/** #region Constants */
+
+/**
+ * What can take focus, to find where it goes when the alert leaves.
+ */
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 /**
- * the parts that grow with `size`, on the library's steps: icons 14/16/18px like Button and Input,
- * the × a square icon button (24/28/32px) pulled into the corner so it adds no height
+ * The parts that grow with `size`, on the library's steps.
+ * Icons are 14, 16 and 18px, like Button and Input. The × is a Button of 24, 28 and 32px (`button` is its size,
+ * `close` what differs from it), pulled into the corner so it adds no height.
  */
 const PARTS = {
-  sm: { icon: '[&_svg]:size-3.5', actions: 'mt-2', inline: '-my-1', close: '-my-0.5 -me-1 size-6 [&_svg]:size-3.5' },
-  md: { icon: '[&_svg]:size-4', actions: 'mt-3', inline: '-my-0.5', close: '-my-0.5 -me-1.5 size-7 [&_svg]:size-4' },
-  lg: { icon: '[&_svg]:size-4.5', actions: 'mt-3', inline: '-my-0.5', close: '-my-1 -me-2 size-8 [&_svg]:size-4.5' },
-}
+  sm: { icon: '[&_svg]:size-3.5', actions: 'mt-2', inline: '-my-1', button: 'sm', close: '-my-0.5 -me-1 data-[onlyicon=true]:size-6' },
+  md: { icon: '[&_svg]:size-4', actions: 'mt-3', inline: '-my-0.5', button: 'sm', close: '-my-0.5 -me-1.5 [&_svg]:size-4' },
+  lg: { icon: '[&_svg]:size-4.5', actions: 'mt-3', inline: '-my-0.5', button: 'md', close: '-my-1 -me-2 [&_svg]:size-4.5' },
+} as const
 
-const ICON = 'flex h-lh shrink-0 items-center motion-safe:transition-[scale,opacity] motion-safe:duration-200 motion-safe:ease-out motion-safe:starting:scale-75 motion-safe:starting:opacity-0'
-/** new words fade in and settle 2px down, like the alert's own entrance */
-const SWAP = 'motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:ease-out motion-safe:starting:-translate-y-0.5 motion-safe:starting:opacity-0'
-/** the ×: a ghost icon button, with Button's hover, press and focus ring */
-const CLOSE = [
-  'grid shrink-0 cursor-pointer place-items-center text-current opacity-60',
-  'transition-[opacity,background-color,scale] duration-120 hover:opacity-100 hover:duration-150 active:duration-90',
-  'motion-safe:active:scale-95 motion-reduce:active:brightness-90',
-  'focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-current',
-].join(' ')
+/** #endregion */
 
+/** #region Icons */
+
+/**
+ * The frame the state icons are drawn in.
+ *
+ * @param props The icon's paths, as `children`.
+ * @returns The icon.
+ */
 const Svg = ({ children }: { children: ReactNode }) => (
   <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
     {children}
   </svg>
 )
 
+/**
+ * The "i" in a circle, for `info` and `default`.
+ */
 const INFO = (
   <Svg>
     <circle cx='8' cy='8' r='6.25' />
@@ -213,7 +250,10 @@ const INFO = (
   </Svg>
 )
 
-const ICONS: Record<NonNullable<VariantProps<typeof styles>['state']>, ReactNode> = {
+/**
+ * The icon of each state.
+ */
+const STATE_ICONS: Record<NonNullable<VariantProps<typeof styles>['state']>, ReactNode> = {
   default: INFO,
   info: INFO,
   brand: (
@@ -241,7 +281,31 @@ const ICONS: Record<NonNullable<VariantProps<typeof styles>['state']>, ReactNode
   ),
 }
 
-// styles
+/** #endregion */
+
+/** #region Styles */
+
+/**
+ * The icon's box.
+ * One line tall, so the icon sits centred on the title's first line; a new state pops it in again.
+ */
+const ICON = 'flex h-lh shrink-0 items-center motion-safe:transition-[scale,opacity] motion-safe:duration-200 motion-safe:ease-out motion-safe:starting:scale-75 motion-safe:starting:opacity-0'
+
+/**
+ * New words.
+ * They fade in and settle 2px down, like the alert's own entrance.
+ */
+const SWAP = 'motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:ease-out motion-safe:starting:-translate-y-0.5 motion-safe:starting:opacity-0'
+
+/**
+ * What the × changes on Button.
+ * It takes the alert's text colour, at 60% until it is hovered or focused, so it reads on every variant.
+ */
+const CLOSE = 'shrink-0 text-current/60 hover:text-current focus-visible:text-current'
+
+/**
+ * The card.
+ */
 const styles = cva('flex w-full items-start border text-foreground-primary', {
   variants: {
     variant: {
@@ -289,7 +353,9 @@ const styles = cva('flex w-full items-start border text-foreground-primary', {
   defaultVariants: { variant: 'default', state: 'info', size: 'md', radius: 'none' },
 })
 
-/** the icon, in the state's strong shade */
+/**
+ * The icon's colour: the state's strong shade.
+ */
 const ink = cva('', {
   variants: {
     state: {
@@ -304,7 +370,10 @@ const ink = cva('', {
   defaultVariants: { state: 'info' },
 })
 
-/** the title: primary on the quiet card; on `filled` and `outline` it takes the state's strong shade, as Badge's text does */
+/**
+ * The title's colour.
+ * Primary on the quiet card; on `filled` and `outline` it takes the state's strong shade, as Badge's text does.
+ */
 const heading = cva('', {
   variants: {
     variant: { default: 'text-foreground-primary', filled: null, outline: null, solid: null },
@@ -320,8 +389,31 @@ const heading = cva('', {
   ],
 })
 
-/** the ×'s corners, a step tighter than the card's so it nests inside them */
+/**
+ * The corners of the buttons inside.
+ * A step tighter than the card's, so they nest inside them.
+ */
 const corner = cva('', {
   variants: { radius: { none: 'rounded-none', sm: 'rounded-xs', md: 'rounded-sm', lg: 'rounded-md' } },
   defaultVariants: { radius: 'none' },
 })
+
+/** #endregion */
+
+/** #region Helpers */
+
+/**
+ * Moves focus out of a closing alert.
+ * It goes to the next control after it, else the one before, so the keyboard keeps its place.
+ *
+ * @param root The alert.
+ */
+function handOffFocus(root: HTMLElement | null) {
+  if (!root || !root.contains(document.activeElement)) return
+  const all = [...document.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => !root.contains(el) && el.checkVisibility?.() !== false)
+  const next = all.find((el) => root.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)
+  const previous = all.findLast((el) => root.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING)
+  ;(next ?? previous)?.focus({ preventScroll: true })
+}
+
+/** #endregion */

@@ -1,5 +1,10 @@
-// Every component from one place: `import { Button, Modal, toast } from '@/core'`.
-// Each file in core/ui still stands alone, so copying one into another project keeps working.
+/**
+ * Every component from one place.
+ * Each file in `core/ui` can still be copied on its own, along with the files the README lists for it.
+ *
+ * @example
+ * import { Button, Modal, toast } from '@/core'
+ */
 
 export { Accordion, AccordionItem } from './ui/accordion'
 export { Alert } from './ui/alert'
@@ -16,6 +21,7 @@ export { ContextMenu, type ContextMenuItem } from './ui/context-menu'
 export { DatePicker, type DateRange as DatePickerRange } from './ui/date-picker'
 export { Drawer } from './ui/drawer'
 export { EmptyState } from './ui/empty-state'
+export { FieldMessage, messageId } from './ui/field-message'
 export { FileUpload, type FileUploadItem } from './ui/file-upload'
 export { Input } from './ui/input'
 export { Kbd } from './ui/kbd'

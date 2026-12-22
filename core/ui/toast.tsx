@@ -4,6 +4,8 @@ import { type FC, type FocusEvent, type KeyboardEvent, type PointerEvent, type R
 import { createPortal } from 'react-dom'
 import { tm, cva } from '@/core/utils/tw-merge'
 
+/** #region Components */
+
 /**
  * // core/ui/toast.tsx
  * Figma source: → Toast;
@@ -21,6 +23,9 @@ import { tm, cva } from '@/core/utils/tw-merge'
  * Built to stay cheap: one store, one listener per page for tab visibility and open modals, one
  * ResizeObserver per stack, memoised toasts that only re-render when their own place changes, CSS
  * `@starting-style` for the entrance, and swipes written straight to the element, not through React.
+ *
+ * @param props Where toasts appear, how long they stay, and their look.
+ * @returns The region that holds every stack.
  */
 const Toaster: FC<ToasterProps> = ({
   id,
@@ -109,7 +114,13 @@ const Toaster: FC<ToasterProps> = ({
 }
 Toaster.displayName = 'Toaster'
 
-/** one corner's stack: the newest toast in front, the older ones peeking out behind it, fanned out on hover, focus or a tap */
+/**
+ * One corner's stack.
+ * The newest toast is in front, the older ones peek out behind it, and they fan out on hover, focus or a tap.
+ *
+ * @param props The corner, its toasts, and what the Toaster passes down.
+ * @returns The list of toasts.
+ */
 const Stack = memo<StackProps>(({ place, items, hidden, duration, visible, expand, variant, size, radius, closeButton, closeLabel, progress }) => {
   const list = useRef<HTMLOListElement>(null)
   const [heights, setHeights] = useState<Record<string, number>>({})
@@ -231,7 +242,13 @@ const Stack = memo<StackProps>(({ place, items, hidden, duration, visible, expan
 })
 Stack.displayName = 'ToastStack'
 
-/** one toast: slides in from its edge, counts down while nothing pauses it, and fades out on close */
+/**
+ * One toast.
+ * It slides in from its edge, counts down while nothing pauses it, and fades out on close.
+ *
+ * @param props The toast, its place in the stack, and its look.
+ * @returns The list item.
+ */
 const Toast = memo<ToastProps>(({ item, y, scale, height, index, hidden, faded, front, top, swipeX, paused, duration: fallback, variant, size, radius, closeButton, closeLabel, progress, observe, onTap }) => {
   const ref = useRef<HTMLLIElement>(null)
   const content = useRef<HTMLDivElement>(null)
@@ -416,15 +433,19 @@ const Toast = memo<ToastProps>(({ item, y, scale, height, index, hidden, faded, 
           </button>
         )}
       </div>
-      {progress && timed && <span ref={bar} aria-hidden='true' className={tm('absolute inset-x-0 bottom-0 h-0.5 ltr:origin-left rtl:origin-right', solid ? 'bg-current/40' : bar_({ tone }))} />}
+      {progress && timed && <span ref={bar} aria-hidden='true' className={tm('absolute inset-x-0 bottom-0 h-0.5 ltr:origin-left rtl:origin-right', solid ? 'bg-current/40' : fill({ tone }))} />}
     </li>
   )
 })
 Toast.displayName = 'Toast'
 
 /**
- * Shows a toast when its child is clicked: for content rendered on the server, where `toast()` can't be
- * called from a handler. Takes the same options as `toast`, with the message as `title`.
+ * Shows a toast when its child is clicked.
+ * For content rendered on the server, where `toast()` can't be called from a handler. It takes the same options as
+ * {@link toast}, with the message as `title`.
+ *
+ * @param props The child, the message, and the toast's options.
+ * @returns The child, in an inline wrapper.
  */
 const ToastTrigger: FC<ToastTriggerProps> = ({ children, title, className, ...options }) => (
   <span data-slot='toast-trigger' className={tm('inline-flex w-fit', className)} onClick={() => toast(title, options)}>
@@ -433,10 +454,19 @@ const ToastTrigger: FC<ToastTriggerProps> = ({ children, title, className, ...op
 )
 ToastTrigger.displayName = 'ToastTrigger'
 
-// functions
+export { Toaster, ToastTrigger, toast, toastPromise, dismissToast }
+
+/** #endregion */
+
+/** #region Toasts */
+
 /**
- * Shows a toast and returns its id. Pass an `id` that is already showing to change that toast in place:
- * its words, state and time left all start again.
+ * Shows a toast.
+ * Pass an `id` that is already showing to change that toast in place: its words, state and time left all start again.
+ *
+ * @param title The message.
+ * @param options Its details, look, timing and action.
+ * @returns The toast's id.
  */
 function toast(title: ReactNode, options: ToastOptions = {}) {
   const id = options.id ?? `toast-${++count}`
@@ -448,8 +478,12 @@ function toast(title: ReactNode, options: ToastOptions = {}) {
 }
 
 /**
- * Shows a loading toast while a promise runs, then turns it into a success or an error. Returns the
- * promise, so it can still be awaited.
+ * Shows a loading toast while a promise runs, then turns it into a success or an error.
+ *
+ * @param promise The promise, or a function that starts it.
+ * @param messages What to say while it runs, and at the end.
+ * @param options The toast's other options.
+ * @returns The promise, so it can still be awaited.
  */
 function toastPromise<T>(promise: Promise<T> | (() => Promise<T>), messages: PromiseMessages<T>, options: Omit<ToastOptions, 'state' | 'id'> = {}) {
   const id = toast(messages.loading, { ...options, duration: undefined, state: 'loading' })
@@ -461,198 +495,416 @@ function toastPromise<T>(promise: Promise<T> | (() => Promise<T>), messages: Pro
   return run
 }
 
-/** closes one toast by its id, or every toast when called without one */
+/**
+ * Closes a toast.
+ *
+ * @param id The toast's id; every toast closes without one.
+ */
 function dismissToast(id?: string) {
   toasts = toasts.map((t) => (!t.closing && (id === undefined || t.id === id) ? { ...t, closing: true } : t))
   emit()
 }
 
-const removeToast = (id: string) => {
-  toasts = toasts.filter((t) => t.id !== id || !t.closing)
-  emit()
-}
+/** #endregion */
 
-const subscribe = (listener: () => void) => {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
-const snapshot = () => toasts
-const serverSnapshot = () => NONE
-const emit = () => listeners.forEach((listener) => listener())
-
-/** one `visibilitychange` listener for every Toaster: timers stop while the tab is in the background */
-const subscribeVisibility = (listener: () => void) => {
-  document.addEventListener('visibilitychange', listener)
-  return () => document.removeEventListener('visibilitychange', listener)
-}
+/** #region Types */
 
 /**
- * A modal dialog makes everything outside it inert, so while one is open the region moves into the one
- * opened last. One MutationObserver watches for dialogs opening and closing, shared by every Toaster.
+ * What a toast is about, which sets its icon and colour.
  */
-const subscribeModals = (listener: () => void) => {
-  modalListeners.add(listener)
-  if (!modalObserver) {
-    modalObserver = new MutationObserver(syncModals)
-    modalObserver.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] })
-    syncModals()
-  }
-  return () => {
-    modalListeners.delete(listener)
-    if (modalListeners.size) return
-    modalObserver?.disconnect()
-    modalObserver = null
-    opened.length = 0
-    modalHost = null
-  }
-}
-const syncModals = () => {
-  const modals = [...document.querySelectorAll('dialog')].filter((d) => d.matches(':modal'))
-  for (let i = opened.length - 1; i >= 0; i--) if (!modals.includes(opened[i])) opened.splice(i, 1)
-  for (const d of modals) if (!opened.includes(d)) opened.push(d)
-  const next = opened.at(-1) ?? null
-  if (next === modalHost) return
-  modalHost = next
-  modalListeners.forEach((listener) => listener())
-}
-
-export { Toaster, ToastTrigger, toast, toastPromise, dismissToast }
-
-// types
 type State = 'default' | 'brand' | 'info' | 'success' | 'warning' | 'error' | 'loading'
+
+/**
+ * How much of the state's colour a toast shows.
+ */
 type Variant = 'default' | 'filled' | 'outline' | 'solid'
+
+/**
+ * A corner of the window, or the middle of its top or bottom.
+ */
 type Position = 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right'
+
+/**
+ * The toasts' size.
+ */
 type Size = 'sm' | 'md' | 'lg'
+
+/**
+ * How round the corners are.
+ */
 type Radius = 'none' | 'sm' | 'md' | 'lg'
 
+/**
+ * What a toast can be given besides its message.
+ */
 export type ToastOptions = {
-  /** set it to update a toast that is already showing, instead of adding one */
+  /**
+   * Set it to update a toast that is already showing, instead of adding one.
+   */
   id?: string
-  /** a second line */
+  /**
+   * A second line.
+   */
   description?: ReactNode
-  /** its colour and icon; `error` is read out at once; `loading` shows a spinner and stays until it is updated */
+  /**
+   * Its colour and icon; `error` is read out at once; `loading` shows a spinner and stays until it is updated.
+   */
   state?: State
-  /** `default` a quiet card with the colour in the icon, `filled` a tint, `outline` a border, `solid` the colour itself. Defaults to the Toaster's */
+  /**
+   * `default` a quiet card with the colour in the icon, `filled` a tint, `outline` a border, `solid` the colour itself. Defaults to the Toaster's.
+   */
   variant?: Variant
-  /** replaces the state's icon; `false` shows none */
+  /**
+   * Replaces the state's icon; `false` shows none.
+   */
   icon?: ReactNode | false
-  /** how long it stays, in ms; `Infinity` keeps it until it is closed. Defaults to the Toaster's */
+  /**
+   * How long it stays, in ms; `Infinity` keeps it until it is closed. Defaults to the Toaster's.
+   */
   duration?: number
-  /** a bar along the bottom that shows the time left. Defaults to the Toaster's */
+  /**
+   * A bar along the bottom that shows the time left. Defaults to the Toaster's.
+   */
   progress?: boolean
-  /** one button, such as Undo; a click runs `onClick` and closes the toast */
+  /**
+   * One button, such as Undo; a click runs `onClick` and closes the toast.
+   */
   action?: { label: string; onClick?: () => void }
-  /** `false` hides the ×, ignores Escape and can't be swiped: it closes on its timer, its action or `dismissToast` */
+  /**
+   * `false` hides the ×, ignores Escape and can't be swiped: it closes on its timer, its action or `dismissToast`.
+   */
   dismissible?: boolean
-  /** a corner other than the Toaster's */
+  /**
+   * A corner other than the Toaster's.
+   */
   position?: Position
-  /** the `id` of the Toaster to show it in, when there is more than one */
+  /**
+   * The `id` of the Toaster to show it in, when there is more than one.
+   */
   toaster?: string
-  /** called once it has closed, for any reason */
+  /**
+   * Called once it has closed, for any reason.
+   */
   onDismiss?: () => void
 }
 
+/**
+ * The messages of {@link toastPromise}.
+ */
 type PromiseMessages<T> = {
+  /**
+   * Shown while the promise runs.
+   */
   loading: ReactNode
+  /**
+   * Shown once it resolves; a function gets the value.
+   */
   success: ReactNode | ((value: T) => ReactNode)
+  /**
+   * Shown when it rejects; a function gets the error.
+   */
   error: ReactNode | ((error: unknown) => ReactNode)
 }
 
-type ToasterProps = {
-  /** tells Toasters apart when a page has more than one; toasts pick one with their `toaster` option */
+/**
+ * The props of {@link Toaster}.
+ */
+export type ToasterProps = {
+  /**
+   * Tells Toasters apart when a page has more than one; toasts pick one with their `toaster` option.
+   */
   id?: string
-  /** the corner toasts appear in */
+  /**
+   * The corner toasts appear in.
+   */
   position?: Position
-  /** how long a toast stays, in ms */
+  /**
+   * How long a toast stays, in ms.
+   */
   duration?: number
-  /** how many toasts show in a stack; older ones wait hidden behind */
+  /**
+   * How many toasts show in a stack; older ones wait hidden behind.
+   */
   visible?: number
-  /** keeps every stack fanned out, instead of only on hover, focus or a tap */
+  /**
+   * Keeps every stack fanned out, instead of only on hover, focus or a tap.
+   */
   expand?: boolean
-  /** the toasts' look; each toast can pick its own */
+  /**
+   * The toasts' look; each toast can pick its own.
+   */
   variant?: Variant
-  /** text, padding and width: 288, 320 or 384px */
+  /**
+   * Text, padding and width: 288, 320 or 384px.
+   */
   size?: Size
+  /**
+   * How round the corners are.
+   */
   radius?: Radius
-  /** the × on each toast */
+  /**
+   * The × on each toast.
+   */
   closeButton?: boolean
-  /** the ×'s name for screen readers */
+  /**
+   * The ×'s name for screen readers.
+   */
   closeLabel?: string
-  /** a bar along the bottom of each toast that shows the time left */
+  /**
+   * A bar along the bottom of each toast that shows the time left.
+   */
   progress?: boolean
-  /** names the region for screen readers */
+  /**
+   * Names the region for screen readers.
+   */
   label?: string
-  /** the key that moves focus to the newest toast; an empty string turns it off */
+  /**
+   * The key that moves focus to the newest toast; an empty string turns it off.
+   */
   hotkey?: string
+  /**
+   * Extra classes for the region.
+   */
   className?: string
 }
 
-type ToastTriggerProps = ToastOptions & {
-  /** the message */
+/**
+ * The props of {@link ToastTrigger}: the message, the child, and the toast's options.
+ */
+export type ToastTriggerProps = ToastOptions & {
+  /**
+   * The message.
+   */
   title: ReactNode
-  /** the element that shows the toast on a click, usually a button */
+  /**
+   * The element that shows the toast on a click, usually a button.
+   */
   children: ReactNode
-  /** classes for the inline wrapper around it */
+  /**
+   * Classes for the inline wrapper around it.
+   */
   className?: string
 }
 
-type Item = ToastOptions & { id: string; title: ReactNode; born: number; updated: number; closing: boolean }
-type Layout = { y: number; scale: number; height?: number; index: number; hidden: boolean; faded: boolean }
-type StackProps = {
-  place: Position
-  items: Item[]
+/**
+ * A toast in the store.
+ */
+type Item = ToastOptions & {
+  /**
+   * Tells it apart from the others.
+   */
+  id: string
+  /**
+   * The message.
+   */
+  title: ReactNode
+  /**
+   * When it was first shown, in ms.
+   */
+  born: number
+  /**
+   * Goes up with every update, which starts its time again.
+   */
+  updated: number
+  /**
+   * `true` while it fades out, `false` before.
+   */
+  closing: boolean
+}
+
+/**
+ * A toast's place in its stack.
+ */
+type Layout = {
+  /**
+   * How far it sits from the stack's edge, in px.
+   */
+  y: number
+  /**
+   * How large it is drawn; `1` is full size.
+   */
+  scale: number
+  /**
+   * Its height in px; its own until it is measured.
+   */
+  height?: number
+  /**
+   * Its place, counted from the front.
+   */
+  index: number
+  /**
+   * `true` when it waits unseen behind the others, `false` when it shows.
+   */
   hidden: boolean
+  /**
+   * `true` when its content is hidden because another toast covers it, `false` otherwise.
+   */
+  faded: boolean
+}
+
+/**
+ * The props of a stack.
+ */
+type StackProps = {
+  /**
+   * The corner the stack sits in.
+   */
+  place: Position
+  /**
+   * Its toasts, oldest first.
+   */
+  items: Item[]
+  /**
+   * `true` while the tab is in the background, `false` while it is in view.
+   */
+  hidden: boolean
+  /**
+   * How long a toast stays, in ms.
+   */
   duration: number
+  /**
+   * How many toasts show; older ones wait hidden behind.
+   */
   visible: number
+  /**
+   * `true` keeps the stack fanned out, `false` fans it out on hover, focus or a tap.
+   */
   expand: boolean
+  /**
+   * The toasts' look.
+   */
   variant: Variant
+  /**
+   * The toasts' text, padding and width.
+   */
   size: Size
+  /**
+   * How round the corners are.
+   */
   radius: Radius
+  /**
+   * `true` puts a × on each toast, `false` none.
+   */
   closeButton: boolean
+  /**
+   * The ×'s name for screen readers.
+   */
   closeLabel: string
+  /**
+   * `true` shows the time left as a bar, `false` hides it.
+   */
   progress: boolean
 }
+
+/**
+ * The props of one toast.
+ */
 type ToastProps = Omit<Layout, 'height'> & {
+  /**
+   * The toast.
+   */
   item: Item
+  /**
+   * Its height in px; its own until it is measured.
+   */
   height?: number
+  /**
+   * `true` for the newest toast of the stack, `false` for the rest.
+   */
   front: boolean
+  /**
+   * `true` for a stack at the top of the window, `false` at the bottom.
+   */
   top: boolean
+  /**
+   * The side a sideways swipe closes it toward: `-1` left, `1` right, `0` either.
+   */
   swipeX: -1 | 0 | 1
+  /**
+   * `true` stops its timer, `false` lets it run.
+   */
   paused: boolean
+  /**
+   * How long a toast stays, in ms.
+   */
   duration: number
+  /**
+   * The toasts' look.
+   */
   variant: Variant
+  /**
+   * The toasts' text, padding and width.
+   */
   size: Size
+  /**
+   * How round the corners are.
+   */
   radius: Radius
+  /**
+   * `true` puts a × on each toast, `false` none.
+   */
   closeButton: boolean
+  /**
+   * The ×'s name for screen readers.
+   */
   closeLabel: string
+  /**
+   * `true` shows the time left as a bar, `false` hides it.
+   */
   progress: boolean
+  /**
+   * Has the stack measure its content.
+   */
   observe: (id: string, el: HTMLElement | null) => (() => void) | undefined
+  /**
+   * Called when it is tapped on a touch screen.
+   */
   onTap: () => void
 }
 
-// consts
-let toasts: Item[] = []
-let count = 0
+/** #endregion */
+
+/** #region Constants */
+
+/**
+ * An empty list.
+ * Always the same one, so an empty corner doesn't re-render.
+ */
 const NONE: Item[] = []
-const listeners = new Set<() => void>()
-/** where focus was before the hotkey, to return to once the toasts are gone */
-let returnFocus: HTMLElement | null = null
 
-let modalHost: HTMLDialogElement | null = null
-let modalObserver: MutationObserver | null = null
-const modalListeners = new Set<() => void>()
-/** the open modals, in the order they opened */
-const opened: HTMLDialogElement[] = []
-
+/**
+ * Every place a stack can sit.
+ */
 const POSITIONS: Position[] = ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right']
-/** px between fanned-out toasts, and how far each older one peeks out of a folded stack */
+
+/**
+ * The space between fanned-out toasts, in px.
+ */
 const GAP = 8
+
+/**
+ * How far each older toast peeks out of a folded stack, in px.
+ */
 const PEEK = 10
+
+/**
+ * How long a toast counts as new and slides in, in ms.
+ */
 const ENTER = 400
+
+/**
+ * How long a closing toast takes to fade, in ms.
+ */
 const EXIT = 200
+
+/**
+ * The place of a toast before the stack has laid it out.
+ */
 const EMPTY_LAYOUT: Layout = { y: 0, scale: 1, index: 0, hidden: false, faded: false }
 
-/** 16px from the window's edges */
+/**
+ * Where each stack sits: 16px from the window's edges.
+ */
 const PLACE: Record<Position, string> = {
   'top-left': 'top-4 left-4',
   'top-center': 'top-4 left-1/2 -translate-x-1/2',
@@ -661,32 +913,61 @@ const PLACE: Record<Position, string> = {
   'bottom-center': 'bottom-4 left-1/2 -translate-x-1/2',
   'bottom-right': 'bottom-4 right-4',
 }
-/** a sideways swipe closes toward the nearest side; centred stacks close either way */
+
+/**
+ * The side a sideways swipe closes toward.
+ * It is the nearest one; centred stacks close either way.
+ */
 const SWIPE: Record<Position, -1 | 0 | 1> = { 'top-left': -1, 'top-center': 0, 'top-right': 1, 'bottom-left': -1, 'bottom-center': 0, 'bottom-right': 1 }
+
+/**
+ * The stack's width, by size.
+ */
 const WIDTH: Record<Size, string> = {
   sm: 'w-72 max-w-[calc(100vw-2rem)]',
   md: 'w-80 max-w-[calc(100vw-2rem)]',
   lg: 'w-96 max-w-[calc(100vw-2rem)]',
 }
 
-/** the parts that grow with `size`, on the library's steps, as in Alert */
+/**
+ * The parts that grow with `size`, on the library's steps, as in Alert.
+ */
 const PARTS = {
   sm: { box: 'gap-2 px-3 py-2.5 text-sm', icon: '[&_svg]:size-3.5', action: 'h-6 px-2', close: '-my-0.5 -me-1.5 size-6 [&_svg]:size-3.5' },
   md: { box: 'gap-2.5 p-3 text-base', icon: '[&_svg]:size-4', action: 'h-7 px-2.5', close: '-my-0.5 -me-1.5 size-7 [&_svg]:size-4' },
   lg: { box: 'gap-3 p-4 text-base', icon: '[&_svg]:size-4.5', action: 'h-8 px-3', close: '-my-1 -me-2 size-8 [&_svg]:size-4.5' },
 }
 
+/** #endregion */
+
+/** #region Icons */
+
+/**
+ * The frame the state icons are drawn in.
+ *
+ * @param props The icon's paths, as `children`.
+ * @returns The icon.
+ */
 const Svg = ({ children }: { children: ReactNode }) => (
   <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
     {children}
   </svg>
 )
+
+/**
+ * The "i" in a circle, for `info`.
+ */
 const INFO = (
   <Svg>
     <circle cx='8' cy='8' r='6.25' />
     <path d='M8 7.25V11M8 5h.01' />
   </Svg>
 )
+
+/**
+ * The icon of each state.
+ * A plain toast has none, and `loading` a spinner.
+ */
 const ICONS: Record<State, ReactNode> = {
   default: null,
   info: INFO,
@@ -720,16 +1001,73 @@ const ICONS: Record<State, ReactNode> = {
   ),
 }
 
-// styles
-/** a new toast slides in from its edge and fades in, from `@starting-style`: no extra render */
+/** #endregion */
+
+/** #region State */
+
+/**
+ * Every toast on the page, oldest first.
+ */
+let toasts: Item[] = []
+
+/**
+ * Counts toasts and updates, for ids and for restarting timers.
+ */
+let count = 0
+
+/**
+ * The Toasters to tell when the toasts change.
+ */
+const listeners = new Set<() => void>()
+
+/**
+ * Where focus was before the hotkey, to return to once the toasts are gone.
+ */
+let returnFocus: HTMLElement | null = null
+
+/**
+ * The modal the region sits in, or `null` when none is open.
+ */
+let modalHost: HTMLDialogElement | null = null
+
+/**
+ * Watches for dialogs opening and closing, while a Toaster is on the page.
+ */
+let modalObserver: MutationObserver | null = null
+
+/**
+ * The Toasters to tell when the top modal changes.
+ */
+const modalListeners = new Set<() => void>()
+
+/**
+ * The open modals, in the order they opened.
+ */
+const opened: HTMLDialogElement[] = []
+
+/** #endregion */
+
+/** #region Styles */
+
+/**
+ * A new toast at the top slides down from its edge and fades in.
+ * It starts from `@starting-style`: no extra render.
+ */
 const ENTER_TOP = 'starting:-translate-y-full starting:opacity-0'
+
+/**
+ * A new toast at the bottom slides up from its edge and fades in.
+ * It starts from `@starting-style`: no extra render.
+ */
 const ENTER_BOTTOM = 'starting:translate-y-full starting:opacity-0'
 
 /**
- * Moves over 400ms on a curve that starts at once and lands softly; closes in 200ms, accelerating away.
- * A swipe turns transitions off while the finger is down. Reduced motion: only the opacity changes.
- * The colours follow Alert: `default` a quiet card with the state in the icon, `filled` a tint, `outline`
- * a border in the state colour, `solid` the colour itself. The hairline is drawn inside, so it doesn't add height.
+ * The card.
+ * It moves over 400ms on a curve that starts at once and lands softly, and closes in 200ms, accelerating away. A swipe turns
+ * transitions off while the finger is down. Reduced motion: only the opacity changes.
+ *
+ * The colours follow Alert: `default` a quiet card with the state in the icon, `filled` a tint, `outline` a border in the
+ * state colour, `solid` the colour itself. The hairline is drawn inside, so it doesn't add height.
  */
 const styles = cva(
   [
@@ -772,10 +1110,15 @@ const styles = cva(
   }
 )
 
-/** one line tall, so the icon sits centred on the title's first line; a new state pops it in again */
+/**
+ * The icon's box.
+ * One line tall, so the icon sits centred on the title's first line; a new state pops it in again.
+ */
 const ICON = 'flex h-lh shrink-0 items-center motion-safe:transition-[scale,opacity] motion-safe:duration-200 motion-safe:ease-out motion-safe:starting:scale-75 motion-safe:starting:opacity-0'
 
-/** the icon, in the state's strong shade */
+/**
+ * The icon's colour: the state's strong shade.
+ */
 const ink = cva('', {
   variants: {
     tone: {
@@ -789,7 +1132,10 @@ const ink = cva('', {
   },
 })
 
-/** the title: primary on the quiet card; on `filled` and `outline` the state's strong shade, as on Alert */
+/**
+ * The title's colour.
+ * Primary on the quiet card; on `filled` and `outline` it takes the state's strong shade, as Badge's text does.
+ */
 const heading = cva('', {
   variants: {
     variant: { default: 'text-foreground-primary', filled: null, outline: null, solid: 'text-current' },
@@ -805,31 +1151,135 @@ const heading = cva('', {
   ],
 })
 
-/** the progress bar, in the state's colour */
-const bar_ = cva('', {
+/**
+ * The progress bar, in the state's colour.
+ */
+const fill = cva('', {
   variants: {
     tone: { default: 'bg-foreground-muted/50', brand: 'bg-brand', info: 'bg-info', success: 'bg-success', warning: 'bg-warning', error: 'bg-error' },
   },
 })
 
-/** the action: a small outline button */
+/**
+ * The action: a small outline button.
+ */
 const ACTION = [
   'inline-flex shrink-0 cursor-pointer items-center self-center border font-medium',
   'transition-[background-color,scale] duration-120 motion-safe:active:scale-95',
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current',
 ].join(' ')
 
-/** the ×: a ghost icon button pulled into the corner, as on Alert */
+/**
+ * The ×.
+ * A ghost icon button pulled into the corner, as on Alert.
+ */
 const CLOSE = [
   'grid shrink-0 cursor-pointer place-items-center',
   'transition-[color,background-color,opacity,scale] duration-120 motion-safe:active:scale-95',
   'focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current',
 ].join(' ')
 
-/** the buttons' corners, a step tighter than the card's so they nest inside them */
+/**
+ * The corners of the buttons inside.
+ * A step tighter than the card's, so they nest inside them.
+ */
 const corner = cva('', {
   variants: { radius: { none: 'rounded-none', sm: 'rounded-xs', md: 'rounded-sm', lg: 'rounded-md' } },
   defaultVariants: { radius: 'none' },
 })
 
-export type { ToasterProps, ToastTriggerProps }
+/** #endregion */
+
+/** #region Helpers */
+
+/**
+ * Takes a closed toast out of the store.
+ *
+ * @param id The toast's id.
+ */
+const removeToast = (id: string) => {
+  toasts = toasts.filter((t) => t.id !== id || !t.closing)
+  emit()
+}
+
+/**
+ * Listens for toasts being added, changed or removed.
+ *
+ * @param listener Called on every change.
+ * @returns A function that stops listening.
+ */
+const subscribe = (listener: () => void) => {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+/**
+ * Reads the toasts in the browser.
+ *
+ * @returns Every toast.
+ */
+const snapshot = () => toasts
+
+/**
+ * Reads the toasts on the server, where there are never any.
+ *
+ * @returns An empty list.
+ */
+const serverSnapshot = () => NONE
+
+/**
+ * Tells every Toaster that the toasts changed.
+ */
+const emit = () => listeners.forEach((listener) => listener())
+
+/**
+ * Listens for the tab going to the background and coming back.
+ * Timers stop while it is away.
+ *
+ * @param listener Called on every change.
+ * @returns A function that stops listening.
+ */
+const subscribeVisibility = (listener: () => void) => {
+  document.addEventListener('visibilitychange', listener)
+  return () => document.removeEventListener('visibilitychange', listener)
+}
+
+/**
+ * Listens for the top modal changing.
+ * A modal dialog makes everything outside it inert, so while one is open the region moves into the one opened last. One
+ * MutationObserver watches for dialogs opening and closing, shared by every Toaster.
+ *
+ * @param listener Called on every change.
+ * @returns A function that stops listening.
+ */
+const subscribeModals = (listener: () => void) => {
+  modalListeners.add(listener)
+  if (!modalObserver) {
+    modalObserver = new MutationObserver(syncModals)
+    modalObserver.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] })
+    syncModals()
+  }
+  return () => {
+    modalListeners.delete(listener)
+    if (modalListeners.size) return
+    modalObserver?.disconnect()
+    modalObserver = null
+    opened.length = 0
+    modalHost = null
+  }
+}
+
+/**
+ * Finds the modal opened last, and tells the Toasters when it changed.
+ */
+const syncModals = () => {
+  const modals = [...document.querySelectorAll('dialog')].filter((d) => d.matches(':modal'))
+  for (let i = opened.length - 1; i >= 0; i--) if (!modals.includes(opened[i])) opened.splice(i, 1)
+  for (const d of modals) if (!opened.includes(d)) opened.push(d)
+  const next = opened.at(-1) ?? null
+  if (next === modalHost) return
+  modalHost = next
+  modalListeners.forEach((listener) => listener())
+}
+
+/** #endregion */

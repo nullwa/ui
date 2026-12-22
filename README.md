@@ -13,21 +13,24 @@
 
 ## Components
 
-Each component is a single file in [`core/ui`](core/ui). Copy the file and it works, beyond the shared setup below. Fifteen components need other files, so copy those too:
+Each component is a single file in [`core/ui`](core/ui). Copy the file and it works, beyond the shared setup below. Eighteen components need other files, so copy those too:
 
 | Component       | Also copy                                                                                                                                                                                                        |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Alert           | [`button.tsx`](core/ui/button.tsx)                                                                                                                                                                               |
 | Button group    | [`button.tsx`](core/ui/button.tsx)                                                                                                                                                                               |
 | Checkbox        | [`field-message.tsx`](core/ui/field-message.tsx) and [`validation.ts`](core/utils/validation.ts)                                                                                                                 |
-| Command palette | [`dialog.ts`](core/utils/dialog.ts) and [`scroll-lock.ts`](core/utils/scroll-lock.ts)                                                                                                                            |
+| Command palette | [`kbd.tsx`](core/ui/kbd.tsx), [`dialog.ts`](core/utils/dialog.ts) and [`scroll-lock.ts`](core/utils/scroll-lock.ts)                                                                                              |
+| Context menu    | [`separator.tsx`](core/ui/separator.tsx)                                                                                                                                                                         |
 | Date picker     | [`calendar.tsx`](core/ui/calendar.tsx), [`field-message.tsx`](core/ui/field-message.tsx), [`label.tsx`](core/ui/label.tsx) and [`tooltip.tsx`](core/ui/tooltip.tsx)                                              |
-| Drawer          | [`modal.tsx`](core/ui/modal.tsx), [`dialog.ts`](core/utils/dialog.ts) and [`scroll-lock.ts`](core/utils/scroll-lock.ts)                                                                                          |
-| File upload     | [`field-message.tsx`](core/ui/field-message.tsx), [`label.tsx`](core/ui/label.tsx) and [`tooltip.tsx`](core/ui/tooltip.tsx)                                                                                      |
+| Drawer          | [`button.tsx`](core/ui/button.tsx), [`modal.tsx`](core/ui/modal.tsx), [`dialog.ts`](core/utils/dialog.ts) and [`scroll-lock.ts`](core/utils/scroll-lock.ts)                                                      |
+| File upload     | [`button.tsx`](core/ui/button.tsx), [`field-message.tsx`](core/ui/field-message.tsx), [`label.tsx`](core/ui/label.tsx) and [`tooltip.tsx`](core/ui/tooltip.tsx)                                                  |
 | Input           | [`field-message.tsx`](core/ui/field-message.tsx), [`label.tsx`](core/ui/label.tsx), [`tooltip.tsx`](core/ui/tooltip.tsx) and [`validation.ts`](core/utils/validation.ts)                                         |
 | Label           | [`tooltip.tsx`](core/ui/tooltip.tsx)                                                                                                                                                                             |
-| Modal           | [`dialog.ts`](core/utils/dialog.ts) and [`scroll-lock.ts`](core/utils/scroll-lock.ts)                                                                                                                            |
+| Modal           | [`button.tsx`](core/ui/button.tsx), [`dialog.ts`](core/utils/dialog.ts) and [`scroll-lock.ts`](core/utils/scroll-lock.ts)                                                                                        |
+| Popover         | [`button.tsx`](core/ui/button.tsx)                                                                                                                                                                               |
 | Radio           | [`checkbox.tsx`](core/ui/checkbox.tsx), [`field-message.tsx`](core/ui/field-message.tsx), [`label.tsx`](core/ui/label.tsx), [`tooltip.tsx`](core/ui/tooltip.tsx) and [`validation.ts`](core/utils/validation.ts) |
-| Select          | [`field-message.tsx`](core/ui/field-message.tsx), [`label.tsx`](core/ui/label.tsx) and [`tooltip.tsx`](core/ui/tooltip.tsx)                                                                                      |
+| Select          | [`field-message.tsx`](core/ui/field-message.tsx), [`label.tsx`](core/ui/label.tsx), [`separator.tsx`](core/ui/separator.tsx) and [`tooltip.tsx`](core/ui/tooltip.tsx)                                            |
 | Slider          | [`field-message.tsx`](core/ui/field-message.tsx), [`label.tsx`](core/ui/label.tsx) and [`tooltip.tsx`](core/ui/tooltip.tsx)                                                                                      |
 | Switch          | [`checkbox.tsx`](core/ui/checkbox.tsx), [`field-message.tsx`](core/ui/field-message.tsx) and [`validation.ts`](core/utils/validation.ts)                                                                         |
 | Table           | [`checkbox.tsx`](core/ui/checkbox.tsx), [`field-message.tsx`](core/ui/field-message.tsx) and [`validation.ts`](core/utils/validation.ts)                                                                         |

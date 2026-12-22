@@ -1,7 +1,10 @@
 'use client'
 
 import { type ComponentProps, type FC, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { Separator } from '@/core/ui/separator'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
+
+/** #region Components */
 
 /**
  * // core/ui/context-menu.tsx
@@ -15,6 +18,9 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * The menu is a popover in the browser's top layer, so no `overflow` or `z-index` can clip it.
  * It opens to the left or upward when there is no room, and follows the ARIA menu pattern:
  * arrow keys, Home/End, typing to jump, Enter, Escape, and arrow right/left for submenus.
+ *
+ * @param props The items, what runs them, the area, the look, and every attribute of `<div>` for the menu.
+ * @returns The area, with its menu.
  */
 const ContextMenu: FC<Props> = ({ items, onAction, children, disabled, size, radius, className, triggerClassName, 'aria-label': ariaLabel = 'Actions', ...rest }) => {
   const wrapper = useRef<HTMLDivElement>(null)
@@ -162,9 +168,15 @@ const ContextMenu: FC<Props> = ({ items, onAction, children, disabled, size, rad
   )
 }
 ContextMenu.displayName = 'ContextMenu'
+
 export { ContextMenu }
 
-/** one level of the menu: the root, or a submenu beside the item that opened it */
+/**
+ * One level of the menu: the root, or a submenu beside the item that opened it.
+ *
+ * @param props The items, its depth, whether it is open, where it goes, and what the levels share.
+ * @returns The panel, with the open submenu inside it.
+ */
 const Panel: FC<PanelProps> = ({ items, depth, open, openKey, focusFirst, place, shared, className, ...rest }) => {
   const { size, radius, path, setPath, activate, close, hoverTimer, typed, focusSub } = shared
   const id = useId()
@@ -196,7 +208,7 @@ const Panel: FC<PanelProps> = ({ items, depth, open, openKey, focusFirst, place,
     focusSub.current = withFocus
     setPath((p) => [...p.slice(0, depth), item.value])
   }
-  /** closes this panel's open submenu, if any */
+  // closes this panel's open submenu, if any
   const closeSub = () => setPath((p) => p.slice(0, depth))
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -322,7 +334,7 @@ const Panel: FC<PanelProps> = ({ items, depth, open, openKey, focusFirst, place,
         return (
           <div key={item.value} role='none' className='contents'>
             {/* a line between groups */}
-            {i > 0 && prev.group !== item.group && <div role='separator' className='-mx-1 my-1 h-px shrink-0 bg-border' />}
+            {i > 0 && prev.group !== item.group && <Separator decorative={false} className='-mx-1 my-1 w-auto flex-none' />}
             {item.href && !item.disabled && !item.items ?
               <a href={item.href} {...common}>
                 {content}
@@ -350,118 +362,221 @@ const Panel: FC<PanelProps> = ({ items, depth, open, openKey, focusFirst, place,
   )
 }
 
-// types
+/** #endregion */
+
+/** #region Types */
+
+/**
+ * One item of the menu.
+ */
 export type ContextMenuItem = {
-  /** passed to `onAction`; unique within its menu */
+  /**
+   * Passed to `onAction`; unique within its menu.
+   */
   value: string
+  /**
+   * The text of the item.
+   */
   label: ReactNode
-  /** an icon before the label */
+  /**
+   * An icon before the label.
+   */
   prefix?: ReactNode
-  /** text after the label, usually a keyboard shortcut */
+  /**
+   * Text after the label, usually a keyboard shortcut.
+   */
   suffix?: ReactNode
-  /** items with the same group are listed together, with a line between groups */
+  /**
+   * Items with the same group are listed together, with a line between groups.
+   */
   group?: string
+  /**
+   * `true` dims the item and skips it; `false` leaves it usable.
+   */
   disabled?: boolean
-  /** a link to open */
+  /**
+   * A link to open.
+   */
   href?: string
-  /** what the item does; `onAction` on the menu hears every item too */
+  /**
+   * What the item does; `onAction` on the menu hears every item too.
+   */
   onSelect?: () => void
-  /** shown in the error colour, for actions like Delete */
+  /**
+   * Shown in the error colour, for actions like Delete.
+   */
   destructive?: boolean
-  /** makes it a checkbox item, with a check mark while true */
+  /**
+   * Makes it a checkbox item, with a check mark while true.
+   */
   checked?: boolean
-  /** a submenu, opened beside the item */
+  /**
+   * A submenu, opened beside the item.
+   */
   items?: ContextMenuItem[]
 }
 
+/**
+ * The look: the menu's corners.
+ */
 type Look = VariantProps<typeof menu>
 
+/**
+ * The menu's props, and every attribute of `<div>` for its root panel.
+ */
 type Props = Omit<ComponentProps<'div'>, 'children'> &
   Look & {
-    /** what the menu lists */
+    /**
+     * What the menu lists.
+     */
     items: ContextMenuItem[]
-    /** called with the item's value when an item without a submenu is chosen */
+    /**
+     * Called with the item's value when an item without a submenu is chosen.
+     */
     onAction?: (value: string) => void
-    /** the area that opens the menu on a right-click */
+    /**
+     * The area that opens the menu on a right-click.
+     */
     children: ReactNode
-    /** keeps the browser's own menu */
+    /**
+     * Keeps the browser's own menu.
+     */
     disabled?: boolean
-    /** 12px text in `sm`, 14px in `md` and `lg` */
+    /**
+     * 12px text in `sm`, 14px in `md` and `lg`.
+     */
     size?: 'sm' | 'md' | 'lg'
-    /** classes for the area around `children`, e.g. a height or a dashed border */
+    /**
+     * Classes for the area around `children`, e.g. a height or a dashed border.
+     */
     triggerClassName?: string
   }
 
-type Anchor = { x: number; y: number; keyboard: boolean; key: number }
+/**
+ * Where the menu opens, and what opened it.
+ */
+type Anchor = {
+  /**
+   * Pixels from the window's left edge.
+   */
+  x: number
+  /**
+   * Pixels from the window's top edge.
+   */
+  y: number
+  /**
+   * `true` when a key opened it, so its first item takes focus; `false` for the pointer.
+   */
+  keyboard: boolean
+  /**
+   * A new number each time it opens, so opening it again elsewhere moves it.
+   */
+  key: number
+}
 
+/**
+ * What every level of one menu shares.
+ */
 type Shared = {
+  /**
+   * The size of the items.
+   */
   size: 'sm' | 'md' | 'lg'
+  /**
+   * The corners.
+   */
   radius: NonNullable<Look['radius']>
+  /**
+   * The value of the item whose submenu is open, one per level.
+   */
   path: string[]
+  /**
+   * Changes which submenus are open.
+   */
   setPath: (next: (p: string[]) => string[]) => void
+  /**
+   * Runs an item and closes the menu.
+   */
   activate: (item: ContextMenuItem) => void
+  /**
+   * Closes the menu; `true` also puts focus back where it was, `false` leaves it.
+   */
   close: (refocus: boolean) => void
+  /**
+   * The wait before a hovered item opens or closes a submenu.
+   */
   hoverTimer: { current: ReturnType<typeof setTimeout> | undefined }
+  /**
+   * What was typed to jump to an item, and when.
+   */
   typed: { current: { text: string; at: number } }
+  /**
+   * `true` when the next submenu takes focus, as from the keyboard; `false` when the pointer opens it.
+   */
   focusSub: { current: boolean }
 }
 
+/**
+ * The props of {@link Panel}, and every attribute of `<div>`.
+ */
 type PanelProps = Omit<ComponentProps<'div'>, 'children'> & {
+  /**
+   * What this level lists.
+   */
   items: ContextMenuItem[]
+  /**
+   * How deep it is; `0` for the root.
+   */
   depth: number
+  /**
+   * `true` shows it; `false` hides it.
+   */
   open: boolean
+  /**
+   * Changes each time the menu opens, to place it again.
+   */
   openKey?: number
+  /**
+   * `true` moves focus to the first item; `false` keeps it on the panel or the item that opened it.
+   */
   focusFirst: boolean
+  /**
+   * Puts the panel where it goes.
+   */
   place: (el: HTMLElement) => void
+  /**
+   * What the levels share.
+   */
   shared: Shared
 }
 
-// consts
-/** px kept free between the menu and the window edge */
+/** #endregion */
+
+/** #region Constants */
+
+/**
+ * Px kept free between the menu and the window edge.
+ */
 const EDGE = 8
-/** ms a finger rests before the menu opens */
+
+/**
+ * Ms a finger rests before the menu opens.
+ */
 const LONG_PRESS = 500
-/** ms the pointer rests on an item before its submenu opens, or another one closes */
+
+/**
+ * Ms the pointer rests on an item before its submenu opens, or another one closes.
+ */
 const HOVER_DELAY = 150
 
-// functions
-const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), Math.max(min, max))
+/** #endregion */
 
-/** the items of one panel that can take focus */
-const enabled = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>(':scope > [role=none] > [role^=menuitem]:not([aria-disabled=true])')]
+/** #region Styles */
 
-/** beside the item that opened it, its first item level with that item; on the left when there is no room on the right */
-const placeSub = (el: HTMLElement, item: HTMLElement | null) => {
-  const parent = item?.closest<HTMLElement>('[role=menu]')
-  if (!item || !parent) return
-  const r = item.getBoundingClientRect()
-  const p = parent.getBoundingClientRect()
-  const b = el.getBoundingClientRect()
-  // the page's width without its scrollbar
-  const vw = document.documentElement.clientWidth
-  const vh = document.documentElement.clientHeight
-  const inset = b.height ? parseFloat(getComputedStyle(el).paddingTop) + parseFloat(getComputedStyle(el).borderTopWidth) : 0
-  let x = p.right + b.width + 2 > vw - EDGE ? p.left - b.width - 2 : p.right + 2
-  x = clamp(x, EDGE, vw - b.width - EDGE)
-  const y = clamp(r.top - inset, EDGE, vh - b.height - EDGE)
-  el.style.left = `${Math.round(x)}px`
-  el.style.top = `${Math.round(y)}px`
-}
-
-const Check = () => (
-  <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.75' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true' className='size-3.5'>
-    <path d='M3.5 8.5l3 3 6-7' />
-  </svg>
-)
-
-const Chevron = () => (
-  <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true' className='size-3.5 rtl:rotate-180'>
-    <path d='M6 3.5l4.5 4.5L6 12.5' />
-  </svg>
-)
-
-// styles
-/** the panel: Select's list look; it fades in over 100ms and closes at once, like the browser's own menu */
+/**
+ * The panel: Select's list look.
+ * It fades in over 100ms and closes at once, like the browser's own menu.
+ */
 const menu = cva(
   [
     'fixed inset-auto m-0 flex-col min-w-48 max-w-72 max-h-[calc(100vh-16px)] overflow-y-auto scrollbar-thin p-1 outline-none open:flex',
@@ -477,6 +592,9 @@ const menu = cva(
   }
 )
 
+/**
+ * One item: a row that is tinted while the pointer or the keyboard is on it.
+ */
 const itemStyles = cva(
   [
     'flex w-full shrink-0 cursor-pointer items-center gap-2 text-start text-foreground-primary no-underline outline-none select-none',
@@ -497,3 +615,73 @@ const itemStyles = cva(
     defaultVariants: { size: 'md', radius: 'none', destructive: false },
   }
 )
+
+/** #endregion */
+
+/** #region Helpers */
+
+/**
+ * Keeps a number between two limits.
+ *
+ * @param value The number.
+ * @param min The lowest it can be.
+ * @param max The highest it can be; `min` wins when it is lower.
+ * @returns The number, or the limit it passed.
+ */
+const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), Math.max(min, max))
+
+/**
+ * Finds the items of one panel that can take focus.
+ *
+ * @param el The panel.
+ * @returns Its items, without the disabled ones and those of its submenus.
+ */
+const enabled = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>(':scope > [role=none] > [role^=menuitem]:not([aria-disabled=true])')]
+
+/**
+ * Puts a submenu beside the item that opened it.
+ * Its first item is level with that item; it goes on the left when there is no room on the right.
+ *
+ * @param el The submenu.
+ * @param item The item that opened it.
+ */
+const placeSub = (el: HTMLElement, item: HTMLElement | null) => {
+  const parent = item?.closest<HTMLElement>('[role=menu]')
+  if (!item || !parent) return
+  const r = item.getBoundingClientRect()
+  const p = parent.getBoundingClientRect()
+  const b = el.getBoundingClientRect()
+  // the page's width without its scrollbar
+  const vw = document.documentElement.clientWidth
+  const vh = document.documentElement.clientHeight
+  const inset = b.height ? parseFloat(getComputedStyle(el).paddingTop) + parseFloat(getComputedStyle(el).borderTopWidth) : 0
+  let x = p.right + b.width + 2 > vw - EDGE ? p.left - b.width - 2 : p.right + 2
+  x = clamp(x, EDGE, vw - b.width - EDGE)
+  const y = clamp(r.top - inset, EDGE, vh - b.height - EDGE)
+  el.style.left = `${Math.round(x)}px`
+  el.style.top = `${Math.round(y)}px`
+}
+
+/**
+ * The check mark of a checked item.
+ *
+ * @returns The icon.
+ */
+const Check = () => (
+  <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.75' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true' className='size-3.5'>
+    <path d='M3.5 8.5l3 3 6-7' />
+  </svg>
+)
+
+/**
+ * The arrow on an item with a submenu.
+ *
+ * @returns The icon.
+ */
+const Chevron = () => (
+  <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true' className='size-3.5 rtl:rotate-180'>
+    <path d='M6 3.5l4.5 4.5L6 12.5' />
+  </svg>
+)
+
+/** #endregion */

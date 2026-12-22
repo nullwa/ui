@@ -1,6 +1,7 @@
 'use client'
 
 import { type ChangeEvent, type ClipboardEvent, type DragEvent, type FC, type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { Button } from '@/core/ui/button'
 import { FieldMessage, messageId } from '@/core/ui/field-message'
 import { Label } from '@/core/ui/label'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
@@ -428,7 +429,7 @@ const Row: FC<RowProps> = ({ item, upload, leaving, retry, remove, t, state, siz
 
           {/* done: a check that draws itself; failed: try again */}
           {status === 'done' && (
-            <span className={tm('grid shrink-0 place-items-center text-success-alt-foreground', part.button)}>
+            <span className={tm('grid shrink-0 place-items-center text-success-alt-foreground', part.done)}>
               <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.75' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
                 <path
                   d='m3.5 8.5 3 3 6-7'
@@ -439,19 +440,36 @@ const Row: FC<RowProps> = ({ item, upload, leaving, retry, remove, t, state, siz
             </span>
           )}
           {status === 'failed' && retry && (
-            <button type='button' aria-label={t.retry(file.name)} onClick={retry} className={tm(ICON_BUTTON, part.button, corner({ radius }))}>
-              <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
-                <path d='M13.25 8A5.25 5.25 0 1 1 11.5 4.1' />
-                <path d='M13.25 2.75V5.5H10.5' />
-              </svg>
-            </button>
+            <Button
+              aria-label={t.retry(file.name)}
+              onClick={retry}
+              variant='ghost'
+              state='neutral'
+              size={part.button}
+              prefix={
+                <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
+                  <path d='M13.25 8A5.25 5.25 0 1 1 11.5 4.1' />
+                  <path d='M13.25 2.75V5.5H10.5' />
+                </svg>
+              }
+              className={tm(ICON_BUTTON, part.action, corner({ radius }))}
+            />
           )}
 
-          <button type='button' data-remove={item.id} aria-label={t.remove(file.name)} onClick={remove} className={tm(ICON_BUTTON, part.button, corner({ radius }))}>
-            <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' aria-hidden='true'>
-              <path d='m4.5 4.5 7 7m0-7-7 7' />
-            </svg>
-          </button>
+          <Button
+            data-remove={item.id}
+            aria-label={t.remove(file.name)}
+            onClick={remove}
+            variant='ghost'
+            state='neutral'
+            size={part.button}
+            prefix={
+              <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' aria-hidden='true'>
+                <path d='m4.5 4.5 7 7m0-7-7 7' />
+              </svg>
+            }
+            className={tm(ICON_BUTTON, part.action, corner({ radius }))}
+          />
         </div>
       </div>
     </li>
@@ -722,12 +740,14 @@ const LABELS = {
 
 /**
  * The sizes of the parts inside, per field size.
+ * The remove and retry buttons are 24, 28 and 32px: `button` is Button's size, `action` what differs from it. `done` is the
+ * check's box, as big as they are.
  */
 const PARTS = {
-  sm: { text: 'text-sm', zoneIcon: '[&_svg]:size-4', cue: 'h-6 px-1.5 text-sm', thumb: 'size-8', meta: 'text-xs', track: 'h-1', button: 'size-6 [&_svg]:size-3.5' },
-  md: { text: 'text-base', zoneIcon: '[&_svg]:size-5', cue: 'h-7 px-2 text-sm', thumb: 'size-9', meta: 'text-sm', track: 'h-1', button: 'size-7 [&_svg]:size-4' },
-  lg: { text: 'text-base', zoneIcon: '[&_svg]:size-6', cue: 'h-8 px-2.5 text-base', thumb: 'size-10', meta: 'text-sm', track: 'h-1.5', button: 'size-8 [&_svg]:size-4.5' },
-}
+  sm: { text: 'text-sm', zoneIcon: '[&_svg]:size-4', cue: 'h-6 px-1.5 text-sm', thumb: 'size-8', meta: 'text-xs', track: 'h-1', done: 'size-6 [&_svg]:size-3.5', button: 'sm', action: 'data-[onlyicon=true]:size-6' },
+  md: { text: 'text-base', zoneIcon: '[&_svg]:size-5', cue: 'h-7 px-2 text-sm', thumb: 'size-9', meta: 'text-sm', track: 'h-1', done: 'size-7 [&_svg]:size-4', button: 'sm', action: '[&_svg]:size-4' },
+  lg: { text: 'text-base', zoneIcon: '[&_svg]:size-6', cue: 'h-8 px-2.5 text-base', thumb: 'size-10', meta: 'text-sm', track: 'h-1.5', done: 'size-8 [&_svg]:size-4.5', button: 'md', action: '[&_svg]:size-4.5' },
+} as const
 
 /** #endregion */
 
@@ -752,15 +772,10 @@ const CUE = 'inline-flex shrink-0 items-center border border-border bg-surface f
 const SWAP = 'motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:ease-out motion-safe:starting:-translate-y-0.5 motion-safe:starting:opacity-0'
 
 /**
- * The remove and retry buttons.
- * Ghost icon buttons, with Button's hover, press and focus ring.
+ * What the remove and retry buttons change on Button.
+ * Muted until hovered or focused, with a tint that also shows on a grey row.
  */
-const ICON_BUTTON = [
-  'grid shrink-0 cursor-pointer place-items-center text-foreground-muted',
-  'transition-[color,background-color,scale] duration-120 hover:bg-eclipse/10 hover:text-foreground-primary hover:duration-150 active:duration-90 dark:hover:bg-snow/10',
-  'motion-safe:active:scale-95 motion-reduce:active:brightness-90',
-  'focus-visible:text-foreground-primary focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-current',
-].join(' ')
+const ICON_BUTTON = 'shrink-0 text-foreground-muted hover:bg-eclipse/10 hover:text-foreground-primary focus-visible:text-foreground-primary dark:hover:bg-snow/10'
 
 /**
  * The dropzone.

@@ -3,6 +3,7 @@
 import { type ComponentProps, type FC, type FormEvent, type KeyboardEvent, type ReactNode, type MouseEvent as ReactMouseEvent, Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { FieldMessage, messageId } from '@/core/ui/field-message'
 import { Label } from '@/core/ui/label'
+import { Separator } from '@/core/ui/separator'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
 /** #region Component */
@@ -592,7 +593,7 @@ const Select: FC<Props> = (props) => {
           {groups.map((g, i) => (
             <Fragment key={g.name ?? `_${i}`}>
               {/* a menu separates its groups with a line; a list names them */}
-              {i > 0 && <div role='separator' className='-mx-1 my-1 h-px bg-border' />}
+              {i > 0 && <Separator decorative={false} className='-mx-1 my-1 w-auto flex-none' />}
               {g.name ?
                 <div role='group' aria-label={g.name}>
                   {!isMenu && <div className='px-2 pt-1.5 pb-1 text-sm font-medium text-foreground-muted'>{g.name}</div>}
