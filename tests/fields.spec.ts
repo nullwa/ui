@@ -96,6 +96,25 @@ test('input: the eye shows the password, keeps the cursor, and hides it again on
   }
 })
 
+test('input: the browser adds no eye of its own to a password', async ({ page }) => {
+  await openDocs(page, 'input')
+  for (const field of await example(page, 'password').locator('input').all()) {
+    // Edge draws its eye at the end of the field, once something is typed in an empty one
+    const end = async () => {
+      const box = (await field.boundingBox())!
+      return page.screenshot({ clip: { x: box.x + box.width - 40, y: box.y + 2, width: 40, height: box.height - 4 }, animations: 'disabled' })
+    }
+    await field.fill('')
+    await field.click({ position: { x: 5, y: 5 } })
+    await page.mouse.move(0, 0)
+    await page.waitForTimeout(300)
+    const empty = await end()
+    await page.keyboard.type('1234')
+    await page.waitForTimeout(300)
+    expect((await end()).equals(empty)).toBe(true)
+  }
+})
+
 test('input: the stepper changes the value and stops at its limit', async ({ page }) => {
   await openDocs(page, 'input')
   const preview = example(page, 'number')

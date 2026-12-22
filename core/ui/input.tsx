@@ -164,8 +164,8 @@ const Input: FC<Props> = ({
             'h-full min-w-0 flex-1 bg-transparent text-field-foreground outline-none placeholder:text-field-placeholder disabled:cursor-not-allowed',
             // the browser's own spin buttons are replaced by the stepper
             isNumber && 'tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
-            // Edge draws an eye of its own
-            showReveal && '[&::-ms-reveal]:hidden'
+            // Edge draws an eye of its own, also when ours is left out
+            isPassword && '[&::-ms-reveal]:hidden'
           )}
         />
 
