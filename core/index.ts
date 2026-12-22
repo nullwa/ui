@@ -41,4 +41,5 @@ export { Table, TableBody, TableCaption, TableCell, TableEmpty, TableFooter, Tab
 export { Tab, Tabs } from './ui/tabs'
 export { Textarea } from './ui/textarea'
 export { dismissToast, toast, toastPromise, Toaster, ToastTrigger, type ToasterProps, type ToastOptions, type ToastTriggerProps } from './ui/toast'
+export { Toggle, ToggleGroup, type ToggleGroupProps, type ToggleProps } from './ui/toggle'
 export { Tooltip } from './ui/tooltip'

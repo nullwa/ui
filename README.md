@@ -13,7 +13,7 @@
 
 ## Components
 
-Each component is a single file in [`core/ui`](core/ui). Copy the file and it works, beyond the shared setup below. Twenty components need other files, so copy those too:
+Each component is a single file in [`core/ui`](core/ui). Copy the file and it works, beyond the shared setup below. Twenty-one components need other files, so copy those too:
 
 | Component       | Also copy                                                                                                                                                                                                                                                 |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -36,6 +36,7 @@ Each component is a single file in [`core/ui`](core/ui). Copy the file and it wo
 | Switch          | [`checkbox.tsx`](core/ui/checkbox.tsx), [`field-message.tsx`](core/ui/field-message.tsx) and [`validation.ts`](core/utils/validation.ts)                                                                                                                  |
 | Table           | [`checkbox.tsx`](core/ui/checkbox.tsx), [`field-message.tsx`](core/ui/field-message.tsx) and [`validation.ts`](core/utils/validation.ts)                                                                                                                  |
 | Textarea        | [`field-message.tsx`](core/ui/field-message.tsx), [`label.tsx`](core/ui/label.tsx), [`tooltip.tsx`](core/ui/tooltip.tsx), [`position.ts`](core/utils/position.ts) and [`validation.ts`](core/utils/validation.ts)                                         |
+| Toggle          | [`button.tsx`](core/ui/button.tsx) and [`button-group.tsx`](core/ui/button-group.tsx)                                                                                                                                                                     |
 | Tooltip         | [`position.ts`](core/utils/position.ts)                                                                                                                                                                                                                   |
 
 | Component       | What it does                                                                                               |
@@ -75,6 +76,7 @@ Each component is a single file in [`core/ui`](core/ui). Copy the file and it wo
 | Table           | Sorts its own rows, selects them with select-all and shift-click, scrolls with a sticky header and column. |
 | Tabs            | Underline, segment and pill tabs, with a sliding indicator.                                                |
 | Toast           | Short messages in a corner of the window that stack, pause on hover and go away on their own.              |
+| Toggle          | A button that stays pressed, alone or in a group that picks one or several.                                |
 | Tooltip         | A short hint for any element, on hover or keyboard focus.                                                  |
 
 Every component takes the same props for its look, so they line up on a page:

@@ -22,12 +22,12 @@ A button group sets a few related buttons side by side as a single unit. Inner c
 ### When to use
 
 - For a short set of related actions: text alignment, zoom in and out.
-- For a segmented control that switches a view: day, week, month.
 - For a pager, or a split button that pairs an action with a menu of related ones.
 
 ### When not to use
 
 - **For unrelated actions**, such as "Save" and "Delete". Use separate [Buttons](/base/button) with space between them.
+- **To switch a view, or turn something on and off:** day, week, month. Use a [Toggle group](/base/toggle), which keeps track of what is on.
 - **For a form choice that is sent with the form.** Use a [Radio](/base/radio) group.
 - **For more than about five items.** Use a select or a menu.
 
@@ -48,7 +48,7 @@ Set `state` and `variant` once on the group. `outline` and `filled` work best, b
 
 ### Selected segment
 
-The group doesn't track which button is picked. Give the picked button its own `variant` and `state` (a prop on a button wins over the group's), and set `aria-pressed` on every button so screen readers know which one is on.
+The group doesn't track which button is picked; a [Toggle group](/base/toggle) does. To do it yourself, for example with links or a menu in the group: give the picked button its own `variant` and `state` (a prop on a button wins over the group's), and set `aria-pressed` on every button so screen readers know which one is on.
 
 <story.WithExample.Selected />
 
@@ -163,5 +163,6 @@ The group styles its direct children, so other elements get the square corners a
 
 <Cards>
   <Card title='Button' href='/base/button' description='The buttons inside a group.' />
+  <Card title='Toggle' href='/base/toggle' description='Buttons that stay pressed, one or several.' />
   <Card title='Radio' href='/base/radio' description='Pick one option in a form.' />
 </Cards>

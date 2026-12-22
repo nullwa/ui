@@ -1,0 +1,215 @@
+---
+title: Toggle
+description: A toggle is a button that stays pressed. A group of them picks one option, or several.
+icon: ToggleRight
+---
+
+import { story } from '@/components/stories/toggle.story'
+
+<story.WithControl />
+
+```tsx
+import { Toggle, ToggleGroup } from '@/core/ui/toggle'
+```
+
+A toggle is a [Button](/base/button), and a group of them a [Button group](/base/button-group). Copy `button.tsx` and `button-group.tsx` along with `toggle.tsx`.
+
+## Overview
+
+A toggle turns one thing on or off and shows which it is: Bold, Mute, Pin. A toggle group sets a few side by side, to pick one (list or grid) or several (bold and italic).
+
+### When to use
+
+- To turn something on or off in a toolbar, with the effect visible at once.
+- To switch between a few ways of showing the same thing: list or grid; day, week or month.
+
+### When not to use
+
+- **For a setting**, such as "Email me about offers". Use a [Switch](/base/switch).
+- **For a choice that is sent with a form.** Use a [Radio](/base/radio) group or [Checkboxes](/base/checkbox).
+- **To move between sections of content.** Use [Tabs](/base/tabs).
+- **For more than about five options.** Use a [Select](/base/select).
+
+## Anatomy
+
+| Part   | Notes                                                                                                     |
+| ------ | --------------------------------------------------------------------------------------------------------- |
+| Toggle | A `<button>` with `aria-pressed`. Quiet while off, solid in its `state` colour while on.                  |
+| Group  | A `<div role='group'>` that joins its toggles, holds the `value` and passes down its `state`, `variant` and `size`. |
+
+## Examples
+
+### Basic
+
+A toggle keeps its own state. Start it on with `defaultPressed`.
+
+<story.WithExample.Basic />
+
+### Icon only
+
+An icon on its own needs an `aria-label`.
+
+<story.WithExample.IconOnly />
+
+### Pick one
+
+Each toggle in a group has a `value`. Pressing the chosen one again keeps it on, so there is always an answer.
+
+<story.WithExample.Single />
+
+### Pick several
+
+`multiple` lets any number be on. The value is then a list.
+
+<story.WithExample.Multiple />
+
+### Clearable
+
+With `clearable`, pressing the chosen toggle turns it off, and the value becomes `null`.
+
+<story.WithExample.Clearable />
+
+### Controlled
+
+Pass `value` and `onValueChange` to a group, or `pressed` and `onPressedChange` to a toggle on its own.
+
+```tsx
+const [layout, setLayout] = useState<string | null>('list')
+const [styles, setStyles] = useState<string[]>([])
+
+<ToggleGroup aria-label='Layout' value={layout} onValueChange={setLayout}>
+  <Toggle value='list' label='List' />
+  <Toggle value='grid' label='Grid' />
+</ToggleGroup>
+
+<ToggleGroup aria-label='Text style' multiple value={styles} onValueChange={setStyles}>
+  <Toggle value='bold' aria-label='Bold' prefix={<Bold />} />
+  <Toggle value='italic' aria-label='Italic' prefix={<Italic />} />
+</ToggleGroup>
+```
+
+### Variants
+
+`variant` sets how the toggles that are off look: `outline` has a border, `ghost` doesn't.
+
+<story.WithExample.Variants />
+
+### Colour states
+
+`state` colours a toggle while it is on.
+
+<story.WithExample.States />
+
+### Vertical
+
+`orientation='vertical'` stacks the toggles, and they stretch to the widest one.
+
+<story.WithExample.Vertical />
+
+### Sizes
+
+`size` sets the height: 28px, 32px or 36px.
+
+<story.WithExample.Sizes />
+
+### Corner radius
+
+On a group, `radius` rounds only the outer corners.
+
+<story.WithExample.Radius />
+
+### Disabled
+
+`disabled` works on one toggle, or on the whole group.
+
+<story.WithExample.Disabled />
+
+## Content
+
+| Do                                            | Don't                                                        |
+| --------------------------------------------- | ------------------------------------------------------------ |
+| Keep the label the same on and off: "Mute".   | Swap it: "Mute" to "Unmute". The state would be said twice.  |
+| Name the group: "Text style".                 | Leave a row of icons without a name.                         |
+| Only icons, or only labels, in one group.     | Some toggles with labels and some without.                   |
+
+## Behavior
+
+| State             | What happens                                                                            |
+| ----------------- | --------------------------------------------------------------------------------------- |
+| Press             | Turns it on or off at once. In a group that picks one, the other one turns off.         |
+| Press the chosen  | In a group that picks one, nothing changes, unless it is `clearable`.                   |
+| Two on, touching  | A line in the page's surface colour keeps them apart.                                   |
+
+## Accessibility
+
+| Key                        | Action                                                               |
+| -------------------------- | -------------------------------------------------------------------- |
+| `Tab`                      | Moves to the next toggle.                                            |
+| `Enter` / `Space`          | Turns the focused toggle on or off.                                  |
+| `ArrowLeft` / `ArrowRight` | In a row, moves between the toggles, wrapping around.                |
+| `ArrowUp` / `ArrowDown`    | In a column, moves between the toggles, wrapping around.             |
+| `Home` / `End`             | Moves to the first or last toggle of the group.                      |
+
+- **State.** Every toggle has `aria-pressed`, so screen readers say "Bold, toggle button, pressed".
+- **Name.** Give the group an `aria-label`, and every icon-only toggle its own.
+- **Right to left.** The left and right arrow keys follow the direction of the text.
+
+## API
+
+### Toggle
+
+| Prop              | Type                                                                               | Default     | Description                                                      |
+| ----------------- | ---------------------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------- |
+| `label`           | `string`                                                                           | none        | The text. Leave it out for an icon on its own.                   |
+| `aria-label`      | `string`                                                                           | none        | The name for screen readers. Required without a `label`.         |
+| `prefix`          | `ReactNode`                                                                        | none        | An icon before the label, or on its own.                         |
+| `suffix`          | `ReactNode`                                                                        | none        | An icon after the label.                                         |
+| `value`           | `string`                                                                           | none        | Names it in a group, where it is required.                       |
+| `pressed`         | `boolean`                                                                          | none        | Whether it is on, when you control it.                           |
+| `defaultPressed`  | `boolean`                                                                          | `false`     | Whether it is on at first.                                       |
+| `onPressedChange` | `(pressed: boolean) => void`                                                       | none        | Called when it turns on or off. Not used in a group.             |
+| `state`           | `'default' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'`              | `'default'` | The colour while it is on.                                       |
+| `variant`         | `'outline' \| 'ghost'`                                                             | `'outline'` | The look while it is off.                                        |
+| `size`            | `'sm' \| 'md' \| 'lg'`                                                             | `'md'`      | The height: 28, 32 or 36px.                                      |
+| `radius`          | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'`                                      | `'none'`    | The corners. In a group, set it on the group.                    |
+| `disabled`        | `boolean`                                                                          | `false`     | Turns it off for clicks and keys.                                |
+
+Every other `<button>` attribute is passed to the button. In a group, `state`, `variant` and `size` fall back to the group's.
+
+### ToggleGroup
+
+| Prop            | Type                                                                               | Default        | Description                                                     |
+| --------------- | ---------------------------------------------------------------------------------- | -------------- | --------------------------------------------------------------- |
+| `aria-label`    | `string`                                                                           | none           | Names the group for screen readers.                             |
+| `multiple`      | `boolean`                                                                          | `false`        | Any number on, instead of one.                                  |
+| `value`         | `string \| null`, or `string[]` with `multiple`                                    | none           | What is on, when you control it.                                |
+| `defaultValue`  | `string \| null`, or `string[]` with `multiple`                                    | none           | What is on at first.                                            |
+| `onValueChange` | `(value) => void`                                                                  | none           | Called with the new value, of the same kind as `value`.         |
+| `clearable`     | `boolean`                                                                          | `false`        | A press on the chosen toggle turns it off. Not with `multiple`. |
+| `orientation`   | `'horizontal' \| 'vertical'`                                                       | `'horizontal'` | A row or a column.                                              |
+| `state`         | `'default' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'`              | `'default'`    | The colour of the toggles that are on.                          |
+| `variant`       | `'outline' \| 'ghost'`                                                             | `'outline'`    | The look of the toggles that are off.                           |
+| `size`          | `'sm' \| 'md' \| 'lg'`                                                             | `'md'`         | The height of every toggle.                                     |
+| `radius`        | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'`                                      | `'none'`       | The outer corners. Vertical `rounded` uses `lg`.                |
+| `disabled`      | `boolean`                                                                          | `false`        | Disables every toggle.                                          |
+
+Every other `<div>` attribute is passed to the group.
+
+## FAQ
+
+### How do I make a group fill its row?
+
+Give it `className='w-full *:flex-1'`.
+
+### How is it different from a Switch?
+
+A [Switch](/base/switch) is a setting with a label beside it, and can be sent with a form. A toggle is an action in a toolbar, drawn as a button.
+
+## Related
+
+<Cards>
+  <Card title='Button group' href='/base/button-group' description='Join actions that have no on and off.' />
+  <Card title='Switch' href='/base/switch' description='A setting that is on or off.' />
+  <Card title='Radio' href='/base/radio' description='Pick one option in a form.' />
+  <Card title='Tabs' href='/base/tabs' description='Switch between sections of content.' />
+</Cards>
