@@ -1,0 +1,116 @@
+---
+title: Copy button
+description: A copy button puts a text on the clipboard, and shows a check when it's there.
+icon: Copy
+---
+
+import { story } from '@/components/stories/copy-button.story'
+
+<story.WithControl />
+
+```tsx
+import { CopyButton } from '@/core/ui/copy-button'
+```
+
+It is a [Button](/base/button), so copy `button.tsx` along with `copy-button.tsx`.
+
+## Overview
+
+A copy button saves people from selecting a text by hand. Its icon turns into a check for two seconds, so they know it worked.
+
+### When to use
+
+- Beside a text people paste somewhere else: a link, a key, a command, an order number.
+
+### When not to use
+
+- **For text people only read.** They can still select it.
+- **To share.** A menu with the places to share to does more.
+
+## Examples
+
+### Basic
+
+Without a `label` it is an icon on its own. Give it an `aria-label` that says what it copies.
+
+<story.WithExample.Basic />
+
+### With a label
+
+The label stays the same after a press, so nothing around it moves.
+
+<story.WithExample.WithLabel />
+
+### In a field
+
+Pass it as the `suffix` of an [Input](/base/input).
+
+<story.WithExample.InAField />
+
+### With a tooltip
+
+Wrap it in a [Tooltip](/base/tooltip) to show its name on hover.
+
+<story.WithExample.WithTooltip />
+
+### A text read on press
+
+`value` can be a function, for a text that changes or is on the page already. It needs a client component.
+
+```tsx
+'use client'
+
+<CopyButton aria-label='Copy page link' value={() => window.location.href} onCopied={() => toast('Link copied')} />
+```
+
+### Variants
+
+<story.WithExample.Variants />
+
+### Sizes
+
+`size` sets the height: 28px, 32px or 36px.
+
+<story.WithExample.Sizes />
+
+## Behavior
+
+| State     | What happens                                                                                   |
+| --------- | ---------------------------------------------------------------------------------------------- |
+| Copied    | The icon is a check for two seconds. Pressing again copies again and starts the time over.     |
+| Refused   | The icon is a cross for two seconds, and `onCopied` isn't called.                              |
+| Off https | The browser's clipboard API isn't there, so the button copies the older way.                   |
+
+## Accessibility
+
+| Key               | Action           |
+| ----------------- | ---------------- |
+| `Enter` / `Space` | Copies the text. |
+
+- **Name.** Several buttons named "Copy" can't be told apart. Say what each one copies: "Copy API key".
+- **Result.** "Copied" or "Couldn't copy" is read out, and focus stays on the button.
+- **Colour.** The result is a different icon, not only a different colour.
+
+## API
+
+| Prop         | Type                                                                               | Default     | Description                                                             |
+| ------------ | ---------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------- |
+| `value`      | `string \| (() => string)`                                                         | required    | The text to copy, or a function that reads it on press.                 |
+| `label`      | `string`                                                                           | none        | Text beside the icon.                                                   |
+| `aria-label` | `string`                                                                           | `'Copy'`    | The name for screen readers.                                            |
+| `onCopied`   | `(text: string) => void`                                                           | none        | Called once the text is on the clipboard.                               |
+| `variant`    | `'solid' \| 'filled' \| 'outline' \| 'ghost' \| 'link'`                            | `'ghost'`   | The look, as on Button.                                                 |
+| `state`      | `'default' \| 'neutral' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'neutral'` | The colour, as on Button.                                               |
+| `size`       | `'sm' \| 'md' \| 'lg'`                                                             | `'md'`      | The height: 28, 32 or 36px.                                             |
+| `radius`     | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'`                                      | `'none'`    | The corners.                                                            |
+| `labels`     | `Partial<Labels>`                                                                  | English     | The words for screen readers: `copy`, `copied`, `failed`.               |
+
+Every other `<button>` attribute is passed to the button. In a [Button group](/base/button-group), `variant`, `state` and `size` fall back to the group's.
+
+## Related
+
+<Cards>
+  <Card title='Button' href='/base/button' description='For every other action.' />
+  <Card title='Input' href='/base/input' description='Holds a copy button as its suffix.' />
+  <Card title='Toast' href='/base/toast' description='A message, when a check is not enough.' />
+</Cards>

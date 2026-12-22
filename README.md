@@ -13,7 +13,7 @@
 
 ## Components
 
-Each component is a single file in [`core/ui`](core/ui). Copy the file and it works, beyond the shared setup below. Twenty-one components need other files, so copy those too:
+Each component is a single file in [`core/ui`](core/ui). Copy the file and it works, beyond the shared setup below. Twenty-two components need other files, so copy those too:
 
 | Component       | Also copy                                                                                                                                                                                                                                                 |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -22,6 +22,7 @@ Each component is a single file in [`core/ui`](core/ui). Copy the file and it wo
 | Checkbox        | [`field-message.tsx`](core/ui/field-message.tsx) and [`validation.ts`](core/utils/validation.ts)                                                                                                                                                          |
 | Command palette | [`kbd.tsx`](core/ui/kbd.tsx), [`dialog.ts`](core/utils/dialog.ts) and [`scroll-lock.ts`](core/utils/scroll-lock.ts)                                                                                                                                       |
 | Context menu    | [`separator.tsx`](core/ui/separator.tsx) and [`position.ts`](core/utils/position.ts)                                                                                                                                                                      |
+| Copy button     | [`button.tsx`](core/ui/button.tsx)                                                                                                                                                                                                                        |
 | Date picker     | [`calendar.tsx`](core/ui/calendar.tsx), [`field-message.tsx`](core/ui/field-message.tsx), [`label.tsx`](core/ui/label.tsx), [`tooltip.tsx`](core/ui/tooltip.tsx) and [`position.ts`](core/utils/position.ts)                                              |
 | Drawer          | [`button.tsx`](core/ui/button.tsx), [`modal.tsx`](core/ui/modal.tsx), [`dialog.ts`](core/utils/dialog.ts) and [`scroll-lock.ts`](core/utils/scroll-lock.ts)                                                                                               |
 | File upload     | [`button.tsx`](core/ui/button.tsx), [`field-message.tsx`](core/ui/field-message.tsx), [`label.tsx`](core/ui/label.tsx), [`tooltip.tsx`](core/ui/tooltip.tsx) and [`position.ts`](core/utils/position.ts)                                                  |
@@ -48,6 +49,7 @@ Each component is a single file in [`core/ui`](core/ui). Copy the file and it wo
 | Breadcrumb      | Where a page sits. Long trails collapse and expand on click.                                               |
 | Button          | Solid, filled, outline, ghost and link, with icons and a loading state.                                    |
 | Button group    | Joins buttons into one control, and shares their size, state and variant.                                  |
+| Copy button     | Puts a link, a key or a command on the clipboard, and shows a check.                                       |
 | Card            | A box for one subject: media, title, description, actions, or one link over it all.                        |
 | Command palette | A search box over the page that finds and runs commands, opened with ⌘K or Ctrl+K.                         |
 | Checkbox        | Animated tick and dash, an indeterminate state, and a card layout.                                         |

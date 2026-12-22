@@ -3,5 +3,5 @@
   "defaultOpen": true,
   "collapsible": true,
   "icon": "Component",
-  "pages": ["accordion", "alert", "avatar", "badge", "breadcrumb", "button", "button-group", "card", "command-palette", "context-menu", "loader", "separator", "skeleton", "checkbox", "radio", "label", "field-message", "kbd", "input", "textarea", "date-picker", "calendar", "drawer", "empty-state", "modal", "file-upload", "select", "slider", "switch", "navigation-menu", "pagination", "popover", "table", "tabs", "toast", "toggle", "tooltip"]
+  "pages": ["accordion", "alert", "avatar", "badge", "breadcrumb", "button", "button-group", "copy-button", "card", "command-palette", "context-menu", "loader", "separator", "skeleton", "checkbox", "radio", "label", "field-message", "kbd", "input", "textarea", "date-picker", "calendar", "drawer", "empty-state", "modal", "file-upload", "select", "slider", "switch", "navigation-menu", "pagination", "popover", "table", "tabs", "toast", "toggle", "tooltip"]
 }
