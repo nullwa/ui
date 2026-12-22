@@ -1,7 +1,7 @@
 'use client'
 
-import { type ComponentProps, type FC, type MouseEvent, type ReactNode, type SyntheticEvent, useCallback, useEffect, useId, useRef, useState } from 'react'
-import { lockScroll, unlockScroll } from '@/core/utils/scroll-lock'
+import { type ComponentProps, type FC, type ReactNode, useEffect, useRef } from 'react'
+import { type DialogProps, useDialog } from '@/core/utils/dialog'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
 /** #region Component */
@@ -29,7 +29,7 @@ const Modal: FC<Props> = ({
   description,
   footer,
   open: openProp,
-  defaultOpen = false,
+  defaultOpen,
   onOpenChange,
   size,
   radius,
@@ -40,38 +40,21 @@ const Modal: FC<Props> = ({
   triggerClassName,
   ...rest
 }) => {
-  const id = useId()
-  const titleId = `${id}-title`
-  const descriptionId = `${id}-description`
-  const wrapper = useRef<HTMLSpanElement>(null)
-  const dialog = useRef<HTMLDialogElement>(null)
-  const body = useRef<HTMLDivElement>(null)
-  const [openState, setOpenState] = useState(defaultOpen)
-  const open = openProp ?? openState
-  const pressedOutside = useRef(false)
-
-  const setOpen = useCallback(
-    (next: boolean) => {
-      if (openProp === undefined) setOpenState(next)
-      onOpenChange?.(next)
+  const { id, dialog, open, triggerProps, dialogProps } = useDialog({
+    trigger,
+    open: openProp,
+    defaultOpen,
+    onOpenChange,
+    dismissible,
+    closeAttribute: 'data-modal-close',
+    // a modal that can't be dismissed answers with one short pulse
+    refused: (el) => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      el.animate([{ scale: 1 }, { scale: 1.02 }, { scale: 1 }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' })
     },
-    [openProp, onOpenChange]
-  )
+  })
 
-  // the trigger's focusable element, else the wrapper, which then acts as a button
-  const triggerEl = useCallback(() => wrapper.current?.querySelector<HTMLElement>(FOCUSABLE) ?? wrapper.current, [])
-
-  // opens or closes the dialog to match; while open, the page behind doesn't scroll (see lockScroll)
-  useEffect(() => {
-    const el = dialog.current
-    if (!el) return
-    if (open && !el.open) el.showModal()
-    else if (!open && el.open) el.close()
-    if (!open) return
-    lockScroll()
-    return unlockScroll
-  }, [open])
-
+  const body = useRef<HTMLDivElement>(null)
   // when the body is longer than the window, lines under the header and above the footer mark where it scrolls
   useEffect(() => {
     const el = body.current
@@ -83,60 +66,7 @@ const Modal: FC<Props> = ({
     for (const child of el.children) observer.observe(child)
     check()
     return () => observer.disconnect()
-  }, [open])
-
-  // the trigger says what it opens and whether it is open
-  useEffect(() => {
-    const owner = triggerEl()
-    if (!owner || !trigger) return
-    const self = owner === wrapper.current
-    if (self) {
-      owner.tabIndex = 0
-      owner.setAttribute('role', 'button')
-    }
-    owner.setAttribute('aria-haspopup', 'dialog')
-    owner.setAttribute('aria-controls', id)
-    owner.setAttribute('aria-expanded', String(open))
-    return () => {
-      for (const name of ['aria-haspopup', 'aria-controls', 'aria-expanded']) owner.removeAttribute(name)
-      if (self) {
-        owner.removeAttribute('tabindex')
-        owner.removeAttribute('role')
-      }
-    }
-  }, [id, open, trigger, triggerEl])
-
-  // a modal that can't be dismissed answers Escape or a click outside with one short pulse
-  const refuse = () => {
-    const el = dialog.current
-    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    el.animate([{ scale: 1 }, { scale: 1.02 }, { scale: 1 }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' })
-  }
-
-  // Escape: the browser fires `cancel` on the top modal only
-  const onCancel = (e: SyntheticEvent) => {
-    // React passes `cancel` and `close` up through nested dialogs; only this one's own count
-    if (e.target !== dialog.current) return
-    e.preventDefault()
-    if (dismissible) setOpen(false)
-    else refuse()
-  }
-  // closed some other way, e.g. a `<form method='dialog'>` inside it
-  const onClose = (e: SyntheticEvent) => e.target === dialog.current && open && setOpen(false)
-
-  // a press that starts inside and ends on the page (selecting text, say) isn't a click outside
-  const onPointerDown = (e: MouseEvent) => (pressedOutside.current = e.target === dialog.current)
-  const onClick = (e: MouseEvent) => {
-    const target = e.target as HTMLElement
-    // a click on the dimmed page lands on the dialog itself, outside the panel
-    if (target === dialog.current) {
-      if (!pressedOutside.current) return
-      if (dismissible) setOpen(false)
-      else refuse()
-      return
-    }
-    if (target.closest('[data-modal-close]')?.closest('dialog') === dialog.current) setOpen(false)
-  }
+  }, [dialog, open])
 
   const pad = PAD[size ?? 'md']
   const header = Boolean(title || description || closeButton)
@@ -144,48 +74,22 @@ const Modal: FC<Props> = ({
   return (
     <>
       {trigger && (
-        <span
-          ref={wrapper}
-          data-slot='modal-trigger'
-          className={tm('inline-flex w-fit', triggerClassName)}
-          onClick={() => setOpen(true)}
-          onKeyDown={(e) => e.target === wrapper.current && (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setOpen(true))}>
+        <span {...triggerProps} data-slot='modal-trigger' className={tm('inline-flex w-fit', triggerClassName)}>
           {trigger}
         </span>
       )}
       <dialog
-        ref={dialog}
-        id={id}
+        {...dialogProps}
         data-slot='modal'
         role={dismissible ? undefined : 'alertdialog'}
-        aria-labelledby={title ? titleId : undefined}
-        aria-describedby={description ? descriptionId : undefined}
-        onCancel={onCancel}
-        onClose={onClose}
-        onPointerDown={onPointerDown}
-        onClick={onClick}
+        aria-labelledby={title ? `${id}-title` : undefined}
+        aria-describedby={description ? `${id}-description` : undefined}
         className={tm(styles({ size, radius }), className)}
         {...rest}>
         <div data-slot='modal-panel' className='flex max-h-[inherit] flex-col'>
           {header && (
             <div data-slot='modal-header' className={tm('flex shrink-0 items-start gap-3 border-b border-transparent transition-colors in-data-overflow:border-border', pad.x, pad.top, pad.under)}>
-              <div className='flex min-w-0 flex-1 flex-col gap-1'>
-                {title && (
-                  <h2 id={titleId} className={tm('font-semibold text-foreground-primary', TITLE[size ?? 'md'])}>
-                    {title}
-                  </h2>
-                )}
-                {description && (
-                  <p id={descriptionId} className='text-base text-foreground-muted'>
-                    {description}
-                  </p>
-                )}
-              </div>
-              {closeButton && (
-                <button type='button' aria-label={closeLabel} data-modal-close className={CLOSE}>
-                  <CloseIcon />
-                </button>
-              )}
+              <DialogHeading id={id} title={title} description={description} size={size} closeButton={closeButton} closeLabel={closeLabel} closeAttribute='data-modal-close' />
             </div>
           )}
           <div
@@ -210,71 +114,106 @@ export { Modal }
 
 /** #endregion */
 
+/** #region Heading */
+
+/**
+ * The title, the line under it and the × button, for the top of a modal or a drawer.
+ * It draws no box of its own: put it in a flex row.
+ *
+ * @param props The dialog's id, the texts, the size, and the close button.
+ * @returns The texts, and the button if there is one.
+ */
+export const DialogHeading = ({ id, title, description, size, closeButton, closeLabel, closeAttribute }: HeadingProps) => (
+  <>
+    <div className='flex min-w-0 flex-1 flex-col gap-1'>
+      {title && (
+        <h2 id={`${id}-title`} className={tm('font-semibold text-foreground-primary', TITLE[size ?? 'md'])}>
+          {title}
+        </h2>
+      )}
+      {description && (
+        <p id={`${id}-description`} className='text-base text-foreground-muted'>
+          {description}
+        </p>
+      )}
+    </div>
+    {closeButton && (
+      <button type='button' aria-label={closeLabel} {...{ [closeAttribute]: true }} className={CLOSE}>
+        <CloseIcon />
+      </button>
+    )}
+  </>
+)
+
+/** #endregion */
+
 /** #region Types */
+
+/**
+ * What a modal or a drawer holds.
+ */
+export type DialogContent = {
+  /**
+   * The content, which scrolls when it is too tall.
+   */
+  children?: ReactNode
+  /**
+   * A heading, which also names it for screen readers.
+   * Without one, pass `aria-label`.
+   */
+  title?: ReactNode
+  /**
+   * A line under the title, read out when it opens.
+   */
+  description?: ReactNode
+  /**
+   * Actions at the bottom, such as Cancel and Save.
+   */
+  footer?: ReactNode
+  /**
+   * The × button in the header; on by default.
+   */
+  closeButton?: boolean
+  /**
+   * The close button's name for screen readers.
+   */
+  closeLabel?: string
+}
+
+/**
+ * The props of {@link DialogHeading}.
+ */
+type HeadingProps = Pick<DialogContent, 'title' | 'description' | 'closeButton' | 'closeLabel'> & {
+  /**
+   * The dialog's id, which the ids of its title and description are made from.
+   */
+  id: string
+  /**
+   * The dialog's size, which sets the title's.
+   */
+  size?: 'sm' | 'md' | 'lg' | null
+  /**
+   * The attribute that makes the × close the dialog.
+   */
+  closeAttribute: `data-${string}`
+}
 
 /**
  * The modal's props, and every attribute of `<dialog>`.
  */
 type Props = Omit<ComponentProps<'dialog'>, 'title' | 'open'> &
-  VariantProps<typeof styles> & {
-    /**
-     * The element that opens it on a click: usually a button; leave out to open it with `open` only.
-     */
-    trigger?: ReactNode
-    /**
-     * The modal's content, which scrolls when it is taller than the window.
-     */
-    children?: ReactNode
-    /**
-     * A heading, which also names the modal for screen readers; without one, pass `aria-label`.
-     */
-    title?: ReactNode
-    /**
-     * A line under the title, read out when it opens.
-     */
-    description?: ReactNode
-    /**
-     * Actions at the bottom, such as Cancel and Save.
-     */
-    footer?: ReactNode
-    /**
-     * Opens or closes it from outside; leave unset to let it keep its own state.
-     */
-    open?: boolean
-    /**
-     * Opens it on the first render.
-     */
-    defaultOpen?: boolean
-    /**
-     * Called with `true` when it opens and `false` when it closes.
-     */
-    onOpenChange?: (open: boolean) => void
-    /**
-     * The × button in the header.
-     */
-    closeButton?: boolean
-    /**
-     * The close button's name for screen readers.
-     */
-    closeLabel?: string
+  VariantProps<typeof styles> &
+  DialogProps &
+  DialogContent & {
     /**
      * `false` keeps it open on Escape and a click on the page, and makes it an `alertdialog`: only its own buttons close it.
      */
     dismissible?: boolean
-    /**
-     * Classes for the inline wrapper around the trigger.
-     */
-    triggerClassName?: string
   }
 
 /** #endregion */
 
 /** #region Constants */
-
-/**
- * What can take focus, to find the trigger's own control.
- */
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 /**
  * The padding of the header, the body and the footer, by size.

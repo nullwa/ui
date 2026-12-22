@@ -1,7 +1,7 @@
 'use client'
 
-import { type ComponentProps, type FC, type KeyboardEvent, type MouseEvent, type ReactNode, type SyntheticEvent, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { lockScroll, unlockScroll } from '@/core/utils/scroll-lock'
+import { type ComponentProps, type FC, type KeyboardEvent, type MouseEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { type DialogProps, useDialog } from '@/core/utils/dialog'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
 /** #region Component */
@@ -22,30 +22,31 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * @param props The items, what runs them, how it opens, and the look.
  * @returns The trigger and the palette.
  */
-const CommandPalette: FC<Props> = ({ items, onAction, trigger, open: openProp, defaultOpen = false, onOpenChange, shortcut = 'mod+k', hints = true, labels: labelsProp, size, radius, className, triggerClassName, ...rest }) => {
+const CommandPalette: FC<Props> = ({ items, onAction, trigger, open: openProp, defaultOpen, onOpenChange, shortcut = 'mod+k', hints = true, labels: labelsProp, size, radius, className, triggerClassName, ...rest }) => {
   const t = { ...LABELS, ...labelsProp }
-  const id = useId()
-  const listId = `${id}-list`
-  const optionId = (value: string) => `${id}-option-${value}`
-  const dialog = useRef<HTMLDialogElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const list = useRef<HTMLDivElement>(null)
-  const wrapper = useRef<HTMLSpanElement>(null)
-  const pressedOutside = useRef(false)
-  const [openState, setOpenState] = useState(defaultOpen)
-  const open = openProp ?? openState
   const [query, setQuery] = useState('')
   const [active, setActive] = useState<string | null>(null)
   // set while the list scrolls a highlighted item into view, so the pointer resting on the list doesn't take the highlight back
   const keyboardMove = useRef(false)
 
-  const setOpen = useCallback(
-    (next: boolean) => {
-      if (openProp === undefined) setOpenState(next)
-      onOpenChange?.(next)
+  const { id, open, setOpen, triggerProps, dialogProps } = useDialog({
+    trigger,
+    open: openProp,
+    defaultOpen,
+    onOpenChange,
+    keyShortcuts: shortcut ? shortcut.replace(/mod/i, 'Control') : undefined,
+    // each opening starts with an empty search
+    opened: () => {
+      setQuery('')
+      setActive(null)
+      input.current?.focus()
     },
-    [openProp, onOpenChange]
-  )
+  })
+  const listId = `${id}-list`
+  const optionId = (value: string) => `${id}-option-${value}`
+
   const openRef = useRef(open)
   openRef.current = open
   const setOpenRef = useRef(setOpen)
@@ -55,21 +56,6 @@ const CommandPalette: FC<Props> = ({ items, onAction, trigger, open: openProp, d
   const results = useMemo(() => search(items, query), [items, query])
   const flat = useMemo(() => results.flatMap((g) => g.items).filter((i) => !i.disabled), [results])
   const current = flat.find((i) => i.value === active) ?? flat[0]
-
-  // opens or closes the dialog to match; each opening starts with an empty search
-  useEffect(() => {
-    const el = dialog.current
-    if (!el) return
-    if (open && !el.open) {
-      setQuery('')
-      setActive(null)
-      el.showModal()
-      input.current?.focus()
-    } else if (!open && el.open) el.close()
-    if (!open) return
-    lockScroll()
-    return unlockScroll
-  }, [open])
 
   // the shortcut toggles it from anywhere on the page
   useEffect(() => {
@@ -88,28 +74,6 @@ const CommandPalette: FC<Props> = ({ items, onAction, trigger, open: openProp, d
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [shortcut])
-
-  // the trigger says what it opens and whether it is open
-  useEffect(() => {
-    const owner = wrapper.current?.querySelector<HTMLElement>(FOCUSABLE) ?? wrapper.current
-    if (!owner || !trigger) return
-    const self = owner === wrapper.current
-    if (self) {
-      owner.tabIndex = 0
-      owner.setAttribute('role', 'button')
-    }
-    owner.setAttribute('aria-haspopup', 'dialog')
-    owner.setAttribute('aria-controls', id)
-    owner.setAttribute('aria-expanded', String(open))
-    if (shortcut) owner.setAttribute('aria-keyshortcuts', shortcut.replace(/mod/i, 'Control'))
-    return () => {
-      for (const name of ['aria-haspopup', 'aria-controls', 'aria-expanded', 'aria-keyshortcuts']) owner.removeAttribute(name)
-      if (self) {
-        owner.removeAttribute('tabindex')
-        owner.removeAttribute('role')
-      }
-    }
-  }, [id, open, trigger, shortcut])
 
   // the highlighted result stays in view
   useEffect(() => {
@@ -163,31 +127,16 @@ const CommandPalette: FC<Props> = ({ items, onAction, trigger, open: openProp, d
     e.preventDefault()
   }
 
-  // Escape with an empty search: the browser fires `cancel` on the top modal only
-  const onCancel = (e: SyntheticEvent) => {
-    if (e.target !== dialog.current) return
-    e.preventDefault()
-    setOpen(false)
-  }
-  const onClose = (e: SyntheticEvent) => e.target === dialog.current && open && setOpen(false)
-  const onPointerDown = (e: MouseEvent) => (pressedOutside.current = e.target === dialog.current)
-  const onClick = (e: MouseEvent) => e.target === dialog.current && pressedOutside.current && setOpen(false)
-
   const count = flat.length
 
   return (
     <>
       {trigger && (
-        <span
-          ref={wrapper}
-          data-slot='command-palette-trigger'
-          className={tm('inline-flex w-fit', triggerClassName)}
-          onClick={() => setOpen(true)}
-          onKeyDown={(e) => e.target === wrapper.current && (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setOpen(true))}>
+        <span {...triggerProps} data-slot='command-palette-trigger' className={tm('inline-flex w-fit', triggerClassName)}>
           {trigger}
         </span>
       )}
-      <dialog ref={dialog} id={id} data-slot='command-palette' aria-label={t.title} onCancel={onCancel} onClose={onClose} onPointerDown={onPointerDown} onClick={onClick} className={tm(styles({ size, radius }), className)} {...rest}>
+      <dialog {...dialogProps} data-slot='command-palette' aria-label={t.title} className={tm(styles({ size, radius }), className)} {...rest}>
         <div className='flex max-h-[inherit] flex-col'>
           <div className={tm('flex shrink-0 items-center gap-2 border-b border-border', INPUT[size ?? 'md'])}>
             <SearchIcon />
@@ -350,7 +299,8 @@ export type CommandPaletteItem = {
  * The palette's props, and every attribute of `<dialog>`.
  */
 type Props = Omit<ComponentProps<'dialog'>, 'open' | 'children'> &
-  VariantProps<typeof styles> & {
+  VariantProps<typeof styles> &
+  DialogProps & {
     /**
      * What it searches.
      */
@@ -359,22 +309,6 @@ type Props = Omit<ComponentProps<'dialog'>, 'open' | 'children'> &
      * Called with the item's value when an item is chosen.
      */
     onAction?: (value: string) => void
-    /**
-     * The element that opens it on a click, such as a search button in a header.
-     */
-    trigger?: ReactNode
-    /**
-     * Opens or closes it from outside; leave unset to let it keep its own state.
-     */
-    open?: boolean
-    /**
-     * Opens it on the first render.
-     */
-    defaultOpen?: boolean
-    /**
-     * Called with `true` when it opens and `false` when it closes.
-     */
-    onOpenChange?: (open: boolean) => void
     /**
      * The keys that open it from anywhere on the page: `mod` is ⌘ on a Mac and Ctrl elsewhere; `false` for none.
      */
@@ -387,10 +321,6 @@ type Props = Omit<ComponentProps<'dialog'>, 'open' | 'children'> &
      * The words it uses, for other languages.
      */
     labels?: Partial<typeof LABELS>
-    /**
-     * Classes for the inline wrapper around the trigger.
-     */
-    triggerClassName?: string
   }
 
 /**
@@ -410,11 +340,6 @@ type Group = {
 /** #endregion */
 
 /** #region Constants */
-
-/**
- * What can take focus, to find the trigger's own control.
- */
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 /**
  * The words it shows and reads out, in English.

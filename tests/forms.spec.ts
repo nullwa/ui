@@ -50,3 +50,10 @@ test('a slider hint and error are linked to its thumb', async ({ page }) => {
   await expect(sliders.nth(1)).toHaveAccessibleDescription(/2 seats/)
   await expect(sliders.nth(1)).toHaveAttribute('aria-invalid', 'true')
 })
+
+test('a radio is named by its label alone, and described by its hint', async ({ page }) => {
+  await page.goto('/forms')
+  const radio = page.getByRole('radio', { name: 'Continental', exact: true })
+  await expect(radio).toHaveAccessibleDescription('€12 a day')
+  await expect(radio).toHaveAccessibleName('Continental')
+})

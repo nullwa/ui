@@ -1,7 +1,8 @@
 'use client'
 
-import { type ComponentProps, type FC, type MouseEvent, type PointerEvent, type ReactNode, type SyntheticEvent, useCallback, useEffect, useId, useRef, useState } from 'react'
-import { lockScroll, unlockScroll } from '@/core/utils/scroll-lock'
+import { type ComponentProps, type FC, type PointerEvent, useRef } from 'react'
+import { DialogHeading, type DialogContent } from '@/core/ui/modal'
+import { type DialogProps, useDialog } from '@/core/utils/dialog'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
 /** #region Component */
@@ -27,8 +28,8 @@ const Drawer: FC<Props> = ({
   title,
   description,
   footer,
-  open: openProp,
-  defaultOpen = false,
+  open,
+  defaultOpen,
   onOpenChange,
   side = 'right',
   size,
@@ -40,86 +41,22 @@ const Drawer: FC<Props> = ({
   triggerClassName,
   ...rest
 }) => {
-  const id = useId()
-  const titleId = `${id}-title`
-  const descriptionId = `${id}-description`
-  const wrapper = useRef<HTMLSpanElement>(null)
-  const dialog = useRef<HTMLDialogElement>(null)
-  const [openState, setOpenState] = useState(defaultOpen)
-  const open = openProp ?? openState
-  const drag = useRef<{ start: number; at: number; time: number; size: number; sign: number; moved: boolean } | null>(null)
-
-  const setOpen = useCallback(
-    (next: boolean) => {
-      if (openProp === undefined) setOpenState(next)
-      onOpenChange?.(next)
-    },
-    [openProp, onOpenChange]
-  )
-
-  // the trigger's focusable element, else the wrapper, which then acts as a button
-  const triggerEl = useCallback(() => wrapper.current?.querySelector<HTMLElement>(FOCUSABLE) ?? wrapper.current, [])
-
-  // opens or closes the dialog to match; while open, the page behind doesn't scroll (see lockScroll)
-  useEffect(() => {
-    const el = dialog.current
-    if (!el) return
-    if (open && !el.open) {
-      el.style.translate = ''
-      el.showModal()
-    } else if (!open && el.open) {
-      // after a drag it slides out from where the finger left it
+  const { id, dialog, setOpen, triggerProps, dialogProps } = useDialog({
+    trigger,
+    open,
+    defaultOpen,
+    onOpenChange,
+    dismissible,
+    closeAttribute: 'data-drawer-close',
+    // after a drag it slides out from where the finger left it
+    closing: (el) => {
       el.style.transition = ''
       el.style.translate = ''
-      el.close()
-    }
-    if (!open) return
-    lockScroll()
-    return unlockScroll
-  }, [open])
-
-  // the trigger says what it opens and whether it is open
-  useEffect(() => {
-    const owner = triggerEl()
-    if (!owner || !trigger) return
-    const self = owner === wrapper.current
-    if (self) {
-      owner.tabIndex = 0
-      owner.setAttribute('role', 'button')
-    }
-    owner.setAttribute('aria-haspopup', 'dialog')
-    owner.setAttribute('aria-controls', id)
-    owner.setAttribute('aria-expanded', String(open))
-    return () => {
-      for (const name of ['aria-haspopup', 'aria-controls', 'aria-expanded']) owner.removeAttribute(name)
-      if (self) {
-        owner.removeAttribute('tabindex')
-        owner.removeAttribute('role')
-      }
-    }
-  }, [id, open, trigger, triggerEl])
-
-  // Escape: the browser fires `cancel`; a drawer that isn't dismissible stays
-  const onCancel = (e: SyntheticEvent) => {
-    // React passes `cancel` and `close` up through nested dialogs; only this one's own count
-    if (e.target !== dialog.current) return
-    e.preventDefault()
-    if (dismissible) setOpen(false)
-  }
-  // closed some other way, e.g. a `<form method='dialog'>` inside it
-  const onClose = (e: SyntheticEvent) => e.target === dialog.current && open && setOpen(false)
-
-  const onClick = (e: MouseEvent) => {
-    const target = e.target as HTMLElement
-    // a click on the dimmed page lands on the dialog itself, outside the panel
-    if (target === dialog.current) {
-      if (dismissible && !drag.current?.moved) setOpen(false)
-      return
-    }
-    if (target.closest('[data-drawer-close]')?.closest('dialog') === dialog.current) setOpen(false)
-  }
+    },
+  })
 
   // ─── dragging the header or handle toward the edge closes it ──────────────────
+  const drag = useRef<{ start: number; at: number; time: number; size: number; sign: number; moved: boolean } | null>(null)
   const axis = side === 'top' || side === 'bottom' ? 'y' : 'x'
   // +1 when closing moves toward larger x or y (right, bottom), -1 toward smaller (left, top); `start` and `end` follow the text direction
   const signOf = (el: HTMLElement) => {
@@ -156,8 +93,7 @@ const Drawer: FC<Props> = ({
     const d = drag.current
     const el = dialog.current
     if (!d || !el) return
-    // the click that ends a drag isn't a click on the dimmed page
-    setTimeout(() => (drag.current = null))
+    drag.current = null
     if (!d.moved) return
     const { sign } = d
     const delta = (offset(e) - d.start) * sign
@@ -175,25 +111,16 @@ const Drawer: FC<Props> = ({
   return (
     <>
       {trigger && (
-        <span
-          ref={wrapper}
-          data-slot='drawer-trigger'
-          className={tm('inline-flex w-fit', triggerClassName)}
-          onClick={() => setOpen(true)}
-          onKeyDown={(e) => e.target === wrapper.current && (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setOpen(true))}>
+        <span {...triggerProps} data-slot='drawer-trigger' className={tm('inline-flex w-fit', triggerClassName)}>
           {trigger}
         </span>
       )}
       <dialog
-        ref={dialog}
-        id={id}
+        {...dialogProps}
         data-slot='drawer'
         data-side={side}
-        aria-labelledby={title ? titleId : undefined}
-        aria-describedby={description ? descriptionId : undefined}
-        onCancel={onCancel}
-        onClose={onClose}
-        onClick={onClick}
+        aria-labelledby={title ? `${id}-title` : undefined}
+        aria-describedby={description ? `${id}-description` : undefined}
         className={tm(styles({ side, size }), corner(side, radius ?? 'none'), className)}
         {...rest}>
         <div data-slot='drawer-panel' className='flex h-full max-h-[inherit] flex-col'>
@@ -205,23 +132,7 @@ const Drawer: FC<Props> = ({
           )}
           {(title || description || closeButton) && (
             <div data-slot='drawer-header' {...dragProps} className={tm('flex shrink-0 touch-none items-start gap-3 border-b border-border', pad, edge && 'pt-2')}>
-              <div className='flex min-w-0 flex-1 flex-col gap-1'>
-                {title && (
-                  <h2 id={titleId} className={tm('font-semibold text-foreground-primary', TITLE[size ?? 'md'])}>
-                    {title}
-                  </h2>
-                )}
-                {description && (
-                  <p id={descriptionId} className='text-base text-foreground-muted'>
-                    {description}
-                  </p>
-                )}
-              </div>
-              {closeButton && (
-                <button type='button' aria-label={closeLabel} data-drawer-close className={CLOSE}>
-                  <CloseIcon />
-                </button>
-              )}
+              <DialogHeading id={id} title={title} description={description} size={size} closeButton={closeButton} closeLabel={closeLabel} closeAttribute='data-drawer-close' />
             </div>
           )}
           <div data-slot='drawer-body' className={tm('min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-thin text-base text-foreground-primary', pad)}>
@@ -259,39 +170,9 @@ type Radius = 'none' | 'sm' | 'md' | 'lg'
  * The drawer's props, and every attribute of `<dialog>`.
  */
 type Props = Omit<ComponentProps<'dialog'>, 'title' | 'open'> &
-  VariantProps<typeof styles> & {
-    /**
-     * The element that opens it on a click: usually a button; leave out to open it with `open` only.
-     */
-    trigger?: ReactNode
-    /**
-     * The drawer's content, which scrolls when it is long.
-     */
-    children?: ReactNode
-    /**
-     * A heading, which also names the drawer for screen readers; without one, pass `aria-label`.
-     */
-    title?: ReactNode
-    /**
-     * A line under the title.
-     */
-    description?: ReactNode
-    /**
-     * Actions pinned to the bottom, such as Cancel and Save.
-     */
-    footer?: ReactNode
-    /**
-     * Opens or closes it from outside; leave unset to let it keep its own state.
-     */
-    open?: boolean
-    /**
-     * Opens it on the first render.
-     */
-    defaultOpen?: boolean
-    /**
-     * Called with `true` when it opens and `false` when it closes.
-     */
-    onOpenChange?: (open: boolean) => void
+  VariantProps<typeof styles> &
+  DialogProps &
+  DialogContent & {
     /**
      * The edge of the window it slides in from; `start` and `end` follow the reading direction, so they swap in right-to-left pages.
      */
@@ -301,21 +182,9 @@ type Props = Omit<ComponentProps<'dialog'>, 'title' | 'open'> &
      */
     radius?: Radius
     /**
-     * The × button in the header.
-     */
-    closeButton?: boolean
-    /**
-     * The close button's name for screen readers.
-     */
-    closeLabel?: string
-    /**
      * `false` keeps it open on Escape, a click on the page and a drag: only its own buttons close it.
      */
     dismissible?: boolean
-    /**
-     * Classes for the inline wrapper around the trigger.
-     */
-    triggerClassName?: string
   }
 
 /** #endregion */
@@ -323,19 +192,9 @@ type Props = Omit<ComponentProps<'dialog'>, 'title' | 'open'> &
 /** #region Constants */
 
 /**
- * What can take focus, to find the trigger's own control.
- */
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-
-/**
  * The padding of the header, the body and the footer, by size.
  */
 const PAD = { sm: 'px-4 py-3', md: 'px-5 py-4', lg: 'px-6 py-5' }
-
-/**
- * The title's text size, by size.
- */
-const TITLE = { sm: 'text-base', md: 'text-lg', lg: 'text-xl' }
 
 /**
  * The rounded corners, by edge and radius.
@@ -352,15 +211,6 @@ const CORNERS: Record<Side, Record<Radius, string>> = {
 /** #endregion */
 
 /** #region Styles */
-
-/**
- * The close button in the header.
- */
-const CLOSE = [
-  '-me-1.5 -mt-0.5 inline-flex size-8 shrink-0 cursor-pointer items-center justify-center text-foreground-muted',
-  'transition-colors duration-120 hover:bg-surface-secondary hover:text-foreground-primary',
-  'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-eclipse dark:focus-visible:outline-snow',
-].join(' ')
 
 /**
  * Slides in over 300ms on a curve that starts at once and lands softly, and slides out in 200ms,
@@ -414,16 +264,5 @@ const styles = cva(
  * @returns The classes.
  */
 const corner = (side: Side, radius: Radius) => CORNERS[side][radius]
-
-/**
- * The × of the close button.
- *
- * @returns The icon.
- */
-const CloseIcon = () => (
-  <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' aria-hidden='true' className='size-4'>
-    <path d='M4 4l8 8M12 4l-8 8' />
-  </svg>
-)
 
 /** #endregion */

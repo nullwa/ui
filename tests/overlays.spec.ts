@@ -80,3 +80,58 @@ test('in a right-to-left page, an end drawer opens on the left and a start drawe
     })
     .toBeGreaterThan(vw - 20)
 })
+
+for (const { name, open, title } of [
+  { name: 'modal', open: 'Invite people', title: 'Invite people' },
+  { name: 'drawer', open: 'Edit profile', title: 'Edit profile' },
+]) {
+  test(`${name}: a press that starts inside and ends on the page doesn’t close it`, async ({ page }) => {
+    await openDocs(page, name)
+    await example(page, 'basic').getByRole('button', { name: open }).click()
+    const dialog = page.getByRole('dialog', { name: title })
+    const body = (await dialog.locator(`[data-slot=${name}-body]`).boundingBox())!
+    await page.mouse.move(body.x + 30, body.y + 5)
+    await page.mouse.down()
+    await page.mouse.move(8, 8, { steps: 4 })
+    await page.mouse.up()
+    await page.waitForTimeout(400)
+    await expect(dialog).toBeVisible()
+    // a press and release on the page still does
+    await page.mouse.click(8, 8)
+    await expect(dialog).toBeHidden()
+  })
+
+  test(`${name}: its trigger says what it opens, and its × closes it`, async ({ page }) => {
+    await openDocs(page, name)
+    const trigger = example(page, 'basic').getByRole('button', { name: open })
+    await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    await trigger.click()
+    const dialog = page.getByRole('dialog', { name: title })
+    await expect(dialog).toHaveAttribute('id', (await page.locator('[aria-expanded=true][aria-haspopup=dialog]').getAttribute('aria-controls'))!)
+    await dialog.getByRole('button', { name: 'Close' }).click()
+    await expect(dialog).toBeHidden()
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  })
+}
+
+test('a drawer dragged by its header springs back from a short drag, and closes from a long one', async ({ page }) => {
+  await openDocs(page, 'drawer')
+  await example(page, 'basic').getByRole('button', { name: 'Edit profile' }).click()
+  const drawer = page.getByRole('dialog', { name: 'Edit profile' })
+  await expect.poll(async () => Math.round((await drawer.boundingBox())!.x + (await drawer.boundingBox())!.width)).toBeLessThanOrEqual(1300)
+  const drag = async (by: number) => {
+    const box = (await drawer.locator('[data-slot=drawer-header] h2').boundingBox())!
+    await page.mouse.move(box.x + 5, box.y + 5)
+    await page.mouse.down()
+    await page.mouse.move(box.x + 5 + by, box.y + 5, { steps: 6 })
+    // held still, so it isn't a flick
+    await page.waitForTimeout(150)
+    await page.mouse.up()
+  }
+  await drag(40)
+  await page.waitForTimeout(400)
+  await expect(drawer).toBeVisible()
+  await drag(200)
+  await expect(drawer).toBeHidden()
+})

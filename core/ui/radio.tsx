@@ -1,7 +1,7 @@
 'use client'
 
 import { type ChangeEvent, type ComponentProps, type FC, type FormEvent, createContext, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { CARD, CARD_VARIANTS, type ChoiceName, ChoiceText, FOCUS, INPUT, ROW } from '@/core/ui/checkbox'
+import { CARD, CARD_VARIANTS, type ChoiceName, ChoiceText, FOCUS, INPUT, labelledBy, ROW } from '@/core/ui/checkbox'
 import { FieldMessage, type FieldTexts, messageId } from '@/core/ui/field-message'
 import { Label } from '@/core/ui/label'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
@@ -149,6 +149,7 @@ const Radio: FC<Props> = ({ value, label, description, variant, placement, state
             aria-describedby={messageId(inputId, { description })}
             className={tm(INPUT, 'rounded-full')}
             {...rest}
+            aria-labelledby={labelledBy(inputId, { ...rest, label })}
           />
           <Dot />
         </span>
