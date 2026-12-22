@@ -12,25 +12,24 @@ import { tm } from '@/core/utils/tw-merge'
  * The line that goes with a field: its hint, or the error that takes the hint's place.
  * Every field of the library uses it for its `description` and `error`. Use it yourself under a field of your own, with
  * {@link messageId} for the field's `aria-describedby`. An error is announced as it appears.
+ * It is 12px at every field size, also inside a checkbox's, a switch's or a radio's label.
  *
  * @param props The field's id, the hint, the error, and the look.
  * @returns The line, or `null` when there is nothing to say.
  */
 const FieldMessage: FC<Props> = ({ fieldId, description, error, as: Tag = 'p', className }) => {
-  // under a field it's always 12px; inside a label it takes the size of the text around it
-  const size = Tag === 'p' && 'text-sm'
   const id = messageId(fieldId, { description, error })
 
   if (error)
     return (
-      <Tag id={id} data-slot='field-message' aria-live='polite' className={tm('flex items-start gap-1 text-error-alt-foreground', size, className)}>
+      <Tag id={id} data-slot='field-message' aria-live='polite' className={tm('flex items-start gap-1 text-sm text-error-alt-foreground', className)}>
         <ErrorIcon />
         {error}
       </Tag>
     )
   if (!description) return null
   return (
-    <Tag id={id} data-slot='field-message' className={tm('text-foreground-muted', size, className)}>
+    <Tag id={id} data-slot='field-message' className={tm('text-sm text-foreground-muted', className)}>
       {description}
     </Tag>
   )

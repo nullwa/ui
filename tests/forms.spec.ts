@@ -57,3 +57,18 @@ test('a radio is named by its label alone, and described by its hint', async ({ 
   await expect(radio).toHaveAccessibleDescription('€12 a day')
   await expect(radio).toHaveAccessibleName('Continental')
 })
+
+test('every hint and error is 12px, whatever field it goes with', async ({ page }) => {
+  const sizes = () => page.locator('[data-slot=field-message]').evaluateAll((els) => els.map((el) => getComputedStyle(el).fontSize))
+  await page.goto('/forms')
+  await expect(async () => {
+    await page.getByRole('button', { name: 'Book room' }).click()
+    // name, email, room, stay, breakfast and terms
+    await expect(page.locator('[data-slot=field-message][aria-live]')).toHaveCount(6, { timeout: 500 })
+  }).toPass()
+  expect(new Set(await sizes())).toEqual(new Set(['12px']))
+  for (const name of ['checkbox', 'switch', 'radio']) {
+    await openDocs(page, name)
+    expect(new Set(await sizes())).toEqual(new Set(['12px']))
+  }
+})
