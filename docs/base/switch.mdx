@@ -12,6 +12,8 @@ import { story } from '@/components/stories/switch.story'
 import { Switch } from '@/core/ui/switch'
 ```
 
+Checkbox, Radio and Switch share their text, card style and validation, so copy `core/utils/choice.tsx` along with `switch.tsx`.
+
 ## Overview
 
 A switch works like a light switch: flip it, and the setting changes straight away, with no save button. It wraps a real `<input type='checkbox' role='switch'>`, so clicks, the keyboard and forms work natively, and screen readers announce it as on or off. Clicking the label or the description flips it too.

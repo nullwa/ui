@@ -13,17 +13,20 @@
 
 ## Components
 
-Each component is a single file in [`core/ui`](core/ui). Copy the file and it works, beyond the shared setup below. Seven components need one more file, so copy that too:
+Each component is a single file in [`core/ui`](core/ui). Copy the file and it works, beyond the shared setup below. Ten components need another file, so copy that too:
 
-| Component       | Also copy                                     |
-| --------------- | --------------------------------------------- |
-| Button group    | [`button.tsx`](core/ui/button.tsx)            |
-| Command palette | [`scroll-lock.ts`](core/utils/scroll-lock.ts) |
-| Date picker     | [`calendar.tsx`](core/ui/calendar.tsx)        |
-| Drawer          | [`scroll-lock.ts`](core/utils/scroll-lock.ts) |
-| Label           | [`tooltip.tsx`](core/ui/tooltip.tsx)          |
-| Modal           | [`scroll-lock.ts`](core/utils/scroll-lock.ts) |
-| Table           | [`checkbox.tsx`](core/ui/checkbox.tsx)        |
+| Component       | Also copy                                                                        |
+| --------------- | -------------------------------------------------------------------------------- |
+| Button group    | [`button.tsx`](core/ui/button.tsx)                                               |
+| Checkbox        | [`choice.tsx`](core/utils/choice.tsx)                                            |
+| Command palette | [`scroll-lock.ts`](core/utils/scroll-lock.ts)                                    |
+| Date picker     | [`calendar.tsx`](core/ui/calendar.tsx)                                           |
+| Drawer          | [`scroll-lock.ts`](core/utils/scroll-lock.ts)                                    |
+| Label           | [`tooltip.tsx`](core/ui/tooltip.tsx)                                             |
+| Modal           | [`scroll-lock.ts`](core/utils/scroll-lock.ts)                                    |
+| Radio           | [`choice.tsx`](core/utils/choice.tsx)                                            |
+| Switch          | [`choice.tsx`](core/utils/choice.tsx)                                            |
+| Table           | [`checkbox.tsx`](core/ui/checkbox.tsx) and [`choice.tsx`](core/utils/choice.tsx) |
 
 | Component       | What it does                                                                                               |
 | --------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -83,7 +86,7 @@ Then copy three things:
 
 1. **The tokens.** [`styles/theme.css`](styles/theme.css) defines the colours, type scale and dark theme. Import it after Tailwind in your global CSS.
 2. **The class helper.** [`core/utils/tw-merge.ts`](core/utils/tw-merge.ts), which every component imports from `@/core/utils/tw-merge`. Keep that path, or change the import.
-3. **The component.** Any file from [`core/ui`](core/ui), and the extra file if it's in the table above. Keep the same folders, or change the import.
+3. **The component.** Any file from [`core/ui`](core/ui), and the extra files if it's in the table above. Keep the same folders, or change the import.
 
 ```tsx
 import { Button } from "@/core/ui/button";

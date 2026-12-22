@@ -1,7 +1,10 @@
 'use client'
 
-import { type ChangeEvent, type ComponentProps, type FC, type FormEvent, useEffect, useId, useRef, useState } from 'react'
+import { type ComponentProps, type FC } from 'react'
+import { CARD, CARD_VARIANTS, type ChoiceName, type ChoiceProps, ChoiceText, FOCUS, INPUT, ROW, useChoice } from '@/core/utils/choice'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
+
+/** #region Component */
 
 /**
  * // core/ui/switch.tsx
@@ -12,53 +15,12 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * A real <input type='checkbox' role='switch'> sits invisibly over the track, so clicks, the
  * keyboard (Space), forms and screen readers all work natively; screen readers announce it
  * as on or off. The track and the knob only draw its state.
+ *
+ * @param props The label and its texts, the rule, the look, and every attribute of `<input>`.
+ * @returns The control and its label.
  */
-const Switch: FC<Props> = ({ label, description, error, validate, required, onChange, onInvalid, variant, placement, state, size, radius, id, className, ...rest }) => {
-  const autoId = useId()
-  const inputId = id ?? autoId
-  const descriptionId = description ? `${inputId}-description` : undefined
-  const inner = useRef<HTMLInputElement>(null)
-
-  // ─── validation: the browser's `required`, plus `validate`; the message shows after a change or a submit ───
-  const [message, setMessage] = useState<string>()
-  const touched = useRef(false)
-  const check = (el: HTMLInputElement) => {
-    if (validate) el.setCustomValidity(validate(el.checked) ?? '')
-    return el.validity.valid ? undefined : el.validationMessage
-  }
-  // keeps the custom check current for a value set from outside
-  useEffect(() => {
-    if (inner.current) check(inner.current)
-  })
-  // a form reset clears the message
-  useEffect(() => {
-    const form = inner.current?.form
-    if (!form) return
-    const reset = () => {
-      touched.current = false
-      setMessage(undefined)
-    }
-    form.addEventListener('reset', reset)
-    return () => form.removeEventListener('reset', reset)
-  }, [])
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    touched.current = true
-    setMessage(check(e.currentTarget))
-    onChange?.(e)
-  }
-  const handleInvalid = (e: FormEvent<HTMLInputElement>) => {
-    const el = e.currentTarget
-    // our message instead of the browser's bubble, and focus on the first field to fix
-    e.preventDefault()
-    touched.current = true
-    setMessage(el.validationMessage)
-    if (el.form?.querySelector(':invalid') === el) el.focus()
-    onInvalid?.(e)
-  }
-  const shown = error ?? message
-  const labelId = label ? `${inputId}-label` : undefined
-  const messageId = `${inputId}-message`
-  const describedBy = [shown ? messageId : descriptionId, rest['aria-describedby']].filter(Boolean).join(' ') || undefined
+const Switch: FC<Props> = ({ label, description, error, validate, required, onChange, onInvalid, variant, placement, state, size, radius, id, className, ref, ...rest }) => {
+  const { inputId, field, text } = useChoice({ ...rest, id, label, description, error, validate, onChange, onInvalid, ref })
 
   return (
     <label htmlFor={inputId} data-slot='switch' className={tm(root({ variant, placement, state, size, radius }), className)}>
@@ -67,84 +29,55 @@ const Switch: FC<Props> = ({ label, description, error, validate, required, onCh
         {/* a card draws the focus ring around itself, so the track doesn't draw a second one */}
         <span className={tm(track({ state, size, radius }), variant !== 'card' && FOCUS)}>
           <input
-            ref={inner}
-            id={inputId}
             type='checkbox'
             // oxlint-disable-next-line jsx-a11y/role-has-required-aria-props -- a native checkbox reports its own checked state
             role='switch'
             required={required}
-            className='peer absolute inset-0 m-0 size-full cursor-[inherit] appearance-none opacity-0'
+            className={INPUT}
             {...rest}
-            aria-labelledby={rest['aria-label'] ? rest['aria-labelledby'] : (labelId ?? rest['aria-labelledby'])}
-            aria-describedby={describedBy}
-            aria-invalid={shown ? true : rest['aria-invalid']}
-            onChange={handleChange}
-            onInvalid={handleInvalid}
+            {...field}
           />
           <span aria-hidden='true' className={knob({ radius })} />
         </span>
       </span>
 
-      {(label || description || shown) && (
-        // takes the free width, so in a card the text fills it and the track sits at the edge
-        <span className='flex min-w-0 flex-1 flex-col'>
-          {label && (
-            <span id={labelId} className='font-medium text-foreground-primary first-letter:uppercase'>
-              {label}
-              {required && (
-                <span aria-hidden='true' className='ms-0.5 text-error-alt-foreground'>
-                  *
-                </span>
-              )}
-            </span>
-          )}
-          {shown ?
-            <span id={messageId} aria-live='polite' className='flex items-start gap-1 text-error-alt-foreground'>
-              <svg viewBox='0 0 16 16' fill='currentColor' aria-hidden='true' className='mt-[0.15em] size-[1.1em] shrink-0'>
-                <path d='M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 3.25a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0V5A.75.75 0 0 1 8 4.25ZM8 12a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z' />
-              </svg>
-              {shown}
-            </span>
-          : description && (
-              <span id={descriptionId} className='text-foreground-muted'>
-                {description}
-              </span>
-            )
-          }
-        </span>
-      )}
+      <ChoiceText {...text} required={required} />
     </label>
   )
 }
 Switch.displayName = 'Switch'
+
 export { Switch }
 
-// types
+/** #endregion */
+
+/** #region Types */
+
+/**
+ * The switch's props, and every attribute of `<input>`.
+ */
 type Props = Omit<ComponentProps<'input'>, 'type' | 'role' | 'size' | 'children'> &
   VariantProps<typeof track> &
-  Pick<VariantProps<typeof root>, 'variant' | 'placement'> & {
-    /** a muted line under the label, read out after it; an error message takes its place while there is one */
-    description?: string
-    /** an error from outside, such as the server's; shown and announced at once */
-    error?: string
-    /** your own rule, given whether it is on: return a message to block the form, or nothing to accept it */
-    validate?: (checked: boolean) => string | undefined | null
-  } & ({ label: string } | { 'label'?: undefined; 'aria-label': string }) // without a label it needs aria-label
+  Pick<VariantProps<typeof root>, 'variant' | 'placement'> &
+  ChoiceProps &
+  ChoiceName
 
-// styles
-/** focus: a 2px ring 2px off the control, drawn at once */
-const FOCUS = 'has-focus-visible:outline-2 has-focus-visible:outline-solid has-focus-visible:outline-offset-2 has-focus-visible:outline-foreground-primary'
+/** #endregion */
 
-const root = cva(['group/switch inline-flex items-start gap-3 cursor-pointer select-none', 'has-disabled:cursor-not-allowed has-disabled:opacity-60'], {
+/** #region Styles */
+
+/**
+ * The row, plain or as a card.
+ * `group/switch` lets the parts inside follow its hover.
+ */
+const root = cva(['group/switch', ROW], {
   variants: {
     variant: {
       default: 'w-fit',
       card: [
-        'w-full border border-border bg-surface shadow-xs',
-        'transition-[border-color,box-shadow] duration-120 hover:duration-150',
+        ...CARD,
         // unchecked only: a card that is on keeps its state border
         'hover:[&:not(:has(:checked))]:border-separator-tertiary',
-        FOCUS,
       ],
     },
     // where the track sits: before the label, or after it
@@ -161,25 +94,8 @@ const root = cva(['group/switch inline-flex items-start gap-3 cursor-pointer sel
     radius: { none: null, sm: null, md: null, lg: null, rounded: null },
   },
   compoundVariants: [
-    // a card is padded to its size
-    { variant: 'card', size: 'sm', class: 'gap-2.5 p-3' },
-    { variant: 'card', size: 'md', class: 'gap-3 p-4' },
-    { variant: 'card', size: 'lg', class: 'gap-3 p-5' },
-
-    // the same corners as a Checkbox card of the same radius
-    { variant: 'card', radius: 'none', class: 'rounded-none' },
-    { variant: 'card', radius: 'sm', class: 'rounded-md' },
-    { variant: 'card', radius: 'md', class: 'rounded-lg' },
-    { variant: 'card', radius: ['lg', 'rounded'], class: 'rounded-xl' },
-
-    // a card that is on takes the state colour as a 2px border (1px border plus a 1px inner ring, so nothing moves)
-    { variant: 'card', state: 'default', class: 'has-checked:border-eclipse has-checked:shadow-[inset_0_0_0_1px_var(--color-eclipse)] dark:has-checked:border-snow dark:has-checked:shadow-[inset_0_0_0_1px_var(--color-snow)]' },
-    { variant: 'card', state: 'brand', class: 'has-checked:border-brand has-checked:shadow-[inset_0_0_0_1px_var(--color-brand)]' },
-    { variant: 'card', state: 'error', class: 'has-checked:border-error has-checked:shadow-[inset_0_0_0_1px_var(--color-error)]' },
-    { variant: 'card', state: 'success', class: 'has-checked:border-success has-checked:shadow-[inset_0_0_0_1px_var(--color-success)]' },
-    { variant: 'card', state: 'warning', class: 'has-checked:border-warning has-checked:shadow-[inset_0_0_0_1px_var(--color-warning)]' },
-    { variant: 'card', state: 'info', class: 'has-checked:border-info has-checked:shadow-[inset_0_0_0_1px_var(--color-info)]' },
-
+    ...CARD_VARIANTS,
+    { variant: 'card', radius: 'rounded', class: 'rounded-xl' },
     // an invalid card shows the error border while off
     { variant: 'card', class: '[&:has([aria-invalid=true]):not(:has(:checked))]:border-error' },
   ],
@@ -187,7 +103,8 @@ const root = cva(['group/switch inline-flex items-start gap-3 cursor-pointer sel
 })
 
 /**
- * The track. `--travel` is how far the knob slides: the track width, minus the knob, minus 2px each side.
+ * The track.
+ * `--travel` is how far the knob slides: the track width, minus the knob, minus 2px each side.
  * The knob colour is the track's text colour when on, set in every state so it never jumps mid-slide.
  */
 const track = cva(
@@ -271,3 +188,5 @@ const knob = cva(
     defaultVariants: { radius: 'none' },
   }
 )
+
+/** #endregion */
