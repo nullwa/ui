@@ -21,7 +21,7 @@ test('input: a message waits until the field is left, then goes once the value i
 test('input: an error takes the hint’s place, also for screen readers', async ({ page }) => {
   await openDocs(page, 'input')
   const form = example(page, 'validation')
-  const password = form.getByLabel('Password')
+  const password = form.locator('input[name=password]')
   await expect(password).toHaveAccessibleDescription('At least 8 characters.')
   await form.getByRole('button', { name: 'Create account' }).click()
   await expect(form.getByLabel('Email')).toBeFocused()
@@ -51,6 +51,50 @@ test('textarea: shows its message on submit, and a reset brings the hint back', 
 /** #endregion */
 
 /** #region Stepper, count and height */
+
+test('input: the eye shows the password, keeps the cursor, and hides it again on submit', async ({ page }) => {
+  await openDocs(page, 'input')
+  const box = example(page, 'password')
+  const field = box.locator('input').first()
+  const eye = box.getByRole('button', { name: 'Show password' })
+  // the PIN under it has none
+  await expect(eye).toHaveCount(1)
+  await expect(field).toHaveAttribute('type', 'password')
+  await expect(eye).toHaveAttribute('aria-pressed', 'false')
+  await field.evaluate((el: HTMLInputElement) => {
+    el.focus()
+    el.setSelectionRange(3, 3)
+  })
+  // retried: a click before React takes over the page does nothing
+  await expect(async () => {
+    if ((await field.getAttribute('type')) === 'password') await eye.click()
+    await expect(field).toHaveAttribute('type', 'text', { timeout: 500 })
+  }).toPass()
+  await expect(eye).toHaveAttribute('aria-pressed', 'true')
+  await expect(field).toHaveValue('correct horse')
+  await expect(field).toHaveAttribute('spellcheck', 'false')
+  await expect(field).toBeFocused()
+  expect(await field.evaluate((el: HTMLInputElement) => el.selectionStart)).toBe(3)
+
+  // from the keyboard
+  await page.keyboard.press('Tab')
+  await expect(eye).toBeFocused()
+  await page.keyboard.press('Space')
+  await expect(field).toHaveAttribute('type', 'password')
+
+  // in a form: shown until it is sent, or reset
+  const form = example(page, 'validation')
+  const password = form.locator('input[name=password]')
+  await form.getByRole('textbox', { name: 'Email' }).fill('ada@example.com')
+  await password.fill('correct horse')
+  await form.getByRole('spinbutton', { name: 'Age' }).fill('30')
+  for (const name of ['Create account', 'Reset']) {
+    await form.getByRole('button', { name: 'Show password' }).click()
+    await expect(password).toHaveAttribute('type', 'text')
+    await form.getByRole('button', { name }).click()
+    await expect(password).toHaveAttribute('type', 'password')
+  }
+})
 
 test('input: the stepper changes the value and stops at its limit', async ({ page }) => {
   await openDocs(page, 'input')

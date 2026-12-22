@@ -54,7 +54,7 @@ Each component is a single file in [`core/ui`](core/ui). Copy the file and it wo
 | Label           | Names a field or a group, with required, optional and a link at the end.                                   |
 | Field message   | The line under a field: its hint, or the error that takes its place.                                       |
 | Kbd             | A key or a shortcut of several keys, set in the text.                                                      |
-| Input           | Prefix and suffix, number stepper, and the browser's own form validation.                                  |
+| Input           | Prefix and suffix, number stepper, show password, and the browser's own form validation.                   |
 | Textarea        | Grows with its text up to a limit, counts characters, validates like Input.                                |
 | Context menu    | Actions on right-click, the Menu key or a long press, with shortcuts, check marks and submenus.            |
 | Date picker     | Date, time, datetime or a range: typed or picked, with limits and locales.                                 |

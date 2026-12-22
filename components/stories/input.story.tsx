@@ -53,6 +53,13 @@ export const story = defineStory({
         <Input label='Price' type='number' defaultValue={9.5} min={0} step={0.5} prefix='$' />
       </div>
     ),
+    // a password gets a button that shows what was typed; `reveal={false}` leaves it out
+    Password: () => (
+      <div className='flex w-full max-w-xs flex-col gap-4'>
+        <Input label='Password' type='password' autoComplete='current-password' defaultValue='correct horse' />
+        <Input label='Card PIN' type='password' inputMode='numeric' maxLength={4} reveal={false} />
+      </div>
+    ),
     // submit with empty or wrong values: each field shows its own message, and the first one gets focus
     Validation: () => (
       <form method='dialog' className='flex w-full max-w-xs flex-col gap-4'>

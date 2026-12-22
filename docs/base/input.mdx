@@ -38,6 +38,7 @@ An input is a single-line text field with its label, a hint and an error message
 | Value       | none          | What the person types. `placeholder` shows an example while it is empty. |
 | Suffix      | `suffix`      | An icon, text or small button inside the field, after the value.         |
 | Stepper     | `stepper`     | − and + buttons, on `type='number'` only.                                |
+| Reveal      | `reveal`      | An eye button that shows the value, on `type='password'` only.           |
 | Description | `description` | A muted hint under the field.                                            |
 | Message     | `error`       | Replaces the hint while the value is invalid.                            |
 
@@ -64,6 +65,12 @@ Use `description` for the rule the value must follow, so people get it right the
 A `type='number'` field gets − and + buttons. They step by `step`, are disabled at `min` and `max`, and keep counting while held down. The arrow keys do the same from the keyboard. Pass `stepper={false}` to hide them.
 
 <story.WithExample.Number />
+
+### Password
+
+A `type='password'` field gets a button that shows what was typed, so people can check it instead of typing it twice. Sending or resetting the form hides it again. Pass `reveal={false}` to leave the button out, for a PIN typed in public for example.
+
+<story.WithExample.Password />
 
 ### Validation
 
@@ -147,64 +154,68 @@ const [error, setError] = useState<string>()
 
 ## Behavior
 
-| State        | What happens                                                                        |
-| ------------ | ----------------------------------------------------------------------------------- |
-| Hover        | The border darkens over 150ms (`outline`), or the fill darkens (`filled`).          |
-| Focus        | The border takes the `state` colour and a soft 3px ring appears around the field.   |
-| Invalid      | The border turns red and the message replaces the description.                      |
-| Loading      | A spinner replaces the suffix. The field can still be typed in.                     |
-| Disabled     | 60% opacity, a not-allowed cursor, and no typing or focus.                          |
-| Stepper held | One step at once, then a step every 60ms after 400ms, until released or at a bound. |
+| State        | What happens                                                                           |
+| ------------ | -------------------------------------------------------------------------------------- |
+| Hover        | The border darkens over 150ms (`outline`), or the fill darkens (`filled`).             |
+| Focus        | The border takes the `state` colour and a soft 3px ring appears around the field.      |
+| Invalid      | The border turns red and the message replaces the description.                         |
+| Loading      | A spinner replaces the suffix. The field can still be typed in.                        |
+| Disabled     | 60% opacity, a not-allowed cursor, and no typing or focus.                             |
+| Eye pressed  | The password shows as text, and the cursor stays where it was. Hidden again on submit. |
+| Stepper held | One step at once, then a step every 60ms after 400ms, until released or at a bound.    |
 
 ## Accessibility
 
-| Key           | Action                                         |
-| ------------- | ---------------------------------------------- |
-| `Tab`         | Moves focus to the field.                      |
-| `Up` / `Down` | On a number field, steps the value up or down. |
-| `Enter`       | Submits the form.                              |
+| Key           | Action                                          |
+| ------------- | ----------------------------------------------- |
+| `Tab`         | Moves focus to the field.                       |
+| `Up` / `Down` | On a number field, steps the value up or down.  |
+| `Enter`       | Submits the form.                               |
+| `Space`       | On the eye button, shows or hides the password. |
 
 - **Name.** The label is a real `<label>`. Without one, `aria-label` or `aria-labelledby` is required.
 - **Hint and message.** Both are linked with `aria-describedby`, so they are read after the label.
 - **Invalid.** An invalid field gets `aria-invalid`, and its message is announced when it appears.
 - **Required.** The `*` is hidden from screen readers. They announce "required" from the input itself.
 - **Stepper.** The − and + buttons aren't tab stops, because the arrow keys already do the same.
+- **Password.** The eye is a tab stop, named "Show password", and `aria-pressed` says whether it is on.
 
 ## API
 
-| Prop          | Type                                                                  | Default     | Description                                                                          |
-| ------------- | --------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------ |
-| `label`       | `string`                                                              | none        | Names the field. Leave it out only with `aria-label`.                                |
-| `aria-label`  | `string`                                                              | none        | Accessible name. Required when `label` is left out.                                  |
-| `description` | `string`                                                              | none        | A hint under the field.                                                              |
-| `error`       | `string`                                                              | none        | A message from outside. Shown at once, and marks the field invalid.                  |
-| `validate`    | `(value: string) => string \| null \| undefined`                      | none        | Your own rule. Return a message to block the value.                                  |
-| `prefix`      | `ReactNode`                                                           | none        | An icon or text before the value.                                                    |
-| `suffix`      | `ReactNode`                                                           | none        | An icon, text or small button after the value.                                       |
-| `loading`     | `boolean`                                                             | `false`     | A spinner in place of the suffix.                                                    |
-| `stepper`     | `boolean`                                                             | `true`      | − and + buttons on a `type='number'` field.                                          |
-| `variant`     | `'outline' \| 'filled'`                                               | `'outline'` | A bordered field, or a filled one without a border.                                  |
-| `state`       | `'default' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'default'` | The border colour on focus, and at rest for the last four.                           |
-| `size`        | `'sm' \| 'md' \| 'lg'`                                                | `'md'`      | Height: 28, 32 or 36px, like a Button.                                               |
-| `radius`      | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'`                         | `'none'`    | Corner radius. `rounded` makes a pill.                                               |
-| `labels`      | `Partial<Labels>`                                                     | English     | The names of the spinner and the stepper buttons: `loading`, `decrease`, `increase`. |
-| `className`   | `string`                                                              | none        | Extra classes for the root, for example a width.                                     |
+| Prop          | Type                                                                  | Default     | Description                                                                            |
+| ------------- | --------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------- |
+| `label`       | `string`                                                              | none        | Names the field. Leave it out only with `aria-label`.                                  |
+| `aria-label`  | `string`                                                              | none        | Accessible name. Required when `label` is left out.                                    |
+| `description` | `string`                                                              | none        | A hint under the field.                                                                |
+| `error`       | `string`                                                              | none        | A message from outside. Shown at once, and marks the field invalid.                    |
+| `validate`    | `(value: string) => string \| null \| undefined`                      | none        | Your own rule. Return a message to block the value.                                    |
+| `prefix`      | `ReactNode`                                                           | none        | An icon or text before the value.                                                      |
+| `suffix`      | `ReactNode`                                                           | none        | An icon, text or small button after the value.                                         |
+| `loading`     | `boolean`                                                             | `false`     | A spinner in place of the suffix.                                                      |
+| `stepper`     | `boolean`                                                             | `true`      | − and + buttons on a `type='number'` field.                                            |
+| `reveal`      | `boolean`                                                             | `true`      | The show button on a `type='password'` field.                                          |
+| `variant`     | `'outline' \| 'filled'`                                               | `'outline'` | A bordered field, or a filled one without a border.                                    |
+| `state`       | `'default' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'default'` | The border colour on focus, and at rest for the last four.                             |
+| `size`        | `'sm' \| 'md' \| 'lg'`                                                | `'md'`      | Height: 28, 32 or 36px, like a Button.                                                 |
+| `radius`      | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'`                         | `'none'`    | Corner radius. `rounded` makes a pill.                                                 |
+| `labels`      | `Partial<Labels>`                                                     | English     | The names of the spinner and the buttons: `loading`, `decrease`, `increase`, `reveal`. |
+| `className`   | `string`                                                              | none        | Extra classes for the root, for example a width.                                       |
 
 Every other attribute goes to the `<input>`, including `type`, `name`, `value`, `defaultValue`, `onChange`, `placeholder`, `required`, `min`, `max`, `step`, `pattern`, `autoComplete` and `ref`.
 
 ## Design tokens
 
-| Token                          | Used for                                               |
-| ------------------------------ | ------------------------------------------------------ |
-| `--color-field-background`     | The `outline` field.                                   |
-| `--color-field-hover`          | The `filled` field on hover, and the stepper on hover. |
-| `--color-field-focus`          | The `filled` field while focused.                      |
-| `--color-field-foreground`     | The value.                                             |
-| `--color-field-placeholder`    | The placeholder.                                       |
-| `--color-separator-tertiary`   | The border at rest.                                    |
-| `--color-foreground-muted`     | The border on hover, the prefix, suffix and hint.      |
-| `--color-<state>`              | The border on focus, and its ring at 20%.              |
-| `--color-error-alt-foreground` | The message and the `*`.                               |
+| Token                          | Used for                                             |
+| ------------------------------ | ---------------------------------------------------- |
+| `--color-field-background`     | The `outline` field.                                 |
+| `--color-field-hover`          | The `filled` field and the buttons inside, on hover. |
+| `--color-field-focus`          | The `filled` field while focused.                    |
+| `--color-field-foreground`     | The value.                                           |
+| `--color-field-placeholder`    | The placeholder.                                     |
+| `--color-separator-tertiary`   | The border at rest.                                  |
+| `--color-foreground-muted`     | The border on hover, the prefix, suffix and hint.    |
+| `--color-<state>`              | The border on focus, and its ring at 20%.            |
+| `--color-error-alt-foreground` | The message and the `*`.                             |
 
 ## FAQ
 
@@ -216,7 +227,7 @@ Telling people a value is wrong before they have finished typing it is noisy. Th
 
 No. Functions can't be passed from a server component to a client one. Put the form in a file that starts with `'use client'`, or use the built-in checks such as `pattern`, which are plain attributes.
 
-### How do I add a clear or show-password button?
+### How do I add a clear button?
 
 Pass a button as the `suffix`. It is kept clickable, and clicking the rest of the field still focuses the input.
 

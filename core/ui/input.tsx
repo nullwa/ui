@@ -1,6 +1,6 @@
 'use client'
 
-import { type ComponentProps, type FC, type PointerEvent, type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
+import { type ComponentProps, type FC, type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { FieldMessage } from '@/core/ui/field-message'
 import { Label } from '@/core/ui/label'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
@@ -16,7 +16,8 @@ import { type FieldName, type FieldProps, useValidation } from '@/core/utils/val
  *
  * Validation is the browser's own (`required`, `type='email'`, `min`, `pattern`…) plus an optional `validate`
  * function. The message shows under the field once the person has typed and left it, or tried to submit the form,
- * and clears as soon as the value is fixed. A `type='number'` field gets − and + buttons.
+ * and clears as soon as the value is fixed. A `type='number'` field gets − and + buttons, and a `type='password'` field
+ * one that shows what was typed.
  *
  * @param props The label and its texts, the rule, the look, and every attribute of `<input>`.
  * @returns The field, with its label and the line under it.
@@ -30,6 +31,7 @@ const Input: FC<Props> = ({
   suffix,
   loading,
   stepper,
+  reveal = true,
   labels: labelsProp,
   variant,
   state,
@@ -60,6 +62,12 @@ const Input: FC<Props> = ({
     setBounds((b) => (b.atMin === atMin && b.atMax === atMax ? b : { atMin, atMax }))
   }
 
+  // password fields: a button that shows what was typed
+  const isPassword = type === 'password'
+  const showReveal = isPassword && reveal
+  const [revealed, setRevealed] = useState(false)
+  const shown = showReveal && revealed
+
   const { inner, fieldId, message, invalid, field } = useValidation<HTMLInputElement>({
     ...rest,
     id,
@@ -74,8 +82,20 @@ const Input: FC<Props> = ({
     },
     onBlur,
     onInvalid,
-    afterReset: updateBounds,
+    afterReset: (el) => {
+      updateBounds(el)
+      setRevealed(false)
+    },
   })
+
+  // hidden again once the form is sent, so the password isn't left on the screen
+  useEffect(() => {
+    const form = inner.current?.form
+    if (!shown || !form) return
+    const hide = () => setRevealed(false)
+    form.addEventListener('submit', hide)
+    return () => form.removeEventListener('submit', hide)
+  }, [inner, shown])
 
   // after every render for a controlled value, and on every input (below) for an uncontrolled one
   useEffect(() => {
@@ -100,7 +120,7 @@ const Input: FC<Props> = ({
     el.dispatchEvent(new Event('change', { bubbles: true }))
   }
 
-  const press = (direction: 1 | -1) => (e: PointerEvent<HTMLButtonElement>) => {
+  const press = (direction: 1 | -1) => (e: { button: number }) => {
     if (e.button !== 0) return
     step(direction)
     stop()
@@ -123,7 +143,7 @@ const Input: FC<Props> = ({
       <div
         data-invalid={invalid || undefined}
         data-disabled={disabled || undefined}
-        className={tm(styles({ variant, state, size, radius }), showStepper && 'pe-0')}
+        className={tm(styles({ variant, state, size, radius }), (showStepper || showReveal) && 'pe-0')}
         // a click on the prefix, the suffix or the padding puts the cursor in the field
         onMouseDown={(e) => {
           if (e.target === inner.current || (e.target as HTMLElement).closest('button')) return
@@ -133,7 +153,9 @@ const Input: FC<Props> = ({
         {prefix && <span className={AFFIX}>{prefix}</span>}
 
         <input
-          type={type}
+          type={shown ? 'text' : type}
+          // a shown password is still a password: no spell check, which can send it to a server, and no capitals
+          {...(isPassword && { spellCheck: false, autoCapitalize: 'none', autoCorrect: 'off' })}
           required={required}
           disabled={disabled}
           {...rest}
@@ -141,7 +163,9 @@ const Input: FC<Props> = ({
           className={tm(
             'h-full min-w-0 flex-1 bg-transparent text-field-foreground outline-none placeholder:text-field-placeholder disabled:cursor-not-allowed',
             // the browser's own spin buttons are replaced by the stepper
-            isNumber && 'tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
+            isNumber && 'tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
+            // Edge draws an eye of its own
+            showReveal && '[&::-ms-reveal]:hidden'
           )}
         />
 
@@ -154,13 +178,22 @@ const Input: FC<Props> = ({
         {showStepper && (
           // not tab stops: in the field, the arrow keys already step the value
           <span className='flex h-full rounded-e-[inherit]'>
-            <StepButton label={t.decrease} disabled={disabled || bounds.atMin} onPointerDown={press(-1)}>
+            <FieldButton tabIndex={-1} aria-label={t.decrease} disabled={disabled || bounds.atMin} onPointerDown={press(-1)}>
               <path d='M4 8h8' />
-            </StepButton>
-            <StepButton label={t.increase} disabled={disabled || bounds.atMax} onPointerDown={press(1)}>
+            </FieldButton>
+            <FieldButton tabIndex={-1} aria-label={t.increase} disabled={disabled || bounds.atMax} onPointerDown={press(1)}>
               <path d='M4 8h8M8 4v8' />
-            </StepButton>
+            </FieldButton>
           </span>
+        )}
+
+        {showReveal && (
+          // the name stays the same and `aria-pressed` says whether it's shown
+          <FieldButton aria-label={t.reveal} aria-pressed={shown} aria-controls={fieldId} disabled={disabled} onClick={() => setRevealed(!shown)}>
+            <path d='M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z' />
+            <circle cx='8' cy='8' r='2' />
+            {shown && <path d='m2.5 2.5 11 11' />}
+          </FieldButton>
         )}
       </div>
 
@@ -199,6 +232,10 @@ type Props = Omit<ComponentProps<'input'>, 'prefix' | 'size' | 'children'> &
      */
     stepper?: boolean
     /**
+     * A button that shows and hides the value of a `type='password'` field; on by default.
+     */
+    reveal?: boolean
+    /**
      * The words shown or read out by screen readers; pass the ones to change, such as a translation.
      */
     labels?: Partial<typeof LABELS>
@@ -225,6 +262,10 @@ const LABELS = {
    * The + button of a number field.
    */
   increase: 'Increase',
+  /**
+   * The button of a password field that shows what was typed.
+   */
+  reveal: 'Show password',
 }
 
 /** #endregion */
@@ -238,7 +279,7 @@ const LABELS = {
 const AFFIX = 'flex shrink-0 items-center text-foreground-muted select-none'
 
 /**
- * The field's frame, which holds the input, its prefix and suffix, and the stepper.
+ * The field's frame, which holds the input, its prefix and suffix, and the buttons at its end.
  */
 const styles = cva(
   [
@@ -301,29 +342,27 @@ const styles = cva(
 /** #region Helpers */
 
 /**
- * One end of the number stepper.
- * It isn't a tab stop: in the field, the arrow keys already step the value.
+ * A button at the end of the field: − and + on a number, the eye on a password.
+ * It is as tall as the field, and a press leaves the cursor where it was.
  *
- * @param props Its name, whether it's at its limit, what a press does, and the icon's path as `children`.
+ * @param props The icon's paths as `children`, and every attribute of `<button>`, with the name it needs.
  * @returns The button.
  */
-const StepButton = ({ label, disabled, onPointerDown, children }: { label: string; disabled?: boolean; onPointerDown: (e: PointerEvent<HTMLButtonElement>) => void; children: ReactNode }) => (
+const FieldButton = ({ children, ...rest }: ComponentProps<'button'> & { 'aria-label': string }) => (
   <button
     type='button'
-    tabIndex={-1}
-    aria-label={label}
-    disabled={disabled}
-    onPointerDown={onPointerDown}
     // keep focus (and the cursor) in the field
     onMouseDown={(e) => e.preventDefault()}
     className={tm(
-      'flex aspect-square h-full cursor-pointer items-center justify-center border-s border-separator-secondary text-foreground-muted',
+      'flex aspect-square h-full shrink-0 cursor-pointer items-center justify-center border-s border-separator-secondary text-foreground-muted',
       'transition-[color,background-color] duration-120 hover:bg-field-hover hover:text-foreground-primary hover:duration-150 active:duration-90',
+      'outline-none focus-visible:text-foreground-primary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-current',
       'disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent',
       // the last button takes the field's outer corners
       'last:rounded-e-[inherit]'
-    )}>
-    <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' aria-hidden='true' className='size-[1em]'>
+    )}
+    {...rest}>
+    <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true' className='size-[1em]'>
       {children}
     </svg>
   </button>
