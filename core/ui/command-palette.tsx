@@ -1,7 +1,10 @@
 'use client'
 
 import { type ComponentProps, type FC, type KeyboardEvent, type MouseEvent, type ReactNode, type SyntheticEvent, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { lockScroll, unlockScroll } from '@/core/utils/scroll-lock'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
+
+/** #region Component */
 
 /**
  * // core/ui/command-palette.tsx
@@ -15,6 +18,9 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * Built on the native modal `<dialog>`, as Modal is: focus stays inside and goes back where it
  * was on close. The search box is an ARIA combobox: arrow keys move through the results while
  * typing continues, Enter runs the highlighted one, and Escape clears the search, then closes.
+ *
+ * @param props The items, what runs them, how it opens, and the look.
+ * @returns The trigger and the palette.
  */
 const CommandPalette: FC<Props> = ({ items, onAction, trigger, open: openProp, defaultOpen = false, onOpenChange, shortcut = 'mod+k', hints = true, labels: labelsProp, size, radius, className, triggerClassName, ...rest }) => {
   const t = { ...LABELS, ...labelsProp }
@@ -287,162 +293,176 @@ const CommandPalette: FC<Props> = ({ items, onAction, trigger, open: openProp, d
   )
 }
 CommandPalette.displayName = 'CommandPalette'
+
 export { CommandPalette }
 
-// types
+/** #endregion */
+
+/** #region Types */
+
+/**
+ * One thing the palette can find and run.
+ */
 export type CommandPaletteItem = {
-  /** passed to `onAction`; unique within the palette */
+  /**
+   * Passed to `onAction`; unique within the palette.
+   */
   value: string
+  /**
+   * The item's name, which the search looks in first.
+   */
   label: string
-  /** a second line under the label */
+  /**
+   * A second line under the label.
+   */
   description?: string
-  /** an icon before the label */
+  /**
+   * An icon before the label.
+   */
   prefix?: ReactNode
-  /** text after the label, usually a keyboard shortcut */
+  /**
+   * Text after the label, usually a keyboard shortcut.
+   */
   suffix?: ReactNode
-  /** items with the same group are listed together under its name */
+  /**
+   * Items with the same group are listed together under its name.
+   */
   group?: string
-  /** more words it is found by, such as "settings" for "Preferences" */
+  /**
+   * More words it is found by, such as "settings" for "Preferences".
+   */
   keywords?: string[]
-  /** a link to open */
+  /**
+   * A link to open.
+   */
   href?: string
-  /** what the item does; `onAction` on the palette hears every item too */
+  /**
+   * What the item does; `onAction` on the palette hears every item too.
+   */
   onSelect?: () => void
+  /**
+   * Listed but dimmed: it can't be highlighted or run.
+   */
   disabled?: boolean
 }
 
+/**
+ * The palette's props, and every attribute of `<dialog>`.
+ */
 type Props = Omit<ComponentProps<'dialog'>, 'open' | 'children'> &
   VariantProps<typeof styles> & {
-    /** what it searches */
+    /**
+     * What it searches.
+     */
     items: CommandPaletteItem[]
-    /** called with the item's value when an item is chosen */
+    /**
+     * Called with the item's value when an item is chosen.
+     */
     onAction?: (value: string) => void
-    /** the element that opens it on a click, such as a search button in a header */
+    /**
+     * The element that opens it on a click, such as a search button in a header.
+     */
     trigger?: ReactNode
-    /** opens or closes it from outside; leave unset to let it keep its own state */
+    /**
+     * Opens or closes it from outside; leave unset to let it keep its own state.
+     */
     open?: boolean
-    /** opens it on the first render */
+    /**
+     * Opens it on the first render.
+     */
     defaultOpen?: boolean
-    /** called with `true` when it opens and `false` when it closes */
+    /**
+     * Called with `true` when it opens and `false` when it closes.
+     */
     onOpenChange?: (open: boolean) => void
-    /** the keys that open it from anywhere on the page: `mod` is ⌘ on a Mac and Ctrl elsewhere; `false` for none */
+    /**
+     * The keys that open it from anywhere on the page: `mod` is ⌘ on a Mac and Ctrl elsewhere; `false` for none.
+     */
     shortcut?: string | false
-    /** the row of keyboard hints at the bottom */
+    /**
+     * The row of keyboard hints at the bottom.
+     */
     hints?: boolean
-    /** the words it uses, for other languages */
+    /**
+     * The words it uses, for other languages.
+     */
     labels?: Partial<typeof LABELS>
-    /** classes for the inline wrapper around the trigger */
+    /**
+     * Classes for the inline wrapper around the trigger.
+     */
     triggerClassName?: string
   }
 
-type Group = { name?: string; items: CommandPaletteItem[] }
+/**
+ * Items listed together, under a name if they have one.
+ */
+type Group = {
+  /**
+   * The name above them; none for items without a group.
+   */
+  name?: string
+  /**
+   * The items, best match first.
+   */
+  items: CommandPaletteItem[]
+}
 
-// consts
+/** #endregion */
+
+/** #region Constants */
+
+/**
+ * What can take focus, to find the trigger's own control.
+ */
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+/**
+ * The words it shows and reads out, in English.
+ * Pass `labels` to translate them.
+ */
 const LABELS = {
+  /**
+   * The palette's name for screen readers.
+   */
   title: 'Command palette',
+  /**
+   * Shown in the empty search box.
+   */
   placeholder: 'Type a command or search…',
+  /**
+   * Shown when nothing matches.
+   */
   empty: 'No results found.',
+  /**
+   * Says how many items match.
+   *
+   * @param count The number of items.
+   * @returns The count in words: `3 results`.
+   */
   results: (count: number) => `${count} ${count === 1 ? 'result' : 'results'}`,
+  /**
+   * The hint beside the ↑ and ↓ keys.
+   */
   move: 'to move',
+  /**
+   * The hint beside the ↵ key.
+   */
   select: 'to select',
+  /**
+   * The hint beside the Esc key.
+   */
   close: 'to close',
 }
+
+/**
+ * The search row's height, text and icon, by size.
+ */
 const INPUT = { sm: 'h-10 px-3 text-sm [&>svg]:size-3.5', md: 'h-12 px-4 text-base [&>svg]:size-4', lg: 'h-14 px-5 text-base [&>svg]:size-4.5' }
 
-// functions
-/**
- * How well an item matches the search: the label starting with it beats a word in the label starting
- * with it, which beats the label or a keyword holding it, which beats its letters in order. 0 is no match.
- */
-function score(item: CommandPaletteItem, q: string) {
-  const label = item.label.toLowerCase()
-  if (label.startsWith(q)) return 5
-  if (label.split(/[\s\-_/]+/).some((w) => w.startsWith(q))) return 4
-  if (label.includes(q)) return 3
-  const words = [item.description ?? '', ...(item.keywords ?? [])].join(' ').toLowerCase()
-  if (words.split(/[\s\-_/]+/).some((w) => w.startsWith(q))) return 2
-  if (words.includes(q)) return 1.5
-  // letters in order, e.g. "nwp" for "New project"
-  let at = 0
-  for (const ch of label) if (ch === q[at]) at++
-  return at === q.length ? 1 : 0
-}
+/** #endregion */
 
-/** the items that match, best first, each group led by its best match; with no search, as given */
-function search(items: CommandPaletteItem[], query: string): Group[] {
-  const q = query.trim().toLowerCase()
-  const ranked =
-    q ?
-      items
-        .map((item, i) => ({ item, i, s: score(item, q) }))
-        .filter((r) => r.s > 0)
-        .sort((a, b) => b.s - a.s || a.i - b.i)
-        .map((r) => r.item)
-    : items
-  const groups: Group[] = []
-  for (const item of ranked) {
-    const group = groups.find((g) => g.name === item.group)
-    if (group) group.items.push(item)
-    else groups.push({ name: item.group, items: [item] })
-  }
-  return groups
-}
+/** #region Styles */
 
-/**
- * Stops the page scrolling behind an open dialog by cancelling wheel and touch moves, except over a part of
- * it that can still scroll that way. The same lock as Modal and Drawer, kept on `globalThis`, so the three
- * share one, and each file can be copied alone.
- */
-const { lock: lockScroll, unlock: unlockScroll } = ((globalThis as { __uiScrollLock?: ScrollLock }).__uiScrollLock ??= createScrollLock())
-
-type ScrollLock = { lock: () => void; unlock: () => void }
-function createScrollLock(): ScrollLock {
-  let holds = 0
-  let touch = { x: 0, y: 0 }
-  const onWheel = (e: WheelEvent) => !canScroll(e.target, e.deltaX, e.deltaY) && e.preventDefault()
-  const onTouchStart = (e: TouchEvent) => (touch = { x: e.touches[0].clientX, y: e.touches[0].clientY })
-  const onTouchMove = (e: TouchEvent) => e.cancelable && !canScroll(e.target, touch.x - e.touches[0].clientX, touch.y - e.touches[0].clientY) && e.preventDefault()
-  return {
-    lock: () => {
-      if (holds++ > 0) return
-      document.addEventListener('wheel', onWheel, { passive: false })
-      document.addEventListener('touchstart', onTouchStart, { passive: true })
-      document.addEventListener('touchmove', onTouchMove, { passive: false })
-    },
-    unlock: () => {
-      holds = Math.max(0, holds - 1)
-      if (holds > 0) return
-      document.removeEventListener('wheel', onWheel)
-      document.removeEventListener('touchstart', onTouchStart)
-      document.removeEventListener('touchmove', onTouchMove)
-    },
-  }
-}
-
-/** whether something between the target and its dialog can scroll further in that direction */
-function canScroll(target: EventTarget | null, dx: number, dy: number) {
-  const vertical = Math.abs(dy) >= Math.abs(dx)
-  const delta = vertical ? dy : dx
-  for (let el = target instanceof Element ? target : null; el && !(el instanceof HTMLDialogElement); el = el.parentElement) {
-    const style = getComputedStyle(el)
-    if (!/(auto|scroll)/.test(vertical ? style.overflowY : style.overflowX)) continue
-    const [pos, view, full] = vertical ? [el.scrollTop, el.clientHeight, el.scrollHeight] : [Math.abs(el.scrollLeft), el.clientWidth, el.scrollWidth]
-    if ((delta < 0 && pos > 0) || (delta > 0 && pos + view < full - 1)) return true
-  }
-  return false
-}
-
-const SearchIcon = () => (
-  <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' aria-hidden='true' className='shrink-0 text-foreground-muted'>
-    <circle cx='7' cy='7' r='4.5' />
-    <path d='M10.5 10.5L14 14' />
-  </svg>
-)
-
-const KeyCap = ({ children }: { children: ReactNode }) => <kbd className='inline-flex h-5 min-w-5 items-center justify-center border border-b-2 border-border bg-surface px-1 font-sans text-xs text-foreground-primary'>{children}</kbd>
-
-// styles
 /**
  * Near the top of the window, so the results grow downward without moving the search box. Opens over
  * 200ms, rising 8px from 96%; closes in 120ms, as Modal does. Reduced motion: it only fades.
@@ -465,7 +485,9 @@ const styles = cva(
   }
 )
 
-/** a result: tinted while highlighted, by the arrow keys or the pointer */
+/**
+ * A result: tinted while highlighted, by the arrow keys or the pointer.
+ */
 const option = cva(
   ['flex w-full shrink-0 cursor-pointer items-center gap-2 text-start text-foreground-primary no-underline outline-none select-none', 'data-selected:bg-surface-secondary aria-disabled:cursor-not-allowed aria-disabled:opacity-50'],
   {
@@ -480,3 +502,79 @@ const option = cva(
     defaultVariants: { size: 'md', radius: 'none' },
   }
 )
+
+/** #endregion */
+
+/** #region Helpers */
+
+/**
+ * Scores how well an item matches the search.
+ * The label starting with it beats a word in the label starting with it, which beats the label or a keyword holding it,
+ * which beats its letters in order.
+ *
+ * @param item The item.
+ * @param q The search, trimmed and in lower case.
+ * @returns The score, from `5` for the best match down to `0` for none.
+ */
+function score(item: CommandPaletteItem, q: string) {
+  const label = item.label.toLowerCase()
+  if (label.startsWith(q)) return 5
+  if (label.split(/[\s\-_/]+/).some((w) => w.startsWith(q))) return 4
+  if (label.includes(q)) return 3
+  const words = [item.description ?? '', ...(item.keywords ?? [])].join(' ').toLowerCase()
+  if (words.split(/[\s\-_/]+/).some((w) => w.startsWith(q))) return 2
+  if (words.includes(q)) return 1.5
+  // letters in order, e.g. "nwp" for "New project"
+  let at = 0
+  for (const ch of label) if (ch === q[at]) at++
+  return at === q.length ? 1 : 0
+}
+
+/**
+ * Finds the items that match, best first.
+ * Each group is led by its best match. With no search, the items stay as given.
+ *
+ * @param items Every item.
+ * @param query The text in the search box.
+ * @returns The matches, in their groups.
+ */
+function search(items: CommandPaletteItem[], query: string): Group[] {
+  const q = query.trim().toLowerCase()
+  const ranked =
+    q ?
+      items
+        .map((item, i) => ({ item, i, s: score(item, q) }))
+        .filter((r) => r.s > 0)
+        .sort((a, b) => b.s - a.s || a.i - b.i)
+        .map((r) => r.item)
+    : items
+  const groups: Group[] = []
+  for (const item of ranked) {
+    const group = groups.find((g) => g.name === item.group)
+    if (group) group.items.push(item)
+    else groups.push({ name: item.group, items: [item] })
+  }
+  return groups
+}
+
+/**
+ * The magnifying glass before the search box.
+ *
+ * @returns The icon.
+ */
+const SearchIcon = () => (
+  <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' aria-hidden='true' className='shrink-0 text-foreground-muted'>
+    <circle cx='7' cy='7' r='4.5' />
+    <path d='M10.5 10.5L14 14' />
+  </svg>
+)
+
+/**
+ * One key in the row of hints.
+ *
+ * @param props `children` is the key's name or symbol.
+ * @returns The key.
+ */
+const KeyCap = ({ children }: { children: ReactNode }) => <kbd className='inline-flex h-5 min-w-5 items-center justify-center border border-b-2 border-border bg-surface px-1 font-sans text-xs text-foreground-primary'>{children}</kbd>
+
+/** #endregion */

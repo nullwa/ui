@@ -1,7 +1,10 @@
 'use client'
 
 import { type ComponentProps, type FC, type MouseEvent, type PointerEvent, type ReactNode, type SyntheticEvent, useCallback, useEffect, useId, useRef, useState } from 'react'
+import { lockScroll, unlockScroll } from '@/core/utils/scroll-lock'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
+
+/** #region Component */
 
 /**
  * // core/ui/drawer.tsx
@@ -14,6 +17,9 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  *
  * It closes on Escape, on a click on the dimmed page, on its close button, on any element inside
  * marked `data-drawer-close`, and when its header or handle is dragged toward its edge.
+ *
+ * @param props The trigger, the content, the edge, how it opens and closes, and the look.
+ * @returns The trigger and the drawer.
  */
 const Drawer: FC<Props> = ({
   trigger,
@@ -51,7 +57,7 @@ const Drawer: FC<Props> = ({
     [openProp, onOpenChange]
   )
 
-  /** the trigger's focusable element, else the wrapper, which then acts as a button */
+  // the trigger's focusable element, else the wrapper, which then acts as a button
   const triggerEl = useCallback(() => wrapper.current?.querySelector<HTMLElement>(FOCUSABLE) ?? wrapper.current, [])
 
   // opens or closes the dialog to match; while open, the page behind doesn't scroll (see lockScroll)
@@ -115,7 +121,7 @@ const Drawer: FC<Props> = ({
 
   // ─── dragging the header or handle toward the edge closes it ──────────────────
   const axis = side === 'top' || side === 'bottom' ? 'y' : 'x'
-  /** +1 when closing moves toward larger x or y (right, bottom), -1 toward smaller (left, top); `start` and `end` follow the text direction */
+  // +1 when closing moves toward larger x or y (right, bottom), -1 toward smaller (left, top); `start` and `end` follow the text direction
   const signOf = (el: HTMLElement) => {
     if (side === 'right' || side === 'bottom') return 1
     if (side === 'left' || side === 'top') return -1
@@ -232,99 +238,108 @@ const Drawer: FC<Props> = ({
   )
 }
 Drawer.displayName = 'Drawer'
+
 export { Drawer }
 
-// types
+/** #endregion */
+
+/** #region Types */
+
+/**
+ * The edge a drawer slides in from.
+ */
 type Side = 'top' | 'right' | 'bottom' | 'left' | 'start' | 'end'
+
+/**
+ * How round the corners on its free edge are.
+ */
 type Radius = 'none' | 'sm' | 'md' | 'lg'
 
+/**
+ * The drawer's props, and every attribute of `<dialog>`.
+ */
 type Props = Omit<ComponentProps<'dialog'>, 'title' | 'open'> &
   VariantProps<typeof styles> & {
-    /** the element that opens it on a click: usually a button; leave out to open it with `open` only */
+    /**
+     * The element that opens it on a click: usually a button; leave out to open it with `open` only.
+     */
     trigger?: ReactNode
-    /** the drawer's content, which scrolls when it is long */
+    /**
+     * The drawer's content, which scrolls when it is long.
+     */
     children?: ReactNode
-    /** a heading, which also names the drawer for screen readers; without one, pass `aria-label` */
+    /**
+     * A heading, which also names the drawer for screen readers; without one, pass `aria-label`.
+     */
     title?: ReactNode
-    /** a line under the title */
+    /**
+     * A line under the title.
+     */
     description?: ReactNode
-    /** actions pinned to the bottom, such as Cancel and Save */
+    /**
+     * Actions pinned to the bottom, such as Cancel and Save.
+     */
     footer?: ReactNode
-    /** opens or closes it from outside; leave unset to let it keep its own state */
+    /**
+     * Opens or closes it from outside; leave unset to let it keep its own state.
+     */
     open?: boolean
-    /** opens it on the first render */
+    /**
+     * Opens it on the first render.
+     */
     defaultOpen?: boolean
-    /** called with `true` when it opens and `false` when it closes */
+    /**
+     * Called with `true` when it opens and `false` when it closes.
+     */
     onOpenChange?: (open: boolean) => void
-    /** the edge of the window it slides in from; `start` and `end` follow the reading direction, so they swap in right-to-left pages */
+    /**
+     * The edge of the window it slides in from; `start` and `end` follow the reading direction, so they swap in right-to-left pages.
+     */
     side?: Side
-    /** rounds the corners on its free edge */
+    /**
+     * Rounds the corners on its free edge.
+     */
     radius?: Radius
-    /** the × button in the header */
+    /**
+     * The × button in the header.
+     */
     closeButton?: boolean
-    /** the close button's name for screen readers */
+    /**
+     * The close button's name for screen readers.
+     */
     closeLabel?: string
-    /** `false` keeps it open on Escape, a click on the page and a drag: only its own buttons close it */
+    /**
+     * `false` keeps it open on Escape, a click on the page and a drag: only its own buttons close it.
+     */
     dismissible?: boolean
-    /** classes for the inline wrapper around the trigger */
+    /**
+     * Classes for the inline wrapper around the trigger.
+     */
     triggerClassName?: string
   }
 
-// consts
+/** #endregion */
+
+/** #region Constants */
+
+/**
+ * What can take focus, to find the trigger's own control.
+ */
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+/**
+ * The padding of the header, the body and the footer, by size.
+ */
 const PAD = { sm: 'px-4 py-3', md: 'px-5 py-4', lg: 'px-6 py-5' }
+
+/**
+ * The title's text size, by size.
+ */
 const TITLE = { sm: 'text-base', md: 'text-lg', lg: 'text-xl' }
 
-// functions
 /**
- * Stops the page scrolling behind an open modal or drawer by cancelling wheel and touch moves, except over a part
- * of it that can still scroll that way. The page's own overflow is left alone: hiding it would leave its
- * scrollbar's space as a strip the dimming can't cover.
- *
- * One lock for the whole page, kept on `globalThis`: Modal and Drawer each carry this code so either file can be
- * copied alone, and whichever loads first sets it up. A drawer opening a modal then counts as two holds on one lock.
+ * The rounded corners, by edge and radius.
  */
-const { lock: lockScroll, unlock: unlockScroll } = ((globalThis as { __uiScrollLock?: ScrollLock }).__uiScrollLock ??= createScrollLock())
-
-type ScrollLock = { lock: () => void; unlock: () => void }
-function createScrollLock(): ScrollLock {
-  let holds = 0
-  let touch = { x: 0, y: 0 }
-  const onWheel = (e: WheelEvent) => !canScroll(e.target, e.deltaX, e.deltaY) && e.preventDefault()
-  const onTouchStart = (e: TouchEvent) => (touch = { x: e.touches[0].clientX, y: e.touches[0].clientY })
-  const onTouchMove = (e: TouchEvent) => e.cancelable && !canScroll(e.target, touch.x - e.touches[0].clientX, touch.y - e.touches[0].clientY) && e.preventDefault()
-  return {
-    lock: () => {
-      if (holds++ > 0) return
-      document.addEventListener('wheel', onWheel, { passive: false })
-      document.addEventListener('touchstart', onTouchStart, { passive: true })
-      document.addEventListener('touchmove', onTouchMove, { passive: false })
-    },
-    unlock: () => {
-      holds = Math.max(0, holds - 1)
-      if (holds > 0) return
-      document.removeEventListener('wheel', onWheel)
-      document.removeEventListener('touchstart', onTouchStart)
-      document.removeEventListener('touchmove', onTouchMove)
-    },
-  }
-}
-
-/** whether something between the target and its dialog can scroll further in that direction */
-function canScroll(target: EventTarget | null, dx: number, dy: number) {
-  const vertical = Math.abs(dy) >= Math.abs(dx)
-  const delta = vertical ? dy : dx
-  for (let el = target instanceof Element ? target : null; el && !(el instanceof HTMLDialogElement); el = el.parentElement) {
-    const style = getComputedStyle(el)
-    if (!/(auto|scroll)/.test(vertical ? style.overflowY : style.overflowX)) continue
-    const [pos, view, full] = vertical ? [el.scrollTop, el.clientHeight, el.scrollHeight] : [Math.abs(el.scrollLeft), el.clientWidth, el.scrollWidth]
-    if ((delta < 0 && pos > 0) || (delta > 0 && pos + view < full - 1)) return true
-  }
-  return false
-}
-
-/** only the corners away from the edge it is attached to are rounded */
-const corner = (side: Side, radius: Radius) => CORNERS[side][radius]
 const CORNERS: Record<Side, Record<Radius, string>> = {
   right: { none: 'rounded-none', sm: 'rounded-l-sm', md: 'rounded-l-md', lg: 'rounded-l-xl' },
   left: { none: 'rounded-none', sm: 'rounded-r-sm', md: 'rounded-r-md', lg: 'rounded-r-xl' },
@@ -334,13 +349,13 @@ const CORNERS: Record<Side, Record<Radius, string>> = {
   top: { none: 'rounded-none', sm: 'rounded-b-sm', md: 'rounded-b-md', lg: 'rounded-b-xl' },
 }
 
-const CloseIcon = () => (
-  <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' aria-hidden='true' className='size-4'>
-    <path d='M4 4l8 8M12 4l-8 8' />
-  </svg>
-)
+/** #endregion */
 
-// styles
+/** #region Styles */
+
+/**
+ * The close button in the header.
+ */
 const CLOSE = [
   '-me-1.5 -mt-0.5 inline-flex size-8 shrink-0 cursor-pointer items-center justify-center text-foreground-muted',
   'transition-colors duration-120 hover:bg-surface-secondary hover:text-foreground-primary',
@@ -386,3 +401,29 @@ const styles = cva(
     defaultVariants: { side: 'right', size: 'md' },
   }
 )
+
+/** #endregion */
+
+/** #region Helpers */
+
+/**
+ * Rounds only the corners away from the edge it is attached to.
+ *
+ * @param side The edge.
+ * @param radius How round they are.
+ * @returns The classes.
+ */
+const corner = (side: Side, radius: Radius) => CORNERS[side][radius]
+
+/**
+ * The × of the close button.
+ *
+ * @returns The icon.
+ */
+const CloseIcon = () => (
+  <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' aria-hidden='true' className='size-4'>
+    <path d='M4 4l8 8M12 4l-8 8' />
+  </svg>
+)
+
+/** #endregion */

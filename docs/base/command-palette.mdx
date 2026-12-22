@@ -12,6 +12,8 @@ import { story } from '@/components/stories/command-palette.story'
 import { CommandPalette, type CommandPaletteItem } from '@/core/ui/command-palette'
 ```
 
+It stops the page scrolling with a small helper, so copy `core/utils/scroll-lock.ts` along with `command-palette.tsx`.
+
 ## Overview
 
 A command palette lets people do anything in an app by typing: go to a page, create something, change a setting. It opens with ⌘K on a Mac and Ctrl+K elsewhere, from anywhere on the page, or from a trigger such as a search button in the header.

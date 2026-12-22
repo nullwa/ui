@@ -12,6 +12,8 @@ import { story } from "@/components/stories/modal.story";
 import { Modal } from "@/core/ui/modal";
 ```
 
+It stops the page scrolling with a small helper, so copy `core/utils/scroll-lock.ts` along with `modal.tsx`.
+
 ## Overview
 
 A modal opens in the middle of the window and dims the page behind it. Nothing else on the page can be used until it closes, so it suits short tasks that need an answer before going on: a small form, a confirmation, a choice.
