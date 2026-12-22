@@ -4,17 +4,24 @@ import { type ComponentProps, type FC, type ReactNode } from 'react'
 import { Tooltip } from '@/core/ui/tooltip'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
+/** #region Component */
+
 /**
  * // core/ui/label.tsx
  * Figma source: → Label;
  *
- * The name of a field, drawn as Input, Select and Textarea draw theirs: for a field of your own, or a group of them.
- * It is a real <label>, so clicking it focuses the field `htmlFor` points at; `as='legend'` names a <fieldset> instead.
+ * The name of a field.
+ * Input, Textarea, Select, Date picker, File upload, Slider and RadioGroup use it for their `label`. Use it yourself for a
+ * field of your own, or a group of them. It is a real `<label>`, so clicking it focuses the field `htmlFor` points at;
+ * `as='legend'` names a `<fieldset>` instead.
  *
- * `required` adds a red asterisk and `optional` a muted "(optional)": mark one or the other in a form, not both.
- * The asterisk is hidden from screen readers, which hear the field's own `required`.
- * `hint` puts an info icon a small gap after the name, with the text in a tooltip on hover and keyboard focus.
- * `suffix` sits at the end of the row, for a link such as "Forgot password?". Both stay outside a <label>.
+ * - `required` adds a red asterisk and `optional` a muted "(optional)": mark one or the other in a form, not both. The
+ *   asterisk is hidden from screen readers, which hear the field's own `required`.
+ * - `hint` puts an info icon a small gap after the name, with the text in a tooltip on hover and keyboard focus.
+ * - `suffix` sits at the end of the row, for a link such as "Forgot password?". Both stay outside a `<label>`.
+ *
+ * @param props The name, its marks and extras, and every attribute of `<label>`.
+ * @returns The label, inside a row when it has a `hint` or a `suffix`.
  */
 const Label: FC<Props> = ({ as = 'label', required = false, optional = false, hint, hintLabel, suffix, size, disabled = false, className, children, ...rest }) => {
   // one type for the three tags: they take the same props here
@@ -74,45 +81,67 @@ Label.displayName = 'Label'
 
 export { Label }
 
-// types
+/** #endregion */
+
+/** #region Types */
+
+/**
+ * The label's props, and every attribute of `<label>`.
+ */
 type Props = Omit<ComponentProps<'label'>, 'prefix'> &
   VariantProps<typeof styles> & {
-    /** a <label> for one field (the default), a <legend> to name a fieldset, or a <span> for a name read through aria-labelledby */
+    /**
+     * A <label> for one field (the default), a <legend> to name a fieldset, or a <span> for a name read through aria-labelledby.
+     */
     as?: 'label' | 'legend' | 'span'
-    /** adds a red asterisk; put `required` on the field too, so screen readers hear it */
+    /**
+     * Adds a red asterisk; put `required` on the field too, so screen readers hear it.
+     */
     required?: boolean
-    /** adds a muted "(optional)", or the text you give, such as "(if any)" */
+    /**
+     * Adds a muted "(optional)", or the text you give, such as "(if any)".
+     */
     optional?: boolean | string
-    /** a short explanation, in a tooltip on an info icon after the name: "We only use it to send your receipt" */
+    /**
+     * A short explanation, in a tooltip on an info icon after the name: "We only use it to send your receipt".
+     */
     hint?: ReactNode
-    /** the info icon's name for screen readers; "About Email address" by default */
+    /**
+     * The info icon's name for screen readers; "About Email address" by default.
+     */
     hintLabel?: string
-    /** at the end of the row, outside the label: a link such as "Forgot password?" */
+    /**
+     * At the end of the row, outside the label: a link such as "Forgot password?".
+     */
     suffix?: ReactNode
-    /** dims the label, to match a disabled field */
+    /**
+     * Dims the label, to match a disabled field.
+     */
     disabled?: boolean
+    /**
+     * The name's text.
+     */
     children?: ReactNode
   }
 
-// consts
-/** the hint's button: a muted icon that darkens on hover, with the library's focus ring */
+/** #endregion */
+
+/** #region Styles */
+
+/**
+ * The hint's button.
+ * A muted icon that darkens on hover, with the library's focus ring.
+ */
 const HINT = [
   'inline-flex shrink-0 cursor-help items-center justify-center rounded-full text-foreground-muted transition-colors duration-120',
   'hover:text-foreground-primary focus-visible:text-foreground-primary disabled:cursor-not-allowed disabled:opacity-60',
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-current',
 ].join(' ')
 
-// functions
-const InfoIcon = () => (
-  <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' aria-hidden='true'>
-    <circle cx='8' cy='8' r='6.25' />
-    <path d='M8 7.25v3.5' />
-    <circle cx='8' cy='5' r='0.75' fill='currentColor' stroke='none' />
-  </svg>
-)
-
-// styles
-// as wide as its text, so clicking the empty space beside it doesn't focus the field
+/**
+ * The name itself.
+ * As wide as its text, so clicking the empty space beside it doesn't focus the field.
+ */
 const styles = cva('w-fit font-medium text-foreground-primary first-letter:uppercase data-disabled:opacity-60 [legend&]:mb-1.5', {
   variants: {
     size: {
@@ -123,3 +152,22 @@ const styles = cva('w-fit font-medium text-foreground-primary first-letter:upper
   },
   defaultVariants: { size: 'md' },
 })
+
+/** #endregion */
+
+/** #region Helpers */
+
+/**
+ * The "i" in a circle, on the hint's button.
+ *
+ * @returns The icon.
+ */
+const InfoIcon = () => (
+  <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' aria-hidden='true'>
+    <circle cx='8' cy='8' r='6.25' />
+    <path d='M8 7.25v3.5' />
+    <circle cx='8' cy='5' r='0.75' fill='currentColor' stroke='none' />
+  </svg>
+)
+
+/** #endregion */

@@ -1,7 +1,9 @@
 'use client'
 
 import { type ChangeEvent, type ComponentProps, type FC, type FormEvent, createContext, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { CARD, CARD_VARIANTS, type ChoiceName, type ChoiceProps, ChoiceText, ErrorIcon, FOCUS, INPUT, ROW } from '@/core/utils/choice'
+import { CARD, CARD_VARIANTS, type ChoiceName, ChoiceText, FOCUS, INPUT, ROW } from '@/core/ui/checkbox'
+import { FieldMessage, type FieldTexts, messageId } from '@/core/ui/field-message'
+import { Label } from '@/core/ui/label'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
 /** #region Component */
@@ -57,8 +59,6 @@ const RadioGroup: FC<GroupProps> = ({ name, value, defaultValue, onValueChange, 
 
   const shown = error ?? message
   const labelId = `${groupName}-label`
-  const descriptionId = `${groupName}-description`
-  const messageId = `${groupName}-message`
   const framed = label || description || required || error !== undefined || validate
 
   const field = (
@@ -70,12 +70,7 @@ const RadioGroup: FC<GroupProps> = ({ name, value, defaultValue, onValueChange, 
       aria-required={required || undefined}
       aria-invalid={shown ? true : undefined}
       aria-labelledby={label ? labelId : undefined}
-      aria-describedby={
-        shown ? messageId
-        : description ?
-          descriptionId
-        : undefined
-      }
+      aria-describedby={messageId(groupName, { description, error: shown })}
       data-slot='radio-group'
       onInvalidCapture={onInvalidCapture}
       onChangeCapture={onChangeCapture}
@@ -91,27 +86,12 @@ const RadioGroup: FC<GroupProps> = ({ name, value, defaultValue, onValueChange, 
         // a label above, a hint or an error under: laid out like Input
         <div data-slot='radio-field' className='flex w-full flex-col gap-1.5'>
           {label && (
-            <span id={labelId} className={tm('w-fit font-medium text-foreground-primary first-letter:uppercase', size === 'sm' ? 'text-sm' : 'text-base', disabled && 'opacity-60')}>
+            <Label as='span' id={labelId} size={size} required={required} disabled={disabled}>
               {label}
-              {required && (
-                <span aria-hidden='true' className='ms-0.5 text-error-alt-foreground'>
-                  *
-                </span>
-              )}
-            </span>
+            </Label>
           )}
           {field}
-          {shown ?
-            <p id={messageId} aria-live='polite' className='flex items-start gap-1 text-sm text-error-alt-foreground'>
-              <ErrorIcon />
-              {shown}
-            </p>
-          : description && (
-              <p id={descriptionId} className='text-sm text-foreground-muted'>
-                {description}
-              </p>
-            )
-          }
+          <FieldMessage fieldId={groupName} description={description} error={shown} />
         </div>
       : field}
     </RadioContext.Provider>
@@ -140,7 +120,6 @@ const Radio: FC<Props> = ({ value, label, description, variant, placement, state
 
   const autoId = useId()
   const inputId = id ?? autoId
-  const descriptionId = description ? `${inputId}-description` : undefined
 
   // a controlled group decides which radio is checked; an uncontrolled one only sets the first pick
   const isChecked = checked ?? (ctx.value !== undefined ? ctx.value === value : undefined)
@@ -167,7 +146,7 @@ const Radio: FC<Props> = ({ value, label, description, variant, placement, state
             disabled={disabled ?? ctx.disabled}
             required={rest.required ?? ctx.required}
             onChange={handleChange}
-            aria-describedby={descriptionId}
+            aria-describedby={messageId(inputId, { description })}
             className={tm(INPUT, 'rounded-full')}
             {...rest}
           />
@@ -175,7 +154,7 @@ const Radio: FC<Props> = ({ value, label, description, variant, placement, state
         </span>
       </span>
 
-      <ChoiceText label={label} description={description} descriptionId={descriptionId} />
+      <ChoiceText fieldId={inputId} label={label} description={description} />
     </label>
   )
 }
@@ -201,7 +180,7 @@ type Props = Omit<ComponentProps<'input'>, 'type' | 'size' | 'value' | 'children
      * The value the group reports when this radio is picked.
      */
     value: string
-  } & Pick<ChoiceProps, 'description'> &
+  } & Pick<FieldTexts, 'description'> &
   ChoiceName
 
 /**
@@ -210,7 +189,7 @@ type Props = Omit<ComponentProps<'input'>, 'type' | 'size' | 'value' | 'children
 type GroupProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> &
   Look &
   Pick<VariantProps<typeof group>, 'orientation'> &
-  Pick<ChoiceProps, 'description' | 'error'> & {
+  FieldTexts & {
     /**
      * Shared by every radio in the group; generated when left out.
      */

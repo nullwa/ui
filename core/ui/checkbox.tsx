@@ -1,8 +1,9 @@
 'use client'
 
-import { type ComponentProps, type FC } from 'react'
-import { CARD, CARD_VARIANTS, type ChoiceName, type ChoiceProps, ChoiceText, FOCUS, INPUT, ROW, useChoice } from '@/core/utils/choice'
+import { type ComponentProps, type FC, useEffect } from 'react'
+import { FieldMessage, type FieldTexts } from '@/core/ui/field-message'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
+import { type FieldProps, useValidation } from '@/core/utils/validation'
 
 /** #region Component */
 
@@ -20,27 +21,26 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * @returns The control and its label.
  */
 const Checkbox: FC<Props> = ({ label, description, error, validate, required, onChange, onInvalid, indeterminate = false, variant, placement, state, size, radius, id, className, ref, ...rest }) => {
-  const { inputId, field, text } = useChoice({ ...rest, id, label, description, error, validate, onChange, onInvalid, indeterminate, ref })
+  const { inner, fieldId, message, field } = useValidation<HTMLInputElement>({ ...rest, id, description, error, rule: validate && ((el) => validate(el.checked)), showOn: 'change', onChange, onInvalid, ref })
+
+  // `indeterminate` has no HTML attribute: it can only be set on the element
+  useEffect(() => {
+    if (inner.current) inner.current.indeterminate = indeterminate
+  }, [inner, indeterminate])
 
   return (
-    <label htmlFor={inputId} data-slot='checkbox' className={tm(root({ variant, placement, state, size, radius }), className)}>
+    <label htmlFor={fieldId} data-slot='checkbox' className={tm(root({ variant, placement, state, size, radius }), className)}>
       {/* one line tall, so the box stays centred on the first line of the label */}
       <span className='flex h-lh shrink-0 items-center'>
         {/* a card draws the focus ring around itself, so the box doesn't draw a second one */}
         <span className={tm(styles({ state, size, radius }), variant !== 'card' && FOCUS)}>
-          <input
-            type='checkbox'
-            required={required}
-            className={INPUT}
-            {...rest}
-            {...field}
-          />
+          <input type='checkbox' required={required} className={INPUT} {...rest} {...field} aria-labelledby={labelledBy(fieldId, { ...rest, label })} />
           <Tick />
           <Dash />
         </span>
       </span>
 
-      <ChoiceText {...text} required={required} />
+      <ChoiceText fieldId={fieldId} label={label} description={description} error={message} required={required} />
     </label>
   )
 }
@@ -50,7 +50,70 @@ export { Checkbox }
 
 /** #endregion */
 
+/** #region Text */
+
+/**
+ * The text beside a checkbox, a switch or a radio: its label, and a hint or an error under it.
+ * It takes the free width, so in a card the text fills it and the control sits at the edge.
+ *
+ * @param props The control's id and the texts.
+ * @returns The text, or `null` when there is none.
+ */
+export const ChoiceText = ({ fieldId, label, description, error, required }: ChoiceTextProps) => {
+  if (!label && !description && !error) return null
+  return (
+    <span className='flex min-w-0 flex-1 flex-col'>
+      {label && (
+        <span id={`${fieldId}-label`} className='font-medium text-foreground-primary first-letter:uppercase'>
+          {label}
+          {required && (
+            <span aria-hidden='true' className='ms-0.5 text-error-alt-foreground'>
+              *
+            </span>
+          )}
+        </span>
+      )}
+      <FieldMessage as='span' fieldId={fieldId} description={description} error={error} />
+    </span>
+  )
+}
+
+/**
+ * Names a control by its label alone, for `aria-labelledby`.
+ * The whole text sits in the `<label>`, so without this the hint or the error would be part of the name.
+ *
+ * @param fieldId The control's id.
+ * @param props The control's `label`, and its `aria-label` and `aria-labelledby`; an `aria-label` wins over the label.
+ * @returns The id to name it by, or `undefined` when `aria-label` names it.
+ */
+export const labelledBy = (fieldId: string, props: { 'label'?: string; 'aria-label'?: string; 'aria-labelledby'?: string }) => (props.label && !props['aria-label'] ? `${fieldId}-label` : props['aria-labelledby'])
+
+/** #endregion */
+
 /** #region Types */
+
+/**
+ * The control's name: a `label`, or an `aria-label` when none is shown.
+ */
+export type ChoiceName = { label: string } | { 'label'?: undefined; 'aria-label': string }
+
+/**
+ * The props of {@link ChoiceText}.
+ */
+type ChoiceTextProps = FieldTexts & {
+  /**
+   * The control's id, which the ids of its texts are made from.
+   */
+  fieldId: string
+  /**
+   * The text beside the control.
+   */
+  label?: string
+  /**
+   * Puts a star after the label.
+   */
+  required?: boolean
+}
 
 /**
  * The checkbox's props, and every attribute of `<input>`.
@@ -58,13 +121,62 @@ export { Checkbox }
 type Props = Omit<ComponentProps<'input'>, 'type' | 'size' | 'children'> &
   VariantProps<typeof styles> &
   Pick<VariantProps<typeof root>, 'variant' | 'placement'> &
-  ChoiceProps & {
+  FieldProps<boolean> & {
     /**
      * A partly selected set.
      * Shows a dash and is announced as "mixed".
      */
     indeterminate?: boolean
   } & ChoiceName
+
+/** #endregion */
+
+/** #region Shared styles */
+
+/**
+ * The focus ring: 2px, 2px off the control, drawn at once.
+ */
+export const FOCUS = 'has-focus-visible:outline-2 has-focus-visible:outline-solid has-focus-visible:outline-offset-2 has-focus-visible:outline-foreground-primary'
+
+/**
+ * The real input, invisible over the drawn control.
+ * Clicks, the keyboard, forms and screen readers all reach it natively.
+ */
+export const INPUT = 'peer absolute inset-0 m-0 size-full cursor-[inherit] appearance-none opacity-0'
+
+/**
+ * The row that holds the control and its text.
+ */
+export const ROW = 'inline-flex items-start gap-3 cursor-pointer select-none has-disabled:cursor-not-allowed has-disabled:opacity-60'
+
+/**
+ * The row as a card, with the focus ring around it.
+ * Each control adds its own hover border, which shows only while it's off.
+ */
+export const CARD = ['w-full border border-border bg-surface shadow-xs', 'transition-[border-color,box-shadow] duration-120 hover:duration-150', FOCUS]
+
+/**
+ * A card's padding, corners and picked border, for `compoundVariants`.
+ * The corners are one step rounder than the control's. Picked, it takes the state colour as a 2px border: 1px of border
+ * plus a 1px inner ring, so nothing moves.
+ *
+ * Nothing here uses `:indeterminate`: it also matches every radio of a group with none picked.
+ */
+export const CARD_VARIANTS = [
+  { variant: 'card', size: 'sm', class: 'gap-2.5 p-3' },
+  { variant: 'card', size: 'md', class: 'gap-3 p-4' },
+  { variant: 'card', size: 'lg', class: 'gap-3 p-5' },
+  { variant: 'card', radius: 'none', class: 'rounded-none' },
+  { variant: 'card', radius: 'sm', class: 'rounded-md' },
+  { variant: 'card', radius: 'md', class: 'rounded-lg' },
+  { variant: 'card', radius: 'lg', class: 'rounded-xl' },
+  { variant: 'card', state: 'default', class: 'has-checked:border-eclipse has-checked:shadow-[inset_0_0_0_1px_var(--color-eclipse)] dark:has-checked:border-snow dark:has-checked:shadow-[inset_0_0_0_1px_var(--color-snow)]' },
+  { variant: 'card', state: 'brand', class: 'has-checked:border-brand has-checked:shadow-[inset_0_0_0_1px_var(--color-brand)]' },
+  { variant: 'card', state: 'error', class: 'has-checked:border-error has-checked:shadow-[inset_0_0_0_1px_var(--color-error)]' },
+  { variant: 'card', state: 'success', class: 'has-checked:border-success has-checked:shadow-[inset_0_0_0_1px_var(--color-success)]' },
+  { variant: 'card', state: 'warning', class: 'has-checked:border-warning has-checked:shadow-[inset_0_0_0_1px_var(--color-warning)]' },
+  { variant: 'card', state: 'info', class: 'has-checked:border-info has-checked:shadow-[inset_0_0_0_1px_var(--color-info)]' },
+] as const
 
 /** #endregion */
 
@@ -107,7 +219,11 @@ const root = cva(['group/checkbox', ROW], {
   compoundVariants: [
     ...CARD_VARIANTS,
     // a mixed card keeps the border of a checked one
-    { variant: 'card', state: 'default', class: 'has-indeterminate:border-eclipse has-indeterminate:shadow-[inset_0_0_0_1px_var(--color-eclipse)] dark:has-indeterminate:border-snow dark:has-indeterminate:shadow-[inset_0_0_0_1px_var(--color-snow)]' },
+    {
+      variant: 'card',
+      state: 'default',
+      class: 'has-indeterminate:border-eclipse has-indeterminate:shadow-[inset_0_0_0_1px_var(--color-eclipse)] dark:has-indeterminate:border-snow dark:has-indeterminate:shadow-[inset_0_0_0_1px_var(--color-snow)]',
+    },
     { variant: 'card', state: 'brand', class: 'has-indeterminate:border-brand has-indeterminate:shadow-[inset_0_0_0_1px_var(--color-brand)]' },
     { variant: 'card', state: 'error', class: 'has-indeterminate:border-error has-indeterminate:shadow-[inset_0_0_0_1px_var(--color-error)]' },
     { variant: 'card', state: 'success', class: 'has-indeterminate:border-success has-indeterminate:shadow-[inset_0_0_0_1px_var(--color-success)]' },

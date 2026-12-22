@@ -12,7 +12,7 @@ import { story } from '@/components/stories/radio.story'
 import { Radio, RadioGroup } from '@/core/ui/radio'
 ```
 
-Checkbox, Radio and Switch share their text, card style and validation, so copy `core/utils/choice.tsx` along with `radio.tsx`.
+Radio takes its text and card style from [Checkbox](/base/checkbox). A group's name is a [Label](/base/label), and its hint or error a [Field message](/base/field-message). Copy `checkbox.tsx`, `label.tsx`, `tooltip.tsx` (which Label uses), `field-message.tsx` and `core/utils/validation.ts` along with `radio.tsx`.
 
 ## Overview
 

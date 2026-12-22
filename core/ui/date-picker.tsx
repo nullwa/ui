@@ -2,6 +2,8 @@
 
 import { type ChangeEvent, type ComponentProps, type FC, type FormEvent, type KeyboardEvent, Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Calendar, CELL, clamp, clampISO, corner, type DateRange, FILL, GHOST, pad, plain, toDate, todayISO } from '@/core/ui/calendar'
+import { FieldMessage, messageId } from '@/core/ui/field-message'
+import { Label } from '@/core/ui/label'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
 /** #region Component */
@@ -85,8 +87,6 @@ const DatePicker: FC<Props> = (props) => {
 
   const autoId = useId()
   const inputId = id ?? autoId
-  const descriptionId = `${inputId}-description`
-  const messageId = `${inputId}-message`
   const dialogId = `${inputId}-dialog`
 
   const root = useRef<HTMLDivElement>(null)
@@ -455,7 +455,7 @@ const DatePicker: FC<Props> = (props) => {
   // ─── the field ──────────────────────────────────────────────────────────────
   const message = error ?? messages.find(Boolean)
   const invalid = !!message
-  const describedBy = [message ? messageId : description && descriptionId, aria['aria-describedby']].filter(Boolean).join(' ') || undefined
+  const describedBy = [messageId(inputId, { description, error: message }), aria['aria-describedby']].filter(Boolean).join(' ') || undefined
   const part = PARTS[size ?? 'md']
   const named = label ?? aria['aria-label'] ?? (isRange ? t.dates : t.date)
   // a field of two parts names each: "Stay, start", "Meeting, time"
@@ -502,14 +502,9 @@ const DatePicker: FC<Props> = (props) => {
   return (
     <div ref={root} data-slot='date-picker' data-mode={mode} data-type={kind} className={tm('flex w-full flex-col gap-1.5', className)}>
       {label && (
-        <label htmlFor={inputId} className={tm('w-fit font-medium text-foreground-primary first-letter:uppercase', size === 'sm' ? 'text-sm' : 'text-base', disabled && 'opacity-60')}>
+        <Label htmlFor={inputId} size={size} required={required} disabled={disabled}>
           {label}
-          {required && (
-            <span aria-hidden='true' className='ms-0.5 text-error-alt-foreground'>
-              *
-            </span>
-          )}
-        </label>
+        </Label>
       )}
 
       <div
@@ -582,19 +577,7 @@ const DatePicker: FC<Props> = (props) => {
         </button>
       </div>
 
-      {message ?
-        <p id={messageId} aria-live='polite' className='flex items-start gap-1 text-sm text-error-alt-foreground'>
-          <svg viewBox='0 0 16 16' fill='currentColor' aria-hidden='true' className='mt-[0.15em] size-[1.1em] shrink-0'>
-            <path d='M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 3.25a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0V5A.75.75 0 0 1 8 4.25ZM8 12a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z' />
-          </svg>
-          {message}
-        </p>
-      : description && (
-          <p id={descriptionId} className='text-sm text-foreground-muted'>
-            {description}
-          </p>
-        )
-      }
+      <FieldMessage fieldId={inputId} description={description} error={message} />
 
       {/* a range sends two values under one name, start then end */}
       {name && sent.map((v, i) => <input key={i} type='hidden' name={name} value={v ?? ''} disabled={disabled} />)}

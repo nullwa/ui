@@ -1,7 +1,11 @@
 'use client'
 
 import { type ComponentProps, type FC, type FormEvent, type KeyboardEvent, type ReactNode, type MouseEvent as ReactMouseEvent, Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { FieldMessage, messageId } from '@/core/ui/field-message'
+import { Label } from '@/core/ui/label'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
+
+/** #region Component */
 
 /**
  * // core/ui/select.tsx
@@ -15,6 +19,9 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * Any mode takes `multiple`. Options are plain data (value, label, description, prefix, group…), and a label
  * can be any element. The list is a popover in the browser's top layer, so no `overflow` can clip it.
  * Focus, the arrow keys, Home/End, typing to jump, Enter, Escape and Tab all follow the ARIA patterns.
+ *
+ * @param props The mode, the options, the value, the texts, the look, and every attribute of `<div>`.
+ * @returns The label, the field, the hint or error under it, and the list.
  */
 const Select: FC<Props> = (props) => {
   const {
@@ -63,8 +70,6 @@ const Select: FC<Props> = (props) => {
   const triggerId = id ?? `${autoId}-trigger`
   const listId = `${autoId}-list`
   const labelId = `${autoId}-label`
-  const descriptionId = `${autoId}-description`
-  const messageId = `${autoId}-message`
   const optionId = (key: string) => `${autoId}-o-${key.replace(/[^\w-]/g, '_')}`
 
   const root = useRef<HTMLDivElement>(null)
@@ -351,7 +356,7 @@ const Select: FC<Props> = (props) => {
       : ''
     : query
   const empty = selected.length === 0
-  const describedBy = [description && !shown && descriptionId, shown && messageId].filter(Boolean).join(' ') || undefined
+  const describedBy = messageId(autoId, { description, error: shown })
 
   const clear = (e: ReactMouseEvent) => {
     e.stopPropagation()
@@ -424,15 +429,13 @@ const Select: FC<Props> = (props) => {
     <div ref={root} data-slot='select' data-mode={mode} className={tm('flex flex-col gap-1.5', isMenu ? 'w-fit' : 'w-full', className)} {...rest}>
       {label &&
         (isCombo ?
-          <label id={labelId} htmlFor={triggerId} className={tm(LABEL, size === 'sm' ? 'text-sm' : 'text-base', disabled && 'opacity-60')}>
+          <Label id={labelId} htmlFor={triggerId} size={size} required={required} disabled={disabled}>
             {label}
-            {required && <Required />}
-          </label>
+          </Label>
           // not a <label>: clicking it focuses the field without opening the list, like a native select
-        : <span id={labelId} onClick={() => triggerRef.current?.focus()} className={tm(LABEL, size === 'sm' ? 'text-sm' : 'text-base', disabled && 'opacity-60')}>
+        : <Label as='span' id={labelId} size={size} required={required} disabled={disabled} onClick={() => triggerRef.current?.focus()}>
             {label}
-            {required && <Required />}
-          </span>)}
+          </Label>)}
 
       <div
         ref={field}
@@ -534,19 +537,7 @@ const Select: FC<Props> = (props) => {
         </span>
       </div>
 
-      {shown ?
-        <p id={messageId} aria-live='polite' className='flex items-start gap-1 text-sm text-error-alt-foreground'>
-          <svg viewBox='0 0 16 16' fill='currentColor' aria-hidden='true' className='mt-[0.15em] size-[1.1em] shrink-0'>
-            <path d='M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 3.25a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0V5A.75.75 0 0 1 8 4.25ZM8 12a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z' />
-          </svg>
-          {shown}
-        </p>
-      : description && (
-          <p id={descriptionId} className='text-sm text-foreground-muted'>
-            {description}
-          </p>
-        )
-      }
+      <FieldMessage fieldId={autoId} description={description} error={shown} />
 
       {/* the value for forms: one field per pick; an invisible native <select> carries `required`, so the browser's check and message are a list's */}
       {name && selected.map((v) => <input key={v} type='hidden' name={name} value={v} disabled={disabled} />)}
@@ -635,196 +626,305 @@ const Select: FC<Props> = (props) => {
 Select.displayName = 'Select'
 export { Select }
 
-// types
+/** #endregion */
+
+/** #region Types */
+
+/**
+ * One choice in the list.
+ */
 export type Option = {
+  /**
+   * What the option stands for: the value picked, and sent with a form.
+   */
   value: string
-  /** text, or any element: an avatar and a name, a coloured dot… */
+  /**
+   * Text, or any element: an avatar and a name, a coloured dot….
+   */
   label: ReactNode
-  /** plain text for search, typing to jump and the field; defaults to `label` when that is a string */
+  /**
+   * Plain text for search, typing to jump and the field; defaults to `label` when that is a string.
+   */
   textValue?: string
-  /** a muted line under the label */
+  /**
+   * A muted line under the label.
+   */
   description?: ReactNode
-  /** an icon or avatar before the label */
+  /**
+   * An icon or avatar before the label.
+   */
   prefix?: ReactNode
-  /** text after the label, such as a keyboard shortcut in a menu */
+  /**
+   * Text after the label, such as a keyboard shortcut in a menu.
+   */
   suffix?: ReactNode
-  /** options with the same group are listed together under its name (a line between them in a menu) */
+  /**
+   * Options with the same group are listed together under its name (a line between them in a menu).
+   */
   group?: string
+  /**
+   * Shows the option dimmed, and keeps it from being picked.
+   */
   disabled?: boolean
-  /** menu only: a link to open */
+  /**
+   * Menu only: a link to open.
+   */
   href?: string
-  /** menu only: what the item does */
+  /**
+   * Menu only: what the item does.
+   */
   onSelect?: () => void
-  /** menu only: shown in the error colour, for actions like Delete */
+  /**
+   * Menu only: shown in the error colour, for actions like Delete.
+   */
   destructive?: boolean
 }
 
+/**
+ * The field's look: its variant, state, size and corners.
+ */
 type Look = VariantProps<typeof styles>
 
+/**
+ * The props every mode takes.
+ * Without a `label` it needs an `aria-label`.
+ */
 type Base = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange' | 'children'> &
   Look & {
+    /**
+     * The choices, in order.
+     */
     options: Option[]
-    /** a hint under the field */
+    /**
+     * A hint under the field.
+     */
     description?: string
-    /** an error from outside; shown at once */
+    /**
+     * An error from outside; shown at once.
+     */
     error?: string
-    /** shown while nothing is picked; in a menu, the button's text when `trigger` is left out */
+    /**
+     * Shown while nothing is picked; in a menu, the button's text when `trigger` is left out.
+     */
     placeholder?: string
-    /** shown when no option matches the search */
+    /**
+     * Shown when no option matches the search.
+     */
     emptyText?: string
-    /** the words shown or read out by screen readers; pass the ones to change, such as a translation */
+    /**
+     * The words shown or read out by screen readers; pass the ones to change, such as a translation.
+     */
     labels?: Partial<typeof LABELS>
-    /** draws each option's content yourself (from a client component) */
+    /**
+     * Draws each option's content yourself (from a client component).
+     */
     renderOption?: (option: Option, state: { selected: boolean; active: boolean }) => ReactNode
-    /** a search box at the top of the list (select and menu) */
+    /**
+     * A search box at the top of the list (select and menu).
+     */
     searchable?: boolean
-    /** filters the options by what is typed; turn off when you filter on the server with `onSearchChange` */
+    /**
+     * Filters the options by what is typed; turn off when you filter on the server with `onSearchChange`.
+     */
     filter?: boolean
-    /** what was typed in the search, for loading options from a server */
+    /**
+     * What was typed in the search, for loading options from a server.
+     */
     onSearchChange?: (query: string) => void
-    /** a spinner in the list while options load */
+    /**
+     * A spinner in the list while options load.
+     */
     loading?: boolean
+    /**
+     * Called when the list opens (`true`) or closes (`false`).
+     */
     onOpenChange?: (open: boolean) => void
-    /** the list's tallest height in px; it shrinks to fit the window */
+    /**
+     * The list's tallest height in px; it shrinks to fit the window.
+     */
     maxHeight?: number
+    /**
+     * Dims the field and stops it from being used.
+     */
     disabled?: boolean
   } & ({ label: string } | { 'label'?: undefined; 'aria-label': string })
 
+/**
+ * The props of the modes that hold a value.
+ */
 type Field = {
-  /** sends the value with a form: one field per pick */
+  /**
+   * Sends the value with a form: one field per pick.
+   */
   name?: string
+  /**
+   * Blocks the form's submit until something is picked, and adds a star to the label.
+   */
   required?: boolean
-  /** a × to empty the field */
+  /**
+   * A × to empty the field.
+   */
   clearable?: boolean
-  /** combobox only: offers to add what was typed when nothing matches */
+  /**
+   * Combobox only: offers to add what was typed when nothing matches.
+   */
   creatable?: boolean
 }
 
+/**
+ * The props, by `mode`.
+ */
 type Props = Base &
   (
     | (Field & {
-        /** a field that opens a list (the default), or a text field that filters it */
+        /**
+         * A field that opens a list (the default), or a text field that filters it.
+         */
         mode?: 'select' | 'combobox'
+        /**
+         * One pick, or any number of them.
+         */
         multiple?: false
+        /**
+         * The value, controlled.
+         */
         value?: string | null
+        /**
+         * The value to start with, uncontrolled.
+         */
         defaultValue?: string | null
+        /**
+         * Called with the new value on every pick.
+         */
         onValueChange?: (value: string | null) => void
       })
     | (Field & {
+        /**
+         * A field that opens a list (the default), or a text field that filters it.
+         */
         mode?: 'select' | 'combobox'
-        /** any number of picks, shown as chips */
+        /**
+         * Any number of picks, shown as chips.
+         */
         multiple: true
+        /**
+         * The value, controlled.
+         */
         value?: string[]
+        /**
+         * The value to start with, uncontrolled.
+         */
         defaultValue?: string[]
+        /**
+         * Called with the new value on every pick.
+         */
         onValueChange?: (value: string[]) => void
       })
     | {
-        /** a button with a list of actions or links; it holds no value */
+        /**
+         * A button with a list of actions or links; it holds no value.
+         */
         mode: 'menu'
-        /** the button's content: text, an icon, or both */
+        /**
+         * The button's content: text, an icon, or both.
+         */
         trigger?: ReactNode
-        /** called with the chosen item's value, after its own `onSelect` */
+        /**
+         * Called with the chosen item's value, after its own `onSelect`.
+         */
         onValueChange?: (value: string) => void
       }
   )
 
-/** every prop of every mode, as optional: what the body reads */
+/**
+ * Every prop of every mode, as optional: what the body reads.
+ */
 type AllProps = Omit<Base, 'label' | 'aria-label'> &
   Field & {
+    /**
+     * Which of the three jobs it does.
+     */
     'mode'?: 'select' | 'combobox' | 'menu'
+    /**
+     * One pick, or any number of them.
+     */
     'multiple'?: boolean
+    /**
+     * The name shown above the field.
+     */
     'label'?: string
+    /**
+     * The name for screen readers, when no `label` is shown.
+     */
     'aria-label'?: string
+    /**
+     * The value, controlled.
+     */
     'value'?: string | string[] | null
+    /**
+     * The value to start with, uncontrolled.
+     */
     'defaultValue'?: string | string[] | null
+    /**
+     * Called with the new value on every pick.
+     */
     'onValueChange'?: (value: never) => void
+    /**
+     * The menu button's content.
+     */
     'trigger'?: ReactNode
   }
 
-// consts
-/** the words read out by screen readers, in English */
+/** #endregion */
+
+/** #region Constants */
+
+/**
+ * The words read out by screen readers, in English.
+ * Pass `labels` to translate them.
+ */
 const LABELS = {
+  /**
+   * The × that empties the field.
+   */
   clear: 'Clear',
+  /**
+   * The search box's name.
+   */
   search: 'Search',
+  /**
+   * The search box's placeholder.
+   */
   searchPlaceholder: 'Search…',
-  /** a chip's × in a multiple select: "Remove Lisbon" */
+  /**
+   * A chip's × in a multiple select: "Remove Lisbon".
+   */
   remove: (option: string) => `Remove ${option}`,
 }
-/** px between the field and the list */
+
+/**
+ * The space between the field and the list, in px.
+ */
 const GAP = 4
-/** px kept free between the list and the window edge */
+
+/**
+ * The space kept free between the list and the window edge, in px.
+ */
 const EDGE = 8
-const LABEL = 'w-fit font-medium text-foreground-primary first-letter:uppercase'
+
+/**
+ * One pick of a multiple select, inside the field.
+ */
 const CHIP = 'flex h-5 min-w-0 max-w-40 shrink-0 items-center gap-1 rounded-xs border border-border bg-surface-secondary px-1.5 text-sm text-foreground-primary'
 
-// functions
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
-const toList = (v: string | string[] | null | undefined): string[] =>
-  v == null ? []
-  : Array.isArray(v) ? v
-  : [v]
-const textOf = (o: Option) => o.textValue ?? (typeof o.label === 'string' ? o.label : o.value)
+/** #endregion */
 
-const Required = () => (
-  <span aria-hidden='true' className='ms-0.5 text-error-alt-foreground'>
-    *
-  </span>
-)
+/** #region Styles */
 
-const Icon = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true' className={tm('size-4', className)}>
-    {children}
-  </svg>
-)
-const Chevron = () => (
-  <Icon className='in-data-open:rotate-180 motion-safe:transition-transform motion-safe:duration-150'>
-    <path d='m4 6 4 4 4-4' />
-  </Icon>
-)
-const Check = () => (
-  <Icon>
-    <path d='M3.5 8.5 6.5 11.5 12.5 4.75' />
-  </Icon>
-)
-const Cross = () => (
-  <Icon className='size-3.5'>
-    <path d='m4.5 4.5 7 7m0-7-7 7' />
-  </Icon>
-)
-const Plus = () => (
-  <Icon>
-    <path d='M8 3.5v9M3.5 8h9' />
-  </Icon>
-)
-const Search = () => (
-  <Icon>
-    <circle cx='7' cy='7' r='4.5' />
-    <path d='m10.5 10.5 3 3' />
-  </Icon>
-)
-const Spinner = () => (
-  <svg className='size-4 animate-spin' viewBox='0 0 24 24' fill='none' aria-hidden='true'>
-    <circle cx='12' cy='12' r='9' stroke='currentColor' strokeWidth='3' opacity='.25' />
-    <path d='M21 12a9 9 0 0 0-9-9' stroke='currentColor' strokeWidth='3' strokeLinecap='round' />
-  </svg>
-)
-
-/** a multiple list's checkbox, drawn like Checkbox */
-const Box = ({ checked }: { checked: boolean }) => (
-  <span className='flex h-lh shrink-0 items-center'>
-    <span
-      className={tm('flex size-4 items-center justify-center border transition-colors duration-120', checked ? 'border-eclipse bg-eclipse text-snow dark:border-snow dark:bg-snow dark:text-eclipse' : 'border-separator-tertiary bg-surface')}>
-      {checked && (
-        <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true' className='size-full'>
-          <path d='M3.5 8.5 6.5 11.5 12.5 4.75' />
-        </svg>
-      )}
-    </span>
-  </span>
-)
-
-// styles
-/** the field: the same look, sizes and focus as Input */
+/**
+ * The field.
+ * The same look, sizes and focus as Input.
+ */
 const styles = cva(
   [
     'relative flex w-full items-center gap-2 border [&_svg]:shrink-0',
@@ -874,6 +974,9 @@ const styles = cva(
   }
 )
 
+/**
+ * The list's frame, in the top layer.
+ */
 const popover = cva(
   [
     'fixed inset-auto m-0 flex-col overflow-hidden border border-border bg-surface p-0 text-foreground-primary shadow-lg open:flex',
@@ -891,6 +994,9 @@ const popover = cva(
   }
 )
 
+/**
+ * One row of the list.
+ */
 const option = cva(
   [
     'flex w-full cursor-pointer items-start gap-2 text-start text-foreground-primary outline-none select-none',
@@ -910,3 +1016,138 @@ const option = cva(
     defaultVariants: { size: 'md', destructive: false },
   }
 )
+
+/** #endregion */
+
+/** #region Helpers */
+
+/**
+ * Keeps a number between two limits.
+ *
+ * @param v The number.
+ * @param lo The lowest it can be.
+ * @param hi The highest it can be.
+ * @returns The number, or the limit it passed.
+ */
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+
+/**
+ * Puts one value, several or none into a list.
+ *
+ * @param v The value or values handed in.
+ * @returns The values; an empty list for `null` or `undefined`.
+ */
+const toList = (v: string | string[] | null | undefined): string[] =>
+  v == null ? []
+  : Array.isArray(v) ? v
+  : [v]
+
+/**
+ * Finds an option's plain text, for search, typing to jump and the field.
+ *
+ * @param o The option.
+ * @returns Its `textValue`, else its `label` when that is a string, else its `value`.
+ */
+const textOf = (o: Option) => o.textValue ?? (typeof o.label === 'string' ? o.label : o.value)
+
+/**
+ * The frame every icon here is drawn in.
+ *
+ * @param props The icon's paths as `children`, and extra classes.
+ * @returns The icon.
+ */
+const Icon = ({ children, className }: { children: ReactNode; className?: string }) => (
+  <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true' className={tm('size-4', className)}>
+    {children}
+  </svg>
+)
+
+/**
+ * The arrow at the field's end.
+ * It turns over while the list is open.
+ *
+ * @returns The icon.
+ */
+const Chevron = () => (
+  <Icon className='in-data-open:rotate-180 motion-safe:transition-transform motion-safe:duration-150'>
+    <path d='m4 6 4 4 4-4' />
+  </Icon>
+)
+
+/**
+ * The tick after the picked option.
+ *
+ * @returns The icon.
+ */
+const Check = () => (
+  <Icon>
+    <path d='M3.5 8.5 6.5 11.5 12.5 4.75' />
+  </Icon>
+)
+
+/**
+ * The × that clears the field or removes a chip.
+ *
+ * @returns The icon.
+ */
+const Cross = () => (
+  <Icon className='size-3.5'>
+    <path d='m4.5 4.5 7 7m0-7-7 7' />
+  </Icon>
+)
+
+/**
+ * The + before "Create".
+ *
+ * @returns The icon.
+ */
+const Plus = () => (
+  <Icon>
+    <path d='M8 3.5v9M3.5 8h9' />
+  </Icon>
+)
+
+/**
+ * The magnifier in the list's search box.
+ *
+ * @returns The icon.
+ */
+const Search = () => (
+  <Icon>
+    <circle cx='7' cy='7' r='4.5' />
+    <path d='m10.5 10.5 3 3' />
+  </Icon>
+)
+
+/**
+ * The spinner shown while options load.
+ *
+ * @returns The icon.
+ */
+const Spinner = () => (
+  <svg className='size-4 animate-spin' viewBox='0 0 24 24' fill='none' aria-hidden='true'>
+    <circle cx='12' cy='12' r='9' stroke='currentColor' strokeWidth='3' opacity='.25' />
+    <path d='M21 12a9 9 0 0 0-9-9' stroke='currentColor' strokeWidth='3' strokeLinecap='round' />
+  </svg>
+)
+
+/**
+ * A multiple list's checkbox, drawn like Checkbox.
+ *
+ * @param props Whether the option is picked: `true` draws the tick, `false` an empty box.
+ * @returns The box.
+ */
+const Box = ({ checked }: { checked: boolean }) => (
+  <span className='flex h-lh shrink-0 items-center'>
+    <span
+      className={tm('flex size-4 items-center justify-center border transition-colors duration-120', checked ? 'border-eclipse bg-eclipse text-snow dark:border-snow dark:bg-snow dark:text-eclipse' : 'border-separator-tertiary bg-surface')}>
+      {checked && (
+        <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true' className='size-full'>
+          <path d='M3.5 8.5 6.5 11.5 12.5 4.75' />
+        </svg>
+      )}
+    </span>
+  </span>
+)
+
+/** #endregion */

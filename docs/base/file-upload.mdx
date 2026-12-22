@@ -12,6 +12,8 @@ import { story } from '@/components/stories/file-upload.story'
 import { FileUpload } from '@/core/ui/file-upload'
 ```
 
+The name above the field is a [Label](/base/label), and the hint or error under it a [Field message](/base/field-message). Copy `label.tsx`, `tooltip.tsx` (which Label uses) and `field-message.tsx` along with `file-upload.tsx`.
+
 ## Overview
 
 It's built like an [Input](/base/input): a label, the field (here a dropzone, with an optional `hint` inside), and a description under it that an error replaces. People drop files on the dropzone, click it to browse, or paste files while it has focus. Each file gets a row with a preview (for images) or an icon for its kind, its name and size, and then its progress, a check once it's uploaded, or the reason it can't be used.

@@ -1,0 +1,87 @@
+---
+title: Field message
+description: The line under a field, with its hint or the error that takes the hint's place.
+icon: MessageSquareText
+---
+
+import { story } from "@/components/stories/field-message.story";
+
+<story.WithControl />
+
+```tsx
+import { FieldMessage } from "@/core/ui/field-message";
+```
+
+## Overview
+
+Every field in the library already draws this line from its `description` and `error` props, so you rarely add one yourself. Use it under a field of your own, or a native one, so its hint and error look and read like the others.
+
+### When to use
+
+- Under a field you built yourself, or a native one such as a color or range input.
+
+### When not to use
+
+- **On Input, Select, Checkbox and the other fields.** Use their `description` and `error` props.
+- **For a message about the whole page or form.** Use an [Alert](/base/alert).
+
+## Examples
+
+### Basic
+
+Give the message the field's `id` as `fieldId`. The hint's own id is that one with `-description` after it: put it in the field's `aria-describedby`.
+
+<story.WithExample.Basic />
+
+### Error
+
+An `error` takes the place of the `description`, and its id ends in `-message`. Put `aria-invalid` on the field too.
+
+<story.WithExample.Error />
+
+## Accessibility
+
+- **Read with the field.** `aria-describedby` makes screen readers read the line after the field's name.
+- **Errors are announced** as they appear, politely.
+- **Not by color alone.** An error also has an icon.
+
+## API
+
+### FieldMessage
+
+| Prop          | Type            | Default | Description                                                         |
+| ------------- | --------------- | ------- | ------------------------------------------------------------------- |
+| `fieldId`     | `string`        | none    | The field's `id`. Required.                                         |
+| `description` | `string`        | none    | The hint.                                                           |
+| `error`       | `string`        | none    | The error, shown in place of the hint.                              |
+| `as`          | `'p' \| 'span'` | `'p'`   | A `span` goes inside a `<label>`, and takes the text size around it. |
+| `className`   | `string`        | none    | Extra classes for the line.                                         |
+
+### messageId
+
+`messageId(fieldId, { description, error })` gives the id of the line that shows, or `undefined` when there is none. Use it in a client component, where the error comes and goes:
+
+```tsx
+import { FieldMessage, messageId } from "@/core/ui/field-message";
+
+<input id="color" aria-describedby={messageId("color", { description, error })} />
+<FieldMessage fieldId="color" description={description} error={error} />
+```
+
+## Design tokens
+
+| Token                          | Used for   |
+| ------------------------------ | ---------- |
+| `--color-foreground-muted`     | The hint.  |
+| `--color-error-alt-foreground` | The error. |
+
+## Related
+
+<Cards>
+  <Card title="Label" href="/base/label" description="The name above a field." />
+  <Card
+    title="Input"
+    href="/base/input"
+    description="A text field with its own label and messages."
+  />
+</Cards>

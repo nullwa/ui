@@ -12,6 +12,8 @@ import { story } from '@/components/stories/textarea.story'
 import { Textarea } from '@/core/ui/textarea'
 ```
 
+The name above the field is a [Label](/base/label), and the hint or error under it a [Field message](/base/field-message). Copy `label.tsx`, `tooltip.tsx` (which Label uses), `field-message.tsx` and `core/utils/validation.ts` along with `textarea.tsx`.
+
 ## Overview
 
 A textarea is built like an [Input](/base/input): a label, the field and a hint under it, which an error replaces. It has the same variants, colour states, sizes, corners and validation. It wraps a real `<textarea>`, so forms, autofill and the keyboard work natively.

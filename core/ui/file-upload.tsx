@@ -1,7 +1,11 @@
 'use client'
 
 import { type ChangeEvent, type ClipboardEvent, type DragEvent, type FC, type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { FieldMessage, messageId } from '@/core/ui/field-message'
+import { Label } from '@/core/ui/label'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
+
+/** #region Component */
 
 /**
  * // core/ui/file-upload.tsx
@@ -16,6 +20,9 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * with the reason, so the person sees what happened, and is never uploaded. Give `action` (a URL or a server action)
  * or `onUpload` to upload each good file as it's added; without them, the files are only collected, and with `name`
  * they're sent with the form like a plain `<input type='file'>`. `required` blocks the form until a good file is in.
+ *
+ * @param props The texts, the rules files must pass, the list, how to upload, and the look.
+ * @returns The label, the dropzone, the hint or error under it, and the files.
  */
 const FileUpload: FC<Props> = ({
   label,
@@ -50,8 +57,6 @@ const FileUpload: FC<Props> = ({
   const placeholderId = `${inputId}-placeholder`
   const t = { ...LABELS, ...labelsProp }
   const hintId = `${inputId}-hint`
-  const descriptionId = `${inputId}-description`
-  const messageId = `${inputId}-message`
 
   const inputRef = useRef<HTMLInputElement>(null)
   const zoneRef = useRef<HTMLDivElement>(null)
@@ -258,14 +263,9 @@ const FileUpload: FC<Props> = ({
   return (
     <div data-slot='file-upload' className={tm('flex w-full min-w-0 flex-col gap-1.5', className)}>
       {label && (
-        <label id={labelId} htmlFor={inputId} className={tm('w-fit font-medium text-foreground-primary first-letter:uppercase', size === 'sm' ? 'text-sm' : 'text-base', disabled && 'opacity-60')}>
+        <Label id={labelId} htmlFor={inputId} size={size} required={required} disabled={disabled}>
           {label}
-          {required && (
-            <span aria-hidden='true' className='ms-0.5 text-error-alt-foreground'>
-              *
-            </span>
-          )}
-        </label>
+        </Label>
       )}
 
       <div
@@ -275,7 +275,7 @@ const FileUpload: FC<Props> = ({
         aria-disabled={disabled || undefined}
         aria-label={aria['aria-label']}
         aria-labelledby={[label ? labelId : aria['aria-labelledby'], !aria['aria-label'] && placeholderId].filter(Boolean).join(' ') || undefined}
-        aria-describedby={[hint && hintId, shown ? messageId : description && descriptionId, aria['aria-describedby']].filter(Boolean).join(' ') || undefined}
+        aria-describedby={[hint && hintId, messageId(inputId, { description, error: shown }), aria['aria-describedby']].filter(Boolean).join(' ') || undefined}
         data-dragging={dragging || undefined}
         data-invalid={shown ? true : undefined}
         data-disabled={disabled || undefined}
@@ -327,19 +327,7 @@ const FileUpload: FC<Props> = ({
         />
       </div>
 
-      {shown ?
-        <p id={messageId} aria-live='polite' className={tm('flex items-start gap-1 text-error-alt-foreground', TEXT)}>
-          <svg viewBox='0 0 16 16' fill='currentColor' aria-hidden='true' className='mt-[0.15em] size-[1.1em] shrink-0'>
-            <path d='M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 3.25a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0V5A.75.75 0 0 1 8 4.25ZM8 12a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z' />
-          </svg>
-          {shown}
-        </p>
-      : description && (
-          <p id={descriptionId} className={tm('text-foreground-muted', TEXT)}>
-            {description}
-          </p>
-        )
-      }
+      <FieldMessage fieldId={inputId} description={description} error={shown} />
 
       <ul ref={listRef} aria-label={t.list} hidden={items.length === 0} className='flex flex-col'>
         {items.map((item) => (
@@ -357,7 +345,17 @@ const FileUpload: FC<Props> = ({
 FileUpload.displayName = 'FileUpload'
 export { FileUpload }
 
-// ─── one file ──────────────────────────────────────────────────────────────────
+/** #endregion */
+
+/** #region File row */
+
+/**
+ * One file in the list.
+ * Its preview or icon, name, size and status, the progress bar, and the buttons to retry and remove it.
+ *
+ * @param props The file, its upload, what the buttons do, and the look.
+ * @returns The row.
+ */
 const Row: FC<RowProps> = ({ item, upload, leaving, retry, remove, t, state, size, radius }) => {
   const part = PARTS[size ?? 'md']
   const { file, error } = item
@@ -460,7 +458,13 @@ const Row: FC<RowProps> = ({ item, upload, leaving, retry, remove, t, state, siz
   )
 }
 
-/** an image shows itself; anything else shows an icon for its kind */
+/**
+ * The picture at the start of a row.
+ * An image shows itself; anything else shows an icon for its kind.
+ *
+ * @param props The file, whether it is `broken` (`true` for one that can't be used or failed, which shows its icon in the error colour; `false` for the rest), and extra classes.
+ * @returns The preview or the icon.
+ */
 const Thumb: FC<{ file: File; broken: boolean; className?: string }> = ({ file, broken, className }) => {
   const image = !broken && file.type.startsWith('image/')
   const [src, setSrc] = useState<string>()
@@ -482,157 +486,275 @@ const Thumb: FC<{ file: File; broken: boolean; className?: string }> = ({ file, 
   )
 }
 
-// types
+/** #endregion */
+
+/** #region Types */
+
+/**
+ * One file in the list.
+ */
 export type FileUploadItem = {
+  /**
+   * A unique id for the row.
+   */
   id: string
+  /**
+   * The file itself.
+   */
   file: File
-  /** why the file can't be used; it stays listed, and is never uploaded */
+  /**
+   * Why the file can't be used; it stays listed, and is never uploaded.
+   */
   error?: string
 }
 
+/**
+ * What `onUpload` gets along with the file.
+ */
 type UploadHelpers = {
-  /** report progress, from 0 to 100 */
+  /**
+   * Report progress, from 0 to 100.
+   */
   onProgress: (percent: number) => void
-  /** aborted when the file is removed, replaced, or the component goes */
+  /**
+   * Aborted when the file is removed, replaced, or the component goes.
+   */
   signal: AbortSignal
 }
 
+/**
+ * The file field's props.
+ * Without a `label` it needs an `aria-label` or an `aria-labelledby`.
+ */
 type Props = VariantProps<typeof zone> & {
-  /** a hint under the field, such as what's allowed: "PDF or PNG, up to 10 MB"; an error takes its place while there is one */
+  /**
+   * A hint under the field, such as what's allowed: "PDF or PNG, up to 10 MB"; an error takes its place while there is one.
+   */
   'description'?: string
-  /** an error from outside, such as the server's "The file is damaged"; shown and announced at once */
+  /**
+   * An error from outside, such as the server's "The file is damaged"; shown and announced at once.
+   */
   'error'?: string
-  /** the dropzone's words, as an input's placeholder: "Drop files here" by default */
+  /**
+   * The dropzone's words, as an input's placeholder: "Drop files here" by default.
+   */
   'placeholder'?: string
-  /** the words shown or read out by screen readers; pass the ones to change, such as a translation */
+  /**
+   * The words shown or read out by screen readers; pass the ones to change, such as a translation.
+   */
   'labels'?: Partial<typeof LABELS>
-  /** a short line inside the dropzone, under its words: "or click to browse", "PNG, JPG or PDF" */
+  /**
+   * A short line inside the dropzone, under its words: "or click to browse", "PNG, JPG or PDF".
+   */
   'hint'?: string
-  /** the hidden file input's id, which the label points at */
+  /**
+   * The hidden file input's id, which the label points at.
+   */
   'id'?: string
-  /** like the input's: ".pdf,image/*,application/zip" */
+  /**
+   * Like the input's: ".pdf,image/*,application/zip".
+   */
   'accept'?: string
-  /** more than one file; `false` keeps one, a new pick replaces it. Default `true` */
+  /**
+   * More than one file; `false` keeps one, a new pick replaces it. Default `true`.
+   */
   'multiple'?: boolean
-  /** the largest file, in bytes */
+  /**
+   * The largest file, in bytes.
+   */
   'maxSize'?: number
-  /** the most good files the list holds */
+  /**
+   * The most good files the list holds.
+   */
   'maxFiles'?: number
-  /** sends the good files with the form, like `<input type='file' name>`; also the field name `action` posts under */
+  /**
+   * Sends the good files with the form, like `<input type='file' name>`; also the field name `action` posts under.
+   */
   'name'?: string
-  /** blocks the form's submit until a good file is in, with the message under the field */
+  /**
+   * Blocks the form's submit until a good file is in, with the message under the field.
+   */
   'required'?: boolean
+  /**
+   * Dims the field and stops it from being used.
+   */
   'disabled'?: boolean
-  /** the list, controlled */
+  /**
+   * The list, controlled.
+   */
   'value'?: FileUploadItem[]
-  /** the list to start with, uncontrolled */
+  /**
+   * The list to start with, uncontrolled.
+   */
   'defaultValue'?: FileUploadItem[]
-  /** the whole next list, on every add and remove (files that can't be used included, with their `error`) */
+  /**
+   * The whole next list, on every add and remove (files that can't be used included, with their `error`).
+   */
   'onChange'?: (items: FileUploadItem[]) => void
-  /** uploads each good file as it's added, like a form's action: a URL gets a POST with real progress, a server action gets the FormData */
+  /**
+   * Uploads each good file as it's added, like a form's action: a URL gets a POST with real progress, a server action gets the FormData.
+   */
   'action'?: string | ((data: FormData) => Promise<unknown>)
-  /** uploads one good file your way, in place of `action`: resolve when it's done, reject when it fails */
+  /**
+   * Uploads one good file your way, in place of `action`: resolve when it's done, reject when it fails.
+   */
   'onUpload'?: (file: File, helpers: UploadHelpers) => Promise<void>
+  /**
+   * The name for screen readers, when no `label` is shown.
+   */
   'aria-label'?: string
+  /**
+   * The id of the element that names the field, when no `label` is shown.
+   */
   'aria-labelledby'?: string
+  /**
+   * The ids of more text to read out with the field.
+   */
   'aria-describedby'?: string
+  /**
+   * Extra classes for the root element.
+   */
   'className'?: string
-} & ({ label: string } | { 'label'?: undefined; 'aria-label': string } | { 'label'?: undefined; 'aria-labelledby': string }) // without a label it needs a name
+} & ({ label: string } | { 'label'?: undefined; 'aria-label': string } | { 'label'?: undefined; 'aria-labelledby': string })
 
+/**
+ * How far one file's upload has come.
+ * Without a `progress`, nothing was reported yet.
+ */
 type Upload = { status: 'uploading' | 'done' | 'failed'; progress?: number }
 
+/**
+ * The props of {@link Row}.
+ */
 type RowProps = Pick<Props, 'state' | 'size' | 'radius'> & {
+  /**
+   * The words to show and read out.
+   */
   t: typeof LABELS
+  /**
+   * The file and its error.
+   */
   item: FileUploadItem
+  /**
+   * Its upload, once one has started.
+   */
   upload?: Upload
+  /**
+   * `true` while the row folds away, `false` otherwise.
+   */
   leaving: boolean
+  /**
+   * Uploads the file again; left out when there is no upload.
+   */
   retry?: () => void
+  /**
+   * Takes the file off the list.
+   */
   remove: () => void
 }
 
-// functions
-let counter = 0
+/** #endregion */
 
-/** checks a file against `accept`: ".ext" by name, "type/*" by family, else the exact type */
-function matches(file: File, accept?: string) {
-  if (!accept) return true
-  const name = file.name.toLowerCase()
-  const type = file.type.toLowerCase()
-  return accept
-    .split(',')
-    .map((rule) => rule.trim().toLowerCase())
-    .filter(Boolean)
-    .some((rule) =>
-      rule.startsWith('.') ? name.endsWith(rule)
-      : rule.endsWith('/*') ? type.startsWith(rule.slice(0, -1))
-      : type === rule
-    )
-}
+/** #region Constants */
 
-/** posts one file under `field`: a URL through XHR, for its upload progress; a server action with the FormData */
-function send(action: NonNullable<Props['action']>, field: string, file: File, { onProgress, signal }: UploadHelpers) {
-  const data = new FormData()
-  data.append(field, file)
-  if (typeof action !== 'string') return action(data).then(() => undefined)
-  return new Promise<void>((resolve, reject) => {
-    const xhr = new XMLHttpRequest()
-    xhr.open('POST', action)
-    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress((e.loaded / e.total) * 100)
-    xhr.onload = () => (xhr.status < 400 ? resolve() : reject(new Error(`${xhr.status}`)))
-    xhr.onerror = () => reject(new Error('network'))
-    signal.addEventListener('abort', () => xhr.abort())
-    xhr.send(data)
-  })
-}
-
-/** 512 B, 48 KB, 1 MB, 2.4 MB, 18 MB */
-function formatSize(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`
-  const units = ['KB', 'MB', 'GB']
-  let n = bytes / 1024
-  let unit = 0
-  while (n >= 1024 && unit < units.length - 1) {
-    n /= 1024
-    unit++
-  }
-  return `${n >= 10 || unit === 0 ? Math.round(n) : Number(n.toFixed(1))} ${units[unit]}`
-}
-
-// consts
-/** the words shown and read out, in English; pass `labels` to change them */
+/**
+ * The words shown and read out, in English.
+ * Pass `labels` to translate them.
+ */
 const LABELS = {
+  /**
+   * The dropzone's words when it takes one file.
+   */
   drop: 'Drop a file here',
+  /**
+   * The dropzone's words when it takes several.
+   */
   dropMany: 'Drop files here',
+  /**
+   * The dropzone's words while files hover over it.
+   */
   release: 'Release to add',
+  /**
+   * The list's name.
+   */
   list: 'Selected files',
+  /**
+   * The reason for a file `accept` doesn't allow.
+   */
   wrongType: 'This file type isn’t accepted.',
+  /**
+   * The reason for a file over `maxSize`.
+   */
   tooLarge: (max: string) => `Larger than ${max}.`,
+  /**
+   * The reason for a file past `maxFiles`.
+   */
   tooMany: (max: number) => `You can add up to ${max} file${max === 1 ? '' : 's'}.`,
+  /**
+   * The status before any progress is known.
+   */
   uploading: 'Uploading…',
+  /**
+   * The status with a known progress.
+   */
   uploadingPercent: (percent: number) => `Uploading ${percent}%`,
+  /**
+   * The progress bar's name.
+   */
   uploadingFile: (name: string) => `Uploading ${name}`,
+  /**
+   * The status once the file is in.
+   */
   uploaded: 'Uploaded',
+  /**
+   * The status after a failed upload.
+   */
   failed: 'Upload failed',
+  /**
+   * The retry button's name.
+   */
   retry: (name: string) => `Retry ${name}`,
+  /**
+   * The remove button's name.
+   */
   remove: (name: string) => `Remove ${name}`,
 }
+
+/**
+ * The sizes of the parts inside, per field size.
+ */
 const PARTS = {
   sm: { text: 'text-sm', zoneIcon: '[&_svg]:size-4', cue: 'h-6 px-1.5 text-sm', thumb: 'size-8', meta: 'text-xs', track: 'h-1', button: 'size-6 [&_svg]:size-3.5' },
   md: { text: 'text-base', zoneIcon: '[&_svg]:size-5', cue: 'h-7 px-2 text-sm', thumb: 'size-9', meta: 'text-sm', track: 'h-1', button: 'size-7 [&_svg]:size-4' },
   lg: { text: 'text-base', zoneIcon: '[&_svg]:size-6', cue: 'h-8 px-2.5 text-base', thumb: 'size-10', meta: 'text-sm', track: 'h-1.5', button: 'size-8 [&_svg]:size-4.5' },
 }
 
-/** hint and error lines: always 12px, a step under the field, as on Input */
-const TEXT = 'text-sm'
+/** #endregion */
 
-/** the upload arrow lifts 2px while files hover over the dropzone */
+/** #region Styles */
+
+/**
+ * The upload arrow.
+ * It lifts 2px while files hover over the dropzone.
+ */
 const ZONE_ICON =
   'grid shrink-0 place-items-center text-foreground-muted transition-[color,translate] duration-150 ease-out group-hover/zone:text-foreground-primary group-data-dragging/zone:-translate-y-0.5 group-data-dragging/zone:text-current motion-reduce:transition-none'
-/** looks like a small outline Button; darkens with the dropzone's hover */
+
+/**
+ * The "Browse" cue.
+ * It looks like a small outline Button, and darkens with the dropzone's hover.
+ */
 const CUE = 'inline-flex shrink-0 items-center border border-border bg-surface font-medium text-foreground-primary shadow-xs transition-colors duration-120 group-hover/zone:bg-surface-secondary group-data-disabled/zone:hidden'
-/** new words fade in and settle 2px down */
+
+/**
+ * New words fade in and settle 2px down.
+ */
 const SWAP = 'motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:ease-out motion-safe:starting:-translate-y-0.5 motion-safe:starting:opacity-0'
-/** remove and retry: ghost icon buttons, with Button's hover, press and focus ring */
+
+/**
+ * The remove and retry buttons.
+ * Ghost icon buttons, with Button's hover, press and focus ring.
+ */
 const ICON_BUTTON = [
   'grid shrink-0 cursor-pointer place-items-center text-foreground-muted',
   'transition-[color,background-color,scale] duration-120 hover:bg-eclipse/10 hover:text-foreground-primary hover:duration-150 active:duration-90 dark:hover:bg-snow/10',
@@ -640,40 +762,9 @@ const ICON_BUTTON = [
   'focus-visible:text-foreground-primary focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-current',
 ].join(' ')
 
-const Svg = ({ children }: { children: ReactNode }) => (
-  <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
-    {children}
-  </svg>
-)
-
-const UploadIcon = () => (
-  <Svg>
-    <path d='M4.5 11.25H4a2.75 2.75 0 0 1-.4-5.47 4.25 4.25 0 0 1 8.3-.78A3.25 3.25 0 0 1 12 11.25h-.5' />
-    <path d='M8 13.75V7.75M5.75 9.75 8 7.5l2.25 2.25' />
-  </Svg>
-)
-
-/** a page with a folded corner, marked for its kind: image, text, archive, audio, video, or plain */
-const KindIcon: FC<{ file: File }> = ({ file }) => {
-  const type = file.type
-  const name = file.name.toLowerCase()
-  const mark =
-    type.startsWith('image/') ? <path d='m5.5 11.5 1.75-2 1.25 1.25 1.75-2.25 1.25 3' />
-    : type.startsWith('video/') ? <path d='M6.75 8v3.5L9.75 9.75z' />
-    : type.startsWith('audio/') ? <path d='M7 11.25V8l3-.75v3M7 11.25a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm3-.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z' />
-    : /zip|compressed|tar|rar|7z/.test(type) || /\.(zip|gz|tgz|rar|7z)$/.test(name) ? <path d='M7.5 7h1M7.5 9h1M7.5 11h1' />
-    : type.startsWith('text/') || type === 'application/pdf' || /\.(md|txt|pdf|docx?)$/.test(name) ? <path d='M5.75 8.25h4.5M5.75 10.5h4.5M5.75 12.75h2.5' />
-    : null
-  return (
-    <Svg>
-      <path d='M9.25 1.75H4.5a1.25 1.25 0 0 0-1.25 1.25v10a1.25 1.25 0 0 0 1.25 1.25h7a1.25 1.25 0 0 0 1.25-1.25V5.25z' />
-      <path d='M9.25 1.75v3.5h3.5' />
-      {mark}
-    </Svg>
-  )
-}
-
-// styles
+/**
+ * The dropzone.
+ */
 const zone = cva(
   [
     'group/zone relative flex w-full cursor-pointer items-center border border-dashed text-start outline-none',
@@ -724,7 +815,10 @@ const zone = cva(
   }
 )
 
-/** a file's row: the quiet card the library uses for items */
+/**
+ * A file's row.
+ * The quiet card the library uses for items.
+ */
 const row = cva('flex items-center border border-border bg-surface shadow-xs', {
   variants: {
     size: {
@@ -737,7 +831,9 @@ const row = cva('flex items-center border border-border bg-surface shadow-xs', {
   defaultVariants: { size: 'md', radius: 'none' },
 })
 
-/** the progress fill, in the state colour (as on Slider) */
+/**
+ * The progress fill, in the state colour (as on Slider).
+ */
 const fill = cva('', {
   variants: {
     state: {
@@ -752,8 +848,140 @@ const fill = cva('', {
   defaultVariants: { state: 'default' },
 })
 
-/** inner corners: a step tighter than the outer ones, so they nest */
+/**
+ * Inner corners.
+ * A step tighter than the outer ones, so they nest.
+ */
 const corner = cva('', {
   variants: { radius: { none: 'rounded-none', sm: 'rounded-xs', md: 'rounded-sm', lg: 'rounded-md' } },
   defaultVariants: { radius: 'none' },
 })
+
+/** #endregion */
+
+/** #region Helpers */
+
+/**
+ * Counts the files added, to keep every id unique.
+ */
+let counter = 0
+
+/**
+ * Checks a file against `accept`.
+ * A rule such as `.ext` compares the name, `type/*` the family, and anything else the exact type.
+ *
+ * @param file The file.
+ * @param accept The rules, separated by commas.
+ * @returns `true` when a rule fits or there are none, `false` when no rule fits.
+ */
+function matches(file: File, accept?: string) {
+  if (!accept) return true
+  const name = file.name.toLowerCase()
+  const type = file.type.toLowerCase()
+  return accept
+    .split(',')
+    .map((rule) => rule.trim().toLowerCase())
+    .filter(Boolean)
+    .some((rule) =>
+      rule.startsWith('.') ? name.endsWith(rule)
+      : rule.endsWith('/*') ? type.startsWith(rule.slice(0, -1))
+      : type === rule
+    )
+}
+
+/**
+ * Posts one file.
+ * A URL goes through XHR, for its upload progress; a server action gets the FormData.
+ *
+ * @param action The URL or the server action.
+ * @param field The name the file is posted under.
+ * @param file The file.
+ * @param helpers Where to report progress, and the signal that stops the upload.
+ * @returns A promise that resolves once the file is in.
+ * @throws An `Error` with the status, through the promise, when the server answers `400` or above.
+ * @throws An `Error` saying `network`, through the promise, when the request can't be made.
+ */
+function send(action: NonNullable<Props['action']>, field: string, file: File, { onProgress, signal }: UploadHelpers) {
+  const data = new FormData()
+  data.append(field, file)
+  if (typeof action !== 'string') return action(data).then(() => undefined)
+  return new Promise<void>((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', action)
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress((e.loaded / e.total) * 100)
+    xhr.onload = () => (xhr.status < 400 ? resolve() : reject(new Error(`${xhr.status}`)))
+    xhr.onerror = () => reject(new Error('network'))
+    signal.addEventListener('abort', () => xhr.abort())
+    xhr.send(data)
+  })
+}
+
+/**
+ * Writes a file size for people: `512 B`, `48 KB`, `1 MB`, `2.4 MB`.
+ *
+ * @param bytes The size in bytes.
+ * @returns The size with its unit.
+ */
+function formatSize(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`
+  const units = ['KB', 'MB', 'GB']
+  let n = bytes / 1024
+  let unit = 0
+  while (n >= 1024 && unit < units.length - 1) {
+    n /= 1024
+    unit++
+  }
+  return `${n >= 10 || unit === 0 ? Math.round(n) : Number(n.toFixed(1))} ${units[unit]}`
+}
+
+/**
+ * The frame the icons here are drawn in.
+ *
+ * @param props The icon's paths, as `children`.
+ * @returns The icon.
+ */
+const Svg = ({ children }: { children: ReactNode }) => (
+  <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
+    {children}
+  </svg>
+)
+
+/**
+ * A cloud with an arrow going up.
+ *
+ * @returns The icon.
+ */
+const UploadIcon = () => (
+  <Svg>
+    <path d='M4.5 11.25H4a2.75 2.75 0 0 1-.4-5.47 4.25 4.25 0 0 1 8.3-.78A3.25 3.25 0 0 1 12 11.25h-.5' />
+    <path d='M8 13.75V7.75M5.75 9.75 8 7.5l2.25 2.25' />
+  </Svg>
+)
+
+/**
+ * A page with a folded corner, marked for its kind.
+ * Image, text, archive, audio, video, or plain.
+ *
+ * @param props The file.
+ * @returns The icon.
+ */
+const KindIcon: FC<{ file: File }> = ({ file }) => {
+  const type = file.type
+  const name = file.name.toLowerCase()
+  const mark =
+    type.startsWith('image/') ? <path d='m5.5 11.5 1.75-2 1.25 1.25 1.75-2.25 1.25 3' />
+    : type.startsWith('video/') ? <path d='M6.75 8v3.5L9.75 9.75z' />
+    : type.startsWith('audio/') ? <path d='M7 11.25V8l3-.75v3M7 11.25a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm3-.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z' />
+    : /zip|compressed|tar|rar|7z/.test(type) || /\.(zip|gz|tgz|rar|7z)$/.test(name) ? <path d='M7.5 7h1M7.5 9h1M7.5 11h1' />
+    : type.startsWith('text/') || type === 'application/pdf' || /\.(md|txt|pdf|docx?)$/.test(name) ? <path d='M5.75 8.25h4.5M5.75 10.5h4.5M5.75 12.75h2.5' />
+    : null
+  return (
+    <Svg>
+      <path d='M9.25 1.75H4.5a1.25 1.25 0 0 0-1.25 1.25v10a1.25 1.25 0 0 0 1.25 1.25h7a1.25 1.25 0 0 0 1.25-1.25V5.25z' />
+      <path d='M9.25 1.75v3.5h3.5' />
+      {mark}
+    </Svg>
+  )
+}
+
+/** #endregion */

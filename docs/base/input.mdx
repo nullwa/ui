@@ -12,6 +12,8 @@ import { story } from '@/components/stories/input.story'
 import { Input } from '@/core/ui/input'
 ```
 
+The name above the field is a [Label](/base/label), and the hint or error under it a [Field message](/base/field-message). Copy `label.tsx`, `tooltip.tsx` (which Label uses), `field-message.tsx` and `core/utils/validation.ts` along with `input.tsx`.
+
 ## Overview
 
 An input is a single-line text field with its label, a hint and an error message. It wraps a real `<input>`, so every `type`, autofill, the keyboard and forms work natively. It has the same sizes and corners as a [Button](/base/button), so a field and a button line up in one row.

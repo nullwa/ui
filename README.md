@@ -13,20 +13,25 @@
 
 ## Components
 
-Each component is a single file in [`core/ui`](core/ui). Copy the file and it works, beyond the shared setup below. Ten components need another file, so copy that too:
+Each component is a single file in [`core/ui`](core/ui). Copy the file and it works, beyond the shared setup below. Fifteen components need other files, so copy those too:
 
-| Component       | Also copy                                                                        |
-| --------------- | -------------------------------------------------------------------------------- |
-| Button group    | [`button.tsx`](core/ui/button.tsx)                                               |
-| Checkbox        | [`choice.tsx`](core/utils/choice.tsx)                                            |
-| Command palette | [`scroll-lock.ts`](core/utils/scroll-lock.ts)                                    |
-| Date picker     | [`calendar.tsx`](core/ui/calendar.tsx)                                           |
-| Drawer          | [`scroll-lock.ts`](core/utils/scroll-lock.ts)                                    |
-| Label           | [`tooltip.tsx`](core/ui/tooltip.tsx)                                             |
-| Modal           | [`scroll-lock.ts`](core/utils/scroll-lock.ts)                                    |
-| Radio           | [`choice.tsx`](core/utils/choice.tsx)                                            |
-| Switch          | [`choice.tsx`](core/utils/choice.tsx)                                            |
-| Table           | [`checkbox.tsx`](core/ui/checkbox.tsx) and [`choice.tsx`](core/utils/choice.tsx) |
+| Component       | Also copy                                                                                                                                                                                                        |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Button group    | [`button.tsx`](core/ui/button.tsx)                                                                                                                                                                               |
+| Checkbox        | [`field-message.tsx`](core/ui/field-message.tsx) and [`validation.ts`](core/utils/validation.ts)                                                                                                                 |
+| Command palette | [`scroll-lock.ts`](core/utils/scroll-lock.ts)                                                                                                                                                                    |
+| Date picker     | [`calendar.tsx`](core/ui/calendar.tsx), [`field-message.tsx`](core/ui/field-message.tsx), [`label.tsx`](core/ui/label.tsx) and [`tooltip.tsx`](core/ui/tooltip.tsx)                                              |
+| Drawer          | [`scroll-lock.ts`](core/utils/scroll-lock.ts)                                                                                                                                                                    |
+| File upload     | [`field-message.tsx`](core/ui/field-message.tsx), [`label.tsx`](core/ui/label.tsx) and [`tooltip.tsx`](core/ui/tooltip.tsx)                                                                                      |
+| Input           | [`field-message.tsx`](core/ui/field-message.tsx), [`label.tsx`](core/ui/label.tsx), [`tooltip.tsx`](core/ui/tooltip.tsx) and [`validation.ts`](core/utils/validation.ts)                                         |
+| Label           | [`tooltip.tsx`](core/ui/tooltip.tsx)                                                                                                                                                                             |
+| Modal           | [`scroll-lock.ts`](core/utils/scroll-lock.ts)                                                                                                                                                                    |
+| Radio           | [`checkbox.tsx`](core/ui/checkbox.tsx), [`field-message.tsx`](core/ui/field-message.tsx), [`label.tsx`](core/ui/label.tsx), [`tooltip.tsx`](core/ui/tooltip.tsx) and [`validation.ts`](core/utils/validation.ts) |
+| Select          | [`field-message.tsx`](core/ui/field-message.tsx), [`label.tsx`](core/ui/label.tsx) and [`tooltip.tsx`](core/ui/tooltip.tsx)                                                                                      |
+| Slider          | [`field-message.tsx`](core/ui/field-message.tsx), [`label.tsx`](core/ui/label.tsx) and [`tooltip.tsx`](core/ui/tooltip.tsx)                                                                                      |
+| Switch          | [`checkbox.tsx`](core/ui/checkbox.tsx), [`field-message.tsx`](core/ui/field-message.tsx) and [`validation.ts`](core/utils/validation.ts)                                                                         |
+| Table           | [`checkbox.tsx`](core/ui/checkbox.tsx), [`field-message.tsx`](core/ui/field-message.tsx) and [`validation.ts`](core/utils/validation.ts)                                                                         |
+| Textarea        | [`field-message.tsx`](core/ui/field-message.tsx), [`label.tsx`](core/ui/label.tsx), [`tooltip.tsx`](core/ui/tooltip.tsx) and [`validation.ts`](core/utils/validation.ts)                                         |
 
 | Component       | What it does                                                                                               |
 | --------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -41,6 +46,7 @@ Each component is a single file in [`core/ui`](core/ui). Copy the file and it wo
 | Command palette | A search box over the page that finds and runs commands, opened with ⌘K or Ctrl+K.                         |
 | Checkbox        | Animated tick and dash, an indeterminate state, and a card layout.                                         |
 | Label           | Names a field or a group, with required, optional and a link at the end.                                   |
+| Field message   | The line under a field: its hint, or the error that takes its place.                                       |
 | Kbd             | A key or a shortcut of several keys, set in the text.                                                      |
 | Input           | Prefix and suffix, number stepper, and the browser's own form validation.                                  |
 | Textarea        | Grows with its text up to a limit, counts characters, validates like Input.                                |

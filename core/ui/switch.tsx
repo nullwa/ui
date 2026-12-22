@@ -1,8 +1,9 @@
 'use client'
 
 import { type ComponentProps, type FC } from 'react'
-import { CARD, CARD_VARIANTS, type ChoiceName, type ChoiceProps, ChoiceText, FOCUS, INPUT, ROW, useChoice } from '@/core/utils/choice'
+import { CARD, CARD_VARIANTS, type ChoiceName, ChoiceText, FOCUS, INPUT, labelledBy, ROW } from '@/core/ui/checkbox'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
+import { type FieldProps, useValidation } from '@/core/utils/validation'
 
 /** #region Component */
 
@@ -20,10 +21,10 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * @returns The control and its label.
  */
 const Switch: FC<Props> = ({ label, description, error, validate, required, onChange, onInvalid, variant, placement, state, size, radius, id, className, ref, ...rest }) => {
-  const { inputId, field, text } = useChoice({ ...rest, id, label, description, error, validate, onChange, onInvalid, ref })
+  const { fieldId, message, field } = useValidation<HTMLInputElement>({ ...rest, id, description, error, rule: validate && ((el) => validate(el.checked)), showOn: 'change', onChange, onInvalid, ref })
 
   return (
-    <label htmlFor={inputId} data-slot='switch' className={tm(root({ variant, placement, state, size, radius }), className)}>
+    <label htmlFor={fieldId} data-slot='switch' className={tm(root({ variant, placement, state, size, radius }), className)}>
       {/* one line tall, so the track stays centred on the first line of the label */}
       <span className='flex h-lh shrink-0 items-center'>
         {/* a card draws the focus ring around itself, so the track doesn't draw a second one */}
@@ -36,12 +37,13 @@ const Switch: FC<Props> = ({ label, description, error, validate, required, onCh
             className={INPUT}
             {...rest}
             {...field}
+            aria-labelledby={labelledBy(fieldId, { ...rest, label })}
           />
           <span aria-hidden='true' className={knob({ radius })} />
         </span>
       </span>
 
-      <ChoiceText {...text} required={required} />
+      <ChoiceText fieldId={fieldId} label={label} description={description} error={message} required={required} />
     </label>
   )
 }
@@ -56,11 +58,7 @@ export { Switch }
 /**
  * The switch's props, and every attribute of `<input>`.
  */
-type Props = Omit<ComponentProps<'input'>, 'type' | 'role' | 'size' | 'children'> &
-  VariantProps<typeof track> &
-  Pick<VariantProps<typeof root>, 'variant' | 'placement'> &
-  ChoiceProps &
-  ChoiceName
+type Props = Omit<ComponentProps<'input'>, 'type' | 'role' | 'size' | 'children'> & VariantProps<typeof track> & Pick<VariantProps<typeof root>, 'variant' | 'placement'> & FieldProps<boolean> & ChoiceName
 
 /** #endregion */
 

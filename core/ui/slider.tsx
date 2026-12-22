@@ -1,7 +1,11 @@
 'use client'
 
 import { type ComponentProps, type FC, type KeyboardEvent, type PointerEvent, useEffect, useId, useRef, useState } from 'react'
+import { FieldMessage, messageId } from '@/core/ui/field-message'
+import { Label } from '@/core/ui/label'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
+
+/** #region Component */
 
 /**
  * // core/ui/slider.tsx
@@ -12,8 +16,11 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * - `slider`: one handle, to pick a value.
  * - `range`: two handles, to pick a span between them.
  *
- * Handles are role='slider' with the full keyboard (arrows, Page Up/Down, Home/End), and send their value
+ * Handles are `role='slider'` with the full keyboard (arrows, Page Up/Down, Home/End), and send their value
  * with a form through hidden inputs when given a `name`.
+ *
+ * @param props The mode, the value and its limits, the texts, the look, and every attribute of `<div>`.
+ * @returns The label row, the bar, and the hint or error under it.
  */
 const Slider: FC<Props> = (props) => {
   const {
@@ -45,22 +52,7 @@ const Slider: FC<Props> = (props) => {
 
   const id = useId()
   const labelId = `${id}-label`
-  const noteId = `${id}-note`
-  // a hint under the slider, or an error in its place
-  const note =
-    error ?
-      <p id={noteId} aria-live='polite' className='flex items-start gap-1 text-sm text-error-alt-foreground'>
-        <svg viewBox='0 0 16 16' fill='currentColor' aria-hidden='true' className='mt-[0.15em] size-[1.1em] shrink-0'>
-          <path d='M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 3.25a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0V5A.75.75 0 0 1 8 4.25ZM8 12a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z' />
-        </svg>
-        {error}
-      </p>
-    : description && (
-        <p id={noteId} className='text-sm text-foreground-muted'>
-          {description}
-        </p>
-      )
-  const describedBy = error || description ? noteId : undefined
+  const describedBy = messageId(id, { description, error })
   const isProgress = mode === 'progress'
   const isRange = mode === 'range'
 
@@ -188,9 +180,10 @@ const Slider: FC<Props> = (props) => {
   const header = (label || showValue) && (
     <div className={tm('flex items-baseline justify-between gap-3', size === 'sm' ? 'text-sm' : 'text-base')}>
       {label && (
-        <span id={labelId} className='font-medium text-foreground-primary first-letter:uppercase'>
+        // not `disabled`: the whole slider is dimmed already
+        <Label as='span' id={labelId} size={size}>
           {label}
-        </span>
+        </Label>
       )}
       {showValue && readout !== null && <span className='ms-auto text-foreground-muted tabular-nums'>{readout}</span>}
     </div>
@@ -218,7 +211,7 @@ const Slider: FC<Props> = (props) => {
             style={indeterminate ? undefined : { width: `${ratio(progressValue!) * 100}%` }}
           />
         </div>
-        {note}
+        <FieldMessage fieldId={id} description={description} error={error} />
       </div>
     )
   }
@@ -312,7 +305,7 @@ const Slider: FC<Props> = (props) => {
         </div>
       )}
 
-      {note}
+      <FieldMessage fieldId={id} description={description} error={error} />
       {name && values.map((v, i) => <input key={i} type='hidden' name={name} value={v} disabled={disabled} />)}
     </div>
   )
@@ -320,105 +313,198 @@ const Slider: FC<Props> = (props) => {
 Slider.displayName = 'Slider'
 export { Slider }
 
-// types
+/** #endregion */
+
+/** #region Types */
+
+/**
+ * The look: the track's size and corners, and the colour of its filled part.
+ */
 type Look = VariantProps<typeof track> & VariantProps<typeof fill>
 
+/**
+ * The props every mode takes.
+ * Without a `label` it needs an `aria-label`.
+ */
 type Base = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange' | 'children'> &
   Look & {
-    /** a hint under the slider; an error takes its place while there is one */
+    /**
+     * A hint under the slider; an error takes its place while there is one.
+     */
     description?: string
-    /** an error from outside, such as the server's; shown and announced at once */
+    /**
+     * An error from outside, such as the server's; shown and announced at once.
+     */
     error?: string
-    /** shows the value at the end of the label row: "64%", "40", "20 – 80" */
+    /**
+     * Shows the value at the end of the label row: "64%", "40", "20 – 80".
+     */
     showValue?: boolean
-    /** how numbers are written, as Intl.NumberFormat options: { style: 'currency', currency: 'EUR' } */
+    /**
+     * How numbers are written, as Intl.NumberFormat options: { style: 'currency', currency: 'EUR' }.
+     */
     format?: Intl.NumberFormatOptions
-    /** the locale numbers are written in; fixed, so the server and the browser agree */
+    /**
+     * The locale numbers are written in; fixed, so the server and the browser agree.
+     */
     locale?: string
+    /**
+     * The start of the track; `0` by default.
+     */
     min?: number
+    /**
+     * The end of the track; `100` by default.
+     */
     max?: number
-  } & ({ label: string } | { 'label'?: undefined; 'aria-label': string }) // without a label it needs aria-label
+  } & ({ label: string } | { 'label'?: undefined; 'aria-label': string })
 
+/**
+ * The props of the modes with handles.
+ */
 type Interactive = {
+  /**
+   * The distance between two values; `1` by default.
+   */
   step?: number
+  /**
+   * Dims the slider and stops its handles.
+   */
   disabled?: boolean
-  /** sends the value with a form: one field, or two of the same name for a range */
+  /**
+   * Sends the value with a form: one field, or two of the same name for a range.
+   */
   name?: string
-  /** points on the track, with an optional caption under it */
+  /**
+   * Points on the track, with an optional caption under it.
+   */
   marks?: (number | { value: number; label?: string })[]
 }
 
+/**
+ * The props, by `mode`.
+ */
 type Props = Base &
   (
     | {
-        /** read-only progress; leave out `value` for work of unknown length */
+        /**
+         * Read-only progress; leave out `value` for work of unknown length.
+         */
         mode: 'progress'
+        /**
+         * The value, controlled.
+         */
         value?: number | null
       }
     | (Interactive & {
-        /** one handle (the default) */
+        /**
+         * One handle (the default).
+         */
         mode?: 'slider'
+        /**
+         * The value, controlled.
+         */
         value?: number
+        /**
+         * The value to start with, uncontrolled.
+         */
         defaultValue?: number
-        /** every change while dragging or pressing a key */
+        /**
+         * Every change while dragging or pressing a key.
+         */
         onValueChange?: (value: number) => void
-        /** once, when the handle is let go: the moment to save */
+        /**
+         * Once, when the handle is let go: the moment to save.
+         */
         onValueCommit?: (value: number) => void
       })
     | (Interactive & {
-        /** two handles, for a span */
+        /**
+         * Two handles, for a span.
+         */
         mode: 'range'
+        /**
+         * The value, controlled.
+         */
         value?: [number, number]
+        /**
+         * The value to start with, uncontrolled.
+         */
         defaultValue?: [number, number]
+        /**
+         * Called on every change while dragging or pressing a key.
+         */
         onValueChange?: (value: [number, number]) => void
+        /**
+         * Called once, when the handle is let go: the moment to save.
+         */
         onValueCommit?: (value: [number, number]) => void
-        /** the smallest gap the two handles keep */
+        /**
+         * The smallest gap the two handles keep.
+         */
         minDistance?: number
       })
   )
 
-/** every prop of every mode, as optional: what the body reads */
+/**
+ * Every prop of every mode, as optional: what the body reads.
+ */
 type AllProps = Omit<Base, 'label' | 'aria-label'> &
   Interactive & {
+    /**
+     * Which of the three jobs it does.
+     */
     'mode'?: 'progress' | 'slider' | 'range'
+    /**
+     * The name shown above the track.
+     */
     'label'?: string
+    /**
+     * The name for screen readers, when no `label` is shown.
+     */
     'aria-label'?: string
+    /**
+     * The value, controlled.
+     */
     'value'?: number | [number, number] | null
+    /**
+     * The value to start with, uncontrolled.
+     */
     'defaultValue'?: number | [number, number]
+    /**
+     * Called on every change while dragging or pressing a key.
+     */
     'onValueChange'?: (value: never) => void
+    /**
+     * Called once, when the handle is let go: the moment to save.
+     */
     'onValueCommit'?: (value: never) => void
+    /**
+     * The smallest gap the two handles keep.
+     */
     'minDistance'?: number
   }
 
-// consts
-/** the handle's size per slider size, read by the position maths */
-const SIZE_VAR = { sm: '[--thumb:--spacing(3.5)]', md: '[--thumb:--spacing(4)]', lg: '[--thumb:--spacing(5)]' }
+/** #endregion */
 
-/** a small notch on the track */
-const MARK = 'pointer-events-none absolute top-1/2 size-1 -translate-x-1/2 -translate-y-1/2 rounded-full'
-
-// functions
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+/** #region Constants */
 
 /**
- * Gives a slider one value and a range two, whatever it was handed: a single number becomes a range
- * from it to `max`, and a range given to a slider keeps its first value. Every value is kept within the track.
+ * The handle's size per slider size, read by the position maths.
  */
-const toList = (v: number | number[] | null | undefined, range: boolean, min: number, max: number): number[] => {
-  const list = (
-    Array.isArray(v) ? v
-    : typeof v === 'number' ? [v]
-    : [])
-    .filter((n) => Number.isFinite(n))
-    .map((n) => clamp(n, min, max))
-  if (!range) return [list[0] ?? min]
-  if (list.length >= 2) return [Math.min(list[0], list[1]), Math.max(list[0], list[1])]
-  if (list.length === 1) return list[0] < max ? [list[0], max] : [min, list[0]]
-  return [min, max]
-}
+const SIZE_VAR = { sm: '[--thumb:--spacing(3.5)]', md: '[--thumb:--spacing(4)]', lg: '[--thumb:--spacing(5)]' }
 
-// styles
-/** the pressable area: as tall as the handle, so the thin track is easy to hit */
+/**
+ * A small notch on the track.
+ */
+const MARK = 'pointer-events-none absolute top-1/2 size-1 -translate-x-1/2 -translate-y-1/2 rounded-full'
+
+/** #endregion */
+
+/** #region Styles */
+
+/**
+ * The pressable area: as tall as the handle, so the thin track is easy to hit.
+ */
 const area = cva('relative flex w-full items-center touch-none select-none', {
   variants: {
     size: { sm: `h-3.5 ${SIZE_VAR.sm}`, md: `h-4 ${SIZE_VAR.md}`, lg: `h-5 ${SIZE_VAR.lg}` },
@@ -427,6 +513,9 @@ const area = cva('relative flex w-full items-center touch-none select-none', {
   defaultVariants: { size: 'md', disabled: false },
 })
 
+/**
+ * The bar behind the filled part.
+ */
 const track = cva('relative w-full overflow-hidden bg-separator-secondary', {
   variants: {
     size: { sm: 'h-1', md: 'h-1.5', lg: 'h-2' },
@@ -435,6 +524,9 @@ const track = cva('relative w-full overflow-hidden bg-separator-secondary', {
   defaultVariants: { size: 'md', radius: 'none' },
 })
 
+/**
+ * The filled part, in the state colour.
+ */
 const fill = cva('absolute', {
   variants: {
     state: {
@@ -449,6 +541,9 @@ const fill = cva('absolute', {
   defaultVariants: { state: 'default' },
 })
 
+/**
+ * A handle.
+ */
 const thumb = cva(
   [
     'absolute top-1/2 size-(--thumb) -translate-y-1/2 border-2 bg-white shadow-sm',
@@ -473,3 +568,43 @@ const thumb = cva(
     defaultVariants: { state: 'default', radius: 'none' },
   }
 )
+
+/** #endregion */
+
+/** #region Helpers */
+
+/**
+ * Keeps a number between two limits.
+ *
+ * @param v The number.
+ * @param lo The lowest it can be.
+ * @param hi The highest it can be.
+ * @returns The number, or the limit it passed.
+ */
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+
+/**
+ * Gives a slider one value and a range two, whatever it was handed.
+ * A single number becomes a range from it to `max`, and a range given to a slider keeps its first value. Every value is
+ * kept within the track.
+ *
+ * @param v The value or values handed in.
+ * @param range `true` for a range, `false` for a slider.
+ * @param min The start of the track.
+ * @param max The end of the track.
+ * @returns One value for a slider, two in order for a range.
+ */
+const toList = (v: number | number[] | null | undefined, range: boolean, min: number, max: number): number[] => {
+  const list = (
+    Array.isArray(v) ? v
+    : typeof v === 'number' ? [v]
+    : [])
+    .filter((n) => Number.isFinite(n))
+    .map((n) => clamp(n, min, max))
+  if (!range) return [list[0] ?? min]
+  if (list.length >= 2) return [Math.min(list[0], list[1]), Math.max(list[0], list[1])]
+  if (list.length === 1) return list[0] < max ? [list[0], max] : [min, list[0]]
+  return [min, max]
+}
+
+/** #endregion */
