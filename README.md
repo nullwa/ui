@@ -13,7 +13,14 @@
 
 ## Components
 
-Each component is a single file in [`core/ui`](core/ui). Copy the file and it works, with nothing else to install from this repo beyond the shared setup below.
+Each component is a single file in [`core/ui`](core/ui). Copy the file and it works, beyond the shared setup below. Four components are built on another one, so copy that file too:
+
+| Component    | Also copy                              |
+| ------------ | -------------------------------------- |
+| Button group | [`button.tsx`](core/ui/button.tsx)     |
+| Date picker  | [`calendar.tsx`](core/ui/calendar.tsx) |
+| Label        | [`tooltip.tsx`](core/ui/tooltip.tsx)   |
+| Table        | [`checkbox.tsx`](core/ui/checkbox.tsx) |
 
 | Component       | What it does                                                                                               |
 | --------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -73,7 +80,7 @@ Then copy three things:
 
 1. **The tokens.** [`styles/theme.css`](styles/theme.css) defines the colours, type scale and dark theme. Import it after Tailwind in your global CSS.
 2. **The class helper.** [`core/utils/tw-merge.ts`](core/utils/tw-merge.ts), which every component imports from `@/core/utils/tw-merge`. Keep that path, or change the import.
-3. **The component.** Any file from [`core/ui`](core/ui).
+3. **The component.** Any file from [`core/ui`](core/ui), and the one it's built on if it's in the table above. Keep both in `@/core/ui`, or change the import.
 
 ```tsx
 import { Button } from "@/core/ui/button";

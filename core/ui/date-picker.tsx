@@ -1,7 +1,10 @@
 'use client'
 
-import { type ChangeEvent, type FC, type FormEvent, type KeyboardEvent, Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { type ChangeEvent, type ComponentProps, type FC, type FormEvent, type KeyboardEvent, Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Calendar, CELL, clamp, clampISO, corner, type DateRange, FILL, GHOST, pad, plain, toDate, todayISO } from '@/core/ui/calendar'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
+
+/** #region Component */
 
 /**
  * // core/ui/date-picker.tsx
@@ -22,6 +25,11 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * it starts, gets a message under the field, and the form won't submit until it's fixed. The calendar follows the
  * ARIA date picker pattern: the arrow keys move a day or a week, Page Up and Page Down a month (with Shift, a year),
  * Home and End the week, Enter picks, Escape closes. In the times, ↑ and ↓ move, Home and End go to the ends.
+ *
+ * The calendar is {@link Calendar}, so this file needs `core/ui/calendar.tsx` beside it.
+ *
+ * @param props The type, the mode and its value, the limits, and the look.
+ * @returns The field and its picker.
  */
 const DatePicker: FC<Props> = (props) => {
   const {
@@ -62,7 +70,6 @@ const DatePicker: FC<Props> = (props) => {
     : kind === 'datetime' ? ['date', 'time']
     : [kind]
   const fields = kinds.map((_, i) => i)
-  const months = isRange ? 2 : 1
 
   // `min` and `max` in the type's own format; a datetime's split into its date and its time
   const minDate = kind === 'time' ? undefined : min?.slice(0, 10)
@@ -81,7 +88,6 @@ const DatePicker: FC<Props> = (props) => {
   const descriptionId = `${inputId}-description`
   const messageId = `${inputId}-message`
   const dialogId = `${inputId}-dialog`
-  const titleId = (k: number) => `${inputId}-title-${k}`
 
   const root = useRef<HTMLDivElement>(null)
   const field = useRef<HTMLDivElement>(null)
@@ -94,7 +100,6 @@ const DatePicker: FC<Props> = (props) => {
 
   const fmt = useMemo(() => formats(locale), [locale])
   const t = { ...LABELS, ...labelsProp }
-  const firstDay = weekStartsOn ?? fmt.weekStart
   const slots = useMemo(() => timesEvery(timeStep), [timeStep])
   // a field's text for its value, and its value for a text
   const show = useCallback(
@@ -143,7 +148,7 @@ const DatePicker: FC<Props> = (props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current[0], current[1], show])
 
-  /** `at`: the field the change came from, so an unchanged value still gets its text tidied */
+  // `at`: the field the change came from, so an unchanged value still gets its text tidied
   const commit = (next: Pair, at?: number) => {
     if (next[0] === current[0] && next[1] === current[1]) {
       if (at !== undefined) setTextAt(at, show(at, next[at]))
@@ -161,7 +166,7 @@ const DatePicker: FC<Props> = (props) => {
   const [messages, setMessages] = useState<(string | undefined)[]>([])
   const touched = useRef([false, false])
 
-  /** a time's limits: a time field's own, or a datetime's on the first and last day */
+  // a time's limits: a time field's own, or a datetime's on the first and last day
   const timeLimits = (date: string | null | undefined) => ({
     lo: kind === 'time' || (date && date === minDate) ? minTime : undefined,
     hi: kind === 'time' || (date && date === maxDate) ? maxTime : undefined,
@@ -268,27 +273,16 @@ const DatePicker: FC<Props> = (props) => {
 
   // ─── the picker ─────────────────────────────────────────────────────────────
   const [open, setOpen] = useState(false)
-  // the first month shown
-  const [view, setView] = useState('')
-  // the day and the time the keyboard is on
-  const [focused, setFocused] = useState('')
+  // the day the calendar opens on, and the time the keyboard is on
+  const [startDay, setStartDay] = useState('')
   const [focusedTime, setFocusedTime] = useState('')
   const [today, setToday] = useState('')
-  // which way the months moved, so the days slide in from that side
-  const [direction, setDirection] = useState(0)
   // a range: is the next pick its start (0) or its end (1)?
   const [picking, setPicking] = useState(0)
-  // the day under the pointer, while a range's end is being picked
-  const [hovered, setHovered] = useState<string | null>(null)
-  // where focus goes after the next render: a day, a time, or nowhere (a month arrow keeps it)
-  // what the calendar shows: the days, a year's months, or a page of twelve years
-  const [level, setLevel] = useState<'days' | 'months' | 'years'>('days')
-  // the year the months show, and where the keyboard is in the months (0–11) or the years (a year)
-  const [panelYear, setPanelYear] = useState(0)
-  const [panelFocus, setPanelFocus] = useState(0)
-  const focusTarget = useRef<'day' | 'time' | 'cell' | null>(null)
+  // where focus goes after the next render: the calendar's day, or a time
+  const focusTarget = useRef<'day' | 'time' | null>(null)
   const [focusTick, setFocusTick] = useState(0)
-  const focusNext = (target: 'day' | 'time' | 'cell') => {
+  const focusNext = (target: 'day' | 'time') => {
     focusTarget.current = target
     setFocusTick((n) => n + 1)
   }
@@ -315,13 +309,8 @@ const DatePicker: FC<Props> = (props) => {
     if (hasDate) {
       // a range with only a start, or opened from its end field, goes on to the end
       const pick = isRange && first && (from === 1 || !second) ? 1 : 0
-      const at = (pick === 1 ? (second ?? first) : dateValue) ?? clampISO(now, minDate, maxDate)
       setPicking(pick)
-      setFocused(at)
-      setView(monthOf(at))
-      setDirection(0)
-      setHovered(null)
-      setLevel('days')
+      setStartDay((pick === 1 ? (second ?? first) : dateValue) ?? clampISO(now, minDate, maxDate))
     }
     if (hasTime) setFocusedTime(nearest(slots, timeValue ?? nowTime()))
     focusNext(kind === 'time' || (kind === 'datetime' && from === 1) ? 'time' : 'day')
@@ -333,106 +322,9 @@ const DatePicker: FC<Props> = (props) => {
     if (returnFocus) buttonRef.current?.focus({ preventScroll: true })
   }, [])
 
-  // the months shown move only when the day leaves them
-  const go = (to: string) => {
-    const m = monthOf(to)
-    const last = addMonths(view, months - 1)
-    const next =
-      m < view ? m
-      : m > last ? addMonths(m, -(months - 1))
-      : view
-    setDirection(Math.sign(next.localeCompare(view)))
-    setView(next)
-    setFocused(to)
-    focusNext('day')
-  }
-
-  // the month arrows: the view and the keyboard's day move together, without taking focus
-  const shift = (by: number) => {
-    setDirection(by)
-    setView(addMonths(view, by))
-    setFocused(addMonths(focused, by))
-  }
-
-  // ─── months and years: the title opens a year's months, and the year opens a page of twelve years ────
-  const monthOk = (y: number, m: number) => {
-    const start = `${y}-${pad(m + 1)}-01`
-    return (!minDate || addDays(addMonths(start, 1), -1) >= minDate) && (!maxDate || start <= maxDate)
-  }
-  const yearOk = (y: number) => (!minDate || `${y}-12-31` >= minDate) && (!maxDate || `${y}-01-01` <= maxDate)
-  const yearOf = (iso: string) => Number(iso.slice(0, 4))
-  const minYear = minDate ? yearOf(minDate) : -Infinity
-  const maxYear = maxDate ? yearOf(maxDate) : Infinity
-
-  const openMonths = (month: string) => {
-    setPanelYear(yearOf(month))
-    setPanelFocus(Number(month.slice(5, 7)) - 1)
-    setLevel('months')
-    focusNext('cell')
-  }
-  const openYears = () => {
-    setPanelFocus(panelYear)
-    setLevel('years')
-    focusNext('cell')
-  }
-  const backToDays = () => {
-    setLevel('days')
-    focusNext('day')
-  }
-
-  // the month picked becomes the first month shown; the keyboard's day keeps its date where the month has it
-  const chooseMonth = (m: number) => {
-    if (!monthOk(panelYear, m)) return
-    const start = `${panelYear}-${pad(m + 1)}-01`
-    const length = Number(addDays(addMonths(start, 1), -1).slice(8))
-    const to = clampISO(`${start.slice(0, 8)}${pad(Math.min(Number(focused.slice(8)), length))}`, minDate, maxDate)
-    setDirection(Math.sign(start.localeCompare(view)))
-    setView(start)
-    setFocused(to)
-    backToDays()
-  }
-  const chooseYear = (y: number) => {
-    if (!yearOk(y)) return
-    setPanelYear(y)
-    setPanelFocus(Number(view.slice(5, 7)) - 1)
-    setLevel('months')
-    focusNext('cell')
-  }
-
-  const handlePanelKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const rtl = root.current && getComputedStyle(root.current).direction === 'rtl'
-    const steps: Record<string, number> = { ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1, ArrowUp: -3, ArrowDown: 3 }
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault()
-      return level === 'months' ? chooseMonth(panelFocus) : chooseYear(panelFocus)
-    }
-    if (level === 'months') {
-      // past December runs on into the next year, before January into the last
-      let at = panelYear * 12 + panelFocus
-      if (e.key in steps) at += steps[e.key]
-      else if (e.key === 'Home') at = panelYear * 12
-      else if (e.key === 'End') at = panelYear * 12 + 11
-      else if (e.key === 'PageUp' || e.key === 'PageDown') at += (e.key === 'PageUp' ? -12 : 12) * (e.shiftKey ? 10 : 1)
-      else return
-      e.preventDefault()
-      setPanelYear(Math.floor(at / 12))
-      setPanelFocus(((at % 12) + 12) % 12)
-    } else {
-      const page = pageOf(panelFocus)
-      let y = panelFocus
-      if (e.key in steps) y += steps[e.key]
-      else if (e.key === 'Home') y = page
-      else if (e.key === 'End') y = page + 11
-      else if (e.key === 'PageUp' || e.key === 'PageDown') y += e.key === 'PageUp' ? -12 : 12
-      else return
-      e.preventDefault()
-      setPanelFocus(y)
-    }
-    focusNext('cell')
-  }
-
-  const chooseDay = (iso: string) => {
-    if (!dayOk(iso)) return
+  // a day from the calendar; the picked one again gives `null`, which keeps it here
+  const chooseDay = (day: string | null) => {
+    const iso = day ?? dateValue
     setMessages([])
     if (kind === 'datetime') {
       commit([iso, second])
@@ -441,18 +333,18 @@ const DatePicker: FC<Props> = (props) => {
       setFocusedTime(nearest(slots, focusedTime))
       return focusNext('time')
     }
-    if (!isRange) {
-      commit([iso, null])
-      return close(true)
-    }
-    // the start: picked first, or again when the day comes before it; the picker stays open for the end
-    if (picking === 0 || !first || iso < first) {
-      commit([iso, null])
-      setPicking(1)
-      return
-    }
-    commit([first, iso])
+    commit([iso, null])
     close(true)
+  }
+
+  // while the end is being picked, the calendar holds only the start, so the next pick changes the end alone
+  const pickingEnd = isRange && !!first && (picking === 1 || !second)
+  const chooseRange = ({ start, end }: DateRange) => {
+    setMessages([])
+    commit([start, end])
+    // the picker stays open for the end
+    if (end) close(true)
+    else setPicking(1)
   }
 
   const chooseTime = (t: string) => {
@@ -488,23 +380,6 @@ const DatePicker: FC<Props> = (props) => {
     setMessages([])
     if (!isRange) return close(true)
     setPicking(0)
-  }
-
-  const handleGridKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    // in a right-to-left page, ← goes forward
-    const rtl = root.current && getComputedStyle(root.current).direction === 'rtl'
-    const offset = (weekday(focused) - firstDay + 7) % 7
-    const steps: Record<string, number> = { ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1, ArrowUp: -7, ArrowDown: 7, Home: -offset, End: 6 - offset }
-    let next: string
-    if (e.key in steps) next = addDays(focused, steps[e.key])
-    else if (e.key === 'PageUp' || e.key === 'PageDown') next = addMonths(focused, (e.key === 'PageUp' ? -1 : 1) * (e.shiftKey ? 12 : 1))
-    else if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault()
-      return chooseDay(focused)
-    } else return
-    e.preventDefault()
-    setHovered(null)
-    go(next)
   }
 
   const handleListKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -550,18 +425,15 @@ const DatePicker: FC<Props> = (props) => {
     } else if (!open && el.matches(':popover-open')) el.hidePopover()
   }, [open, place])
 
-  // focus follows the keyboard, and moves from the calendar to the times (and back) as a datetime is picked
+  // focus moves from the calendar to the times (and back) as a datetime is picked; inside the calendar, it moves its own
   useEffect(() => {
     const target = focusTarget.current
     if (!open || !target) return
     focusTarget.current = null
-    const el =
-      target === 'day' ? pop.current?.querySelector<HTMLElement>(`[data-date="${focused}"]`)
-      : target === 'cell' ? pop.current?.querySelector<HTMLElement>('[data-cell][tabindex="0"]')
-      : listRef.current?.querySelector<HTMLElement>(`[data-time="${focusedTime}"]`)
+    const el = target === 'day' ? pop.current?.querySelector<HTMLElement>('[data-date][tabindex="0"]') : listRef.current?.querySelector<HTMLElement>(`[data-time="${focusedTime}"]`)
     el?.focus({ preventScroll: true })
     if (target === 'time') el?.scrollIntoView({ block: 'nearest' })
-  }, [open, focused, focusedTime, focusTick, level, panelYear, panelFocus])
+  }, [open, focusedTime, focusTick])
 
   // while open: follow scrolling and resizing; a press outside closes it
   useEffect(() => {
@@ -579,18 +451,6 @@ const DatePicker: FC<Props> = (props) => {
       document.removeEventListener('pointerdown', onDown)
     }
   }, [open, place, close])
-
-  // ─── what the calendar shows ─────────────────────────────────────────────────
-  const shown = view ? Array.from({ length: months }, (_, k) => addMonths(view, k)) : []
-  // a range's end: the one picked, or, while the end is being picked, the day under the pointer (or the keyboard)
-  const candidate = hovered ?? focused
-  const tail =
-    !isRange ? null
-    : picking === 1 && first ?
-      candidate >= first ?
-        candidate
-      : first
-    : second
 
   // ─── the field ──────────────────────────────────────────────────────────────
   const message = error ?? messages.find(Boolean)
@@ -630,6 +490,14 @@ const DatePicker: FC<Props> = (props) => {
     isRange ? [drafts[0], drafts[1]]
     : kind === 'datetime' ? [drafts[0] && drafts[1] ? `${drafts[0]}T${drafts[1]}` : null]
     : [drafts[0]]
+
+  const pickerName =
+    isRange ? t.chooseDates
+    : kind === 'time' ? t.chooseTime
+    : kind === 'datetime' ? t.chooseDateTime
+    : t.chooseDate
+  // what the calendar takes in both modes
+  const calendar = { 'variant': 'plain', state, size, radius, locale, weekStartsOn, 'labels': labelsProp, 'min': minDate, 'max': maxDate, 'defaultFocused': startDay, 'aria-label': pickerName } as const
 
   return (
     <div ref={root} data-slot='date-picker' data-mode={mode} data-type={kind} className={tm('flex w-full flex-col gap-1.5', className)}>
@@ -736,21 +604,14 @@ const DatePicker: FC<Props> = (props) => {
         id={dialogId}
         popover='manual'
         role='dialog'
-        aria-label={
-          isRange ? t.chooseDates
-          : kind === 'time' ?
-            t.chooseTime
-          : kind === 'datetime' ?
-            t.chooseDateTime
-          : t.chooseDate
-        }
+        aria-label={pickerName}
         data-slot='date-picker-popover'
         onKeyDown={(e) => {
           if (e.key !== 'Escape') return
-          e.preventDefault()
           e.stopPropagation()
-          // in the months or the years, Escape goes back to the days first
-          if (level !== 'days') return backToDays()
+          // in the months or the years, the calendar took it to go back to the days
+          if (e.defaultPrevented) return
+          e.preventDefault()
           close(true)
         }}
         // Tab out of the picker closes it
@@ -759,193 +620,13 @@ const DatePicker: FC<Props> = (props) => {
           if (to && !pop.current?.contains(to) && !root.current?.contains(to)) close(false)
         }}
         className={popover({ radius, size })}>
-        {open && (focused || !hasDate) && (
+        {open && (
           <>
-            <div className={tm('flex', isRange ? 'flex-col gap-4 sm:flex-row' : 'gap-3')}>
-              {hasDate && (
-                <div className='relative'>
-                  <div
-                    onKeyDown={handleGridKeyDown}
-                    onPointerLeave={() => setHovered(null)}
-                    // the months and years lie over the days, which keep the picker's size
-                    inert={level !== 'days'}
-                    className={tm('flex flex-col', isRange && 'gap-4 sm:flex-row', level !== 'days' && 'invisible')}>
-                    {shown.map((month, k) => {
-                      const weeks = weeksOf(month, firstDay)
-                      return (
-                        <div key={k} className='flex flex-col'>
-                          <div className='flex items-center justify-between gap-2 pb-2'>
-                            {/* the arrows sit on the outer edges: ‹ on the first month, › on the last */}
-                            {k === 0 ?
-                              <button type='button' aria-label={t.previousMonth} disabled={!!minDate && addMonths(view, -1) < monthOf(minDate)} onClick={() => shift(-1)} className={tm(NAV, part.nav, corner({ radius }))}>
-                                <ChevronIcon flip />
-                              </button>
-                            : <span aria-hidden='true' className={part.nav} />}
-                            {/* the title opens the months, to jump far without clicking through them */}
-                            <button type='button' aria-label={t.chooseMonth(fmt.title(month))} onClick={() => openMonths(month)} className={tm(TITLE_BUTTON, part.navHeight, part.title, corner({ radius }))}>
-                              <span id={titleId(k)} aria-live='polite' className='first-letter:uppercase'>
-                                {fmt.title(month)}
-                              </span>
-                              <span className='rotate-90 opacity-60 [&_svg]:size-3'>
-                                <ChevronIcon />
-                              </span>
-                            </button>
-                            {k === months - 1 ?
-                              <button type='button' aria-label={t.nextMonth} disabled={!!maxDate && addMonths(view, months) > monthOf(maxDate)} onClick={() => shift(1)} className={tm(NAV, part.nav, corner({ radius }))}>
-                                <ChevronIcon />
-                              </button>
-                            : <span aria-hidden='true' className={part.nav} />}
-                          </div>
-
-                          <div role='grid' aria-labelledby={titleId(k)} aria-multiselectable={isRange || undefined} className='flex flex-col gap-0.5'>
-                            <div role='row' className='grid grid-cols-7 gap-0.5'>
-                              {weeks[0].map((d) => (
-                                <div key={d} role='columnheader' aria-label={fmt.weekdayLong(d)} className={tm('flex items-center justify-center text-foreground-muted', part.weekday)}>
-                                  {fmt.weekdayShort(d)}
-                                </div>
-                              ))}
-                            </div>
-
-                            {/* the key remounts the weeks with each move, so they slide in from the side the months came from */}
-                            <div
-                              key={month}
-                              role='rowgroup'
-                              className={tm(
-                                'flex flex-col gap-0.5 motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:ease-out',
-                                direction > 0 && 'motion-safe:starting:translate-x-2 motion-safe:starting:opacity-0',
-                                direction < 0 && 'motion-safe:starting:-translate-x-2 motion-safe:starting:opacity-0'
-                              )}>
-                              {weeks.map((week) => (
-                                // a range's band runs on unbroken: no gap between its days
-                                <div key={week[0]} role='row' className={tm('grid grid-cols-7', isRange ? 'gap-x-0' : 'gap-0.5')}>
-                                  {week.map((d) => {
-                                    const outside = monthOf(d) !== month
-                                    // two months side by side: the days around each are left out, so no day shows twice
-                                    if (outside && isRange) return <div key={d} role='gridcell' />
-                                    const ends = isRange ? d === first || d === tail : d === dateValue
-                                    const band = !!(isRange && first && tail && d > first && d < tail)
-                                    const joined = !!(isRange && first && tail && tail > first)
-                                    return (
-                                      <div key={d} role='gridcell' aria-selected={isRange ? d === first || d === second || band : ends}>
-                                        <button
-                                          type='button'
-                                          data-date={d}
-                                          data-outside={outside || undefined}
-                                          data-selected={ends || undefined}
-                                          data-in-range={band || undefined}
-                                          tabIndex={d === focused ? 0 : -1}
-                                          aria-label={fmt.full(d)}
-                                          aria-current={d === today ? 'date' : undefined}
-                                          aria-disabled={!dayOk(d) || undefined}
-                                          onClick={() => chooseDay(d)}
-                                          onFocus={() => d !== focused && setFocused(d)}
-                                          onPointerEnter={() => isRange && picking === 1 && setHovered(d)}
-                                          className={tm(
-                                            day({ state, size, radius }),
-                                            // the band's ends join it: square on the inside
-                                            joined && band && 'rounded-none',
-                                            joined && d === first && 'rounded-e-none',
-                                            joined && d === tail && 'rounded-s-none'
-                                          )}>
-                                          {Number(d.slice(8))}
-                                        </button>
-                                      </div>
-                                    )
-                                  })}
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      )
-                    })}
-                  </div>
-
-                  {level !== 'days' && (
-                    <div onKeyDown={handlePanelKeyDown} className='absolute inset-0 flex flex-col'>
-                      <div className='flex items-center justify-between gap-2 pb-2'>
-                        <button
-                          type='button'
-                          aria-label={level === 'months' ? t.previousYear : t.previousYears}
-                          disabled={level === 'months' ? panelYear - 1 < minYear : pageOf(panelFocus) - 1 < minYear}
-                          onClick={() => (level === 'months' ? setPanelYear(panelYear - 1) : setPanelFocus(panelFocus - 12))}
-                          className={tm(NAV, part.nav, corner({ radius }))}>
-                          <ChevronIcon flip />
-                        </button>
-                        {level === 'months' ?
-                          <button type='button' aria-label={t.chooseYear(panelYear)} onClick={openYears} className={tm(TITLE_BUTTON, part.navHeight, part.title, corner({ radius }))}>
-                            <span aria-live='polite'>{fmt.year(panelYear)}</span>
-                            <span className='rotate-90 opacity-60 [&_svg]:size-3'>
-                              <ChevronIcon />
-                            </span>
-                          </button>
-                        : <span aria-live='polite' className={tm('flex items-center font-medium text-foreground-primary tabular-nums', part.navHeight, part.title)}>
-                            {fmt.year(pageOf(panelFocus))} – {fmt.year(pageOf(panelFocus) + 11)}
-                          </span>
-                        }
-                        <button
-                          type='button'
-                          aria-label={level === 'months' ? t.nextYear : t.nextYears}
-                          disabled={level === 'months' ? panelYear + 1 > maxYear : pageOf(panelFocus) + 12 > maxYear}
-                          onClick={() => (level === 'months' ? setPanelYear(panelYear + 1) : setPanelFocus(panelFocus + 12))}
-                          className={tm(NAV, part.nav, corner({ radius }))}>
-                          <ChevronIcon />
-                        </button>
-                      </div>
-
-                      <div role='grid' aria-label={level === 'months' ? `Months, ${panelYear}` : 'Years'} className='grid flex-1 grid-rows-4 gap-1'>
-                        {[0, 1, 2, 3].map((r) => (
-                          <div key={r} role='row' className='grid grid-cols-3 gap-1'>
-                            {[0, 1, 2].map((c) => {
-                              const i = r * 3 + c
-                              const picked = dateValue ?? first
-                              if (level === 'months') {
-                                const iso = `${panelYear}-${pad(i + 1)}-01`
-                                const isPicked = !!picked && monthOf(picked) === iso
-                                return (
-                                  <div key={i} role='gridcell' aria-selected={isPicked} className='flex items-center'>
-                                    <button
-                                      type='button'
-                                      data-cell
-                                      data-selected={isPicked || undefined}
-                                      tabIndex={i === panelFocus ? 0 : -1}
-                                      aria-label={fmt.title(iso)}
-                                      aria-current={!!today && monthOf(today) === iso ? 'date' : undefined}
-                                      aria-disabled={!monthOk(panelYear, i) || undefined}
-                                      onClick={() => chooseMonth(i)}
-                                      onFocus={() => i !== panelFocus && setPanelFocus(i)}
-                                      className={pick({ state, size, radius })}>
-                                      {fmt.monthShort(iso)}
-                                    </button>
-                                  </div>
-                                )
-                              }
-                              const y = pageOf(panelFocus) + i
-                              const isPicked = !!picked && yearOf(picked) === y
-                              return (
-                                <div key={i} role='gridcell' aria-selected={isPicked} className='flex items-center'>
-                                  <button
-                                    type='button'
-                                    data-cell
-                                    data-selected={isPicked || undefined}
-                                    tabIndex={y === panelFocus ? 0 : -1}
-                                    aria-current={!!today && yearOf(today) === y ? 'date' : undefined}
-                                    aria-disabled={!yearOk(y) || undefined}
-                                    onClick={() => chooseYear(y)}
-                                    onFocus={() => y !== panelFocus && setPanelFocus(y)}
-                                    className={pick({ state, size, radius })}>
-                                    {fmt.year(y)}
-                                  </button>
-                                </div>
-                              )
-                            })}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
+            <div className='flex gap-3'>
+              {hasDate &&
+                (isRange ?
+                  <Calendar {...calendar} mode='range' status={false} value={{ start: first, end: pickingEnd ? null : second }} onValueChange={chooseRange} />
+                : <Calendar {...calendar} value={dateValue} onValueChange={chooseDay} />)}
 
               {hasTime && (
                 // beside a calendar, the times are as tall as it is and scroll; alone, they get a height of their own
@@ -989,7 +670,7 @@ const DatePicker: FC<Props> = (props) => {
               {isRange ?
                 // what the next pick does, said where the eyes are (and read out)
                 <span aria-live='polite' className={tm('text-foreground-muted', part.status)}>
-                  {picking === 0 ? t.pickStart : t.pickEnd}
+                  {pickingEnd ? t.pickEnd : t.pickStart}
                 </span>
               : <button type='button' disabled={!nowOk} onClick={now} className={tm(TEXT_BUTTON, part.text, corner({ radius }))}>
                   {kind === 'date' ? t.today : t.now}
@@ -1008,352 +689,396 @@ const DatePicker: FC<Props> = (props) => {
   )
 }
 DatePicker.displayName = 'DatePicker'
+
 export { DatePicker }
 
-// types
-/** a range's two ends, as ISO dates; either is `null` until it's picked */
-export type DateRange = { start: string | null; end: string | null }
+/** #endregion */
 
+/** #region Types */
+
+export type { DateRange }
+
+/**
+ * What a field holds: a date, a time, or both.
+ */
 type Kind = 'date' | 'time' | 'datetime'
+
+/**
+ * The value's two parts, `null` where there's none.
+ * A range's start and end, or a datetime's date and time; a lone date or time leaves the second empty.
+ */
 type Pair = [string | null, string | null]
 
-type Common = VariantProps<typeof styles> & {
-  /** a hint under the field; an error message takes its place while there is one */
-  'description'?: string
-  /** an error from outside, such as the server's "No tables left that day"; shown and announced at once */
-  'error'?: string
-  /** shown while a one-part field is empty; the format by default: "MM/DD/YYYY", "hh:mm AM" in `en-US` */
-  'placeholder'?: string
-  /** the (first) text field's id, which the label points at */
-  'id'?: string
-  /** sends the value with the form, as `2026-12-31`, `14:30` or `2026-12-31T14:30`; a range sends two values under it, start then end */
-  'name'?: string
-  /** the earliest value that can be picked, in the type's format: `'2026-01-01'`, `'09:00'`, `'2026-01-01T09:00'` */
-  'min'?: string
-  /** the latest value that can be picked */
-  'max'?: string
-  /** the field's format and the picker's words: `'en-GB'` reads 31/12/2026 and 14:30. Default `'en-US'` */
-  'locale'?: string
-  /** the words read out by screen readers; pass the ones to change, such as a translation */
-  'labels'?: Partial<typeof LABELS>
-  /** the calendar's first column: 0 for Sunday, 1 for Monday. Default: the locale's */
-  'weekStartsOn'?: number
-  'required'?: boolean
-  'disabled'?: boolean
-  'aria-label'?: string
-  'aria-labelledby'?: string
-  'aria-describedby'?: string
-  'className'?: string
-} & ({ label: string } | { 'label'?: undefined; 'aria-label': string } | { 'label'?: undefined; 'aria-labelledby': string }) // without a label it needs a name
+/**
+ * The words that can be changed: the field's own, and the calendar's.
+ */
+type Labels = Partial<typeof LABELS> & ComponentProps<typeof Calendar>['labels']
 
+/**
+ * The props both modes take.
+ * Without a `label`, the field needs an `aria-label` or an `aria-labelledby`.
+ */
+type Common = VariantProps<typeof styles> & {
+  /**
+   * A hint under the field.
+   * An error message takes its place while there is one.
+   */
+  'description'?: string
+  /**
+   * An error from outside, such as the server's "No tables left that day".
+   * Shown and announced at once.
+   */
+  'error'?: string
+  /**
+   * Shown while a one-part field is empty.
+   * The format by default: "MM/DD/YYYY" or "hh:mm AM" in `en-US`.
+   */
+  'placeholder'?: string
+  /**
+   * The (first) text field's id, which the label points at.
+   */
+  'id'?: string
+  /**
+   * Sends the value with the form, as `2026-12-31`, `14:30` or `2026-12-31T14:30`.
+   * A range sends two values under it, start then end.
+   */
+  'name'?: string
+  /**
+   * The earliest value that can be picked, in the type's format.
+   * Such as `2026-01-01`, `09:00` or `2026-01-01T09:00`.
+   */
+  'min'?: string
+  /**
+   * The latest value that can be picked, in the type's format.
+   */
+  'max'?: string
+  /**
+   * The field's format and the picker's words, `en-US` by default.
+   * `en-GB` reads 31/12/2026 and 14:30.
+   */
+  'locale'?: string
+  /**
+   * The words read out by screen readers.
+   * Pass the ones to change, such as a translation.
+   */
+  'labels'?: Labels
+  /**
+   * The calendar's first column: `0` for Sunday, `1` for Monday.
+   * The locale's by default.
+   */
+  'weekStartsOn'?: number
+  /**
+   * Blocks the form's submit until there's a value.
+   */
+  'required'?: boolean
+  /**
+   * Dims the field and ignores input.
+   */
+  'disabled'?: boolean
+  /**
+   * The field's name, when no label is shown.
+   */
+  'aria-label'?: string
+  /**
+   * The id of the text that names the field, when it's elsewhere on the page.
+   */
+  'aria-labelledby'?: string
+  /**
+   * The id of more text about the field, read after the hint or the error.
+   */
+  'aria-describedby'?: string
+  /**
+   * Extra classes for the wrapper.
+   */
+  'className'?: string
+} & ({ label: string } | { 'label'?: undefined; 'aria-label': string } | { 'label'?: undefined; 'aria-labelledby': string })
+
+/**
+ * The date picker's props: the common ones, and the value in its mode's shape.
+ */
 type Props = Common &
   (
     | {
-        /** one value (the default), or an interval of dates with a start and an end */
+        /**
+         * One value, the default.
+         */
         mode?: 'single'
-        /** what it holds, as the native inputs: `date` (`'2026-12-31'`), `time` (`'14:30'`), or `datetime` (`'2026-12-31T14:30'`). Default `date` */
+        /**
+         * What it holds, as the native inputs; `date` by default.
+         * - `date`: `2026-12-31`
+         * - `time`: `14:30`
+         * - `datetime`: `2026-12-31T14:30`
+         */
         type?: Kind
-        /** the value, controlled, in the type's format, or `null` for none */
+        /**
+         * The value, controlled, in the type's format, or `null` for none.
+         */
         value?: string | null
-        /** the value to start with, uncontrolled */
+        /**
+         * The value to start with, uncontrolled.
+         */
         defaultValue?: string | null
-        /** the new value, or `null` when it's emptied; a datetime's comes once it has both its date and its time */
+        /**
+         * Called with the new value, or `null` when it's emptied.
+         * A datetime's comes once it has both its date and its time.
+         */
         onValueChange?: (value: string | null) => void
-        /** minutes between the times in the list. Default 30 */
+        /**
+         * Minutes between the times in the list, `30` by default.
+         */
         timeStep?: number
       }
     | {
+        /**
+         * An interval of dates, with a start and an end.
+         */
         mode: 'range'
-        /** a range is of dates */
+        /**
+         * A range is always of dates.
+         */
         type?: 'date'
-        /** the interval, controlled: `{ start: '2026-12-18', end: '2026-12-22' }` */
+        /**
+         * The interval, controlled: `{ start: '2026-12-18', end: '2026-12-22' }`.
+         */
         value?: DateRange | null
-        /** the interval to start with, uncontrolled */
+        /**
+         * The interval to start with, uncontrolled.
+         */
         defaultValue?: DateRange | null
-        /** the new interval, on every change: after the start is picked, `end` is `null` until the end is */
+        /**
+         * Called with the new interval, on every change.
+         * After the start is picked, `end` is `null` until the end is.
+         */
         onValueChange?: (value: DateRange) => void
+        /**
+         * For times only.
+         */
         timeStep?: undefined
       }
   )
 
-/** every prop of both modes, as optional: what the body reads */
+/**
+ * Every prop of both modes, as optional: what the body reads.
+ */
 type AllProps = Omit<Common, 'label' | 'aria-label'> & {
+  /**
+   * One value, or an interval.
+   */
   'mode'?: 'single' | 'range'
+  /**
+   * What it holds.
+   */
   'type'?: Kind
+  /**
+   * The text above the field.
+   */
   'label'?: string
+  /**
+   * The field's name, when no label is shown.
+   */
   'aria-label'?: string
+  /**
+   * The value, controlled, in either mode's shape.
+   */
   'value'?: string | DateRange | null
+  /**
+   * The value to start with, in either mode's shape.
+   */
   'defaultValue'?: string | DateRange | null
+  /**
+   * Called with the new value; cast to the mode's shape where it's called.
+   */
   'onValueChange'?: (value: never) => void
+  /**
+   * Minutes between the times in the list.
+   */
   'timeStep'?: number
 }
 
-// consts
-/** the words it shows and reads out, in English; pass `labels` to translate them */
+/** #endregion */
+
+/** #region Constants */
+
+/**
+ * The words it shows and reads out, in English.
+ * Pass `labels` to translate them. The words inside the calendar, such as "Previous month", are the ones of {@link Calendar}.
+ */
 const LABELS = {
+  /**
+   * The field's name when it has none.
+   */
   date: 'Date',
+  /**
+   * A range's name when it has none.
+   */
   dates: 'Dates',
-  /** the parts of a two-part field: "Date, start" */
+  /**
+   * A range's first field: "Stay, start".
+   */
   start: 'start',
+  /**
+   * A range's second field: "Stay, end".
+   */
   end: 'end',
+  /**
+   * A datetime's first field: "Meeting, date".
+   */
   datePart: 'date',
+  /**
+   * A datetime's second field: "Meeting, time".
+   */
   timePart: 'time',
+  /**
+   * The button and the picker of an empty date.
+   */
   chooseDate: 'Choose date',
+  /**
+   * The button and the picker of an empty range.
+   */
   chooseDates: 'Choose dates',
+  /**
+   * The button and the picker of an empty time.
+   */
   chooseTime: 'Choose time',
+  /**
+   * The button and the picker of an empty datetime.
+   */
   chooseDateTime: 'Choose date and time',
-  /** the trigger once there is a value: "Change date, 3 March 2026" */
+  /**
+   * Names the button once there's a date: "Change date, March 3, 2026".
+   *
+   * @param date The date, in words.
+   * @returns The button's name.
+   */
   changeDate: (date: string) => `Change date, ${date}`,
+  /**
+   * Names the button once there's a range.
+   *
+   * @param from The start, in words.
+   * @param to The end, in words.
+   * @returns The button's name.
+   */
   changeDates: (from: string, to: string) => `Change dates, ${from} to ${to}`,
+  /**
+   * Names the button once there's a time.
+   *
+   * @param time The time, on the locale's clock.
+   * @returns The button's name.
+   */
   changeTime: (time: string) => `Change time, ${time}`,
+  /**
+   * Names the button once there's a date and a time.
+   *
+   * @param date The date, in words.
+   * @param time The time, on the locale's clock.
+   * @returns The button's name.
+   */
   changeDateTime: (date: string, time: string) => `Change date and time, ${date}, ${time}`,
+  /**
+   * The list of times, and the title above it.
+   */
   time: 'Time',
+  /**
+   * The button that picks today.
+   */
   today: 'Today',
-  /** what the next pick in a range does, shown under the calendar */
-  pickStart: 'Pick the start date',
-  pickEnd: 'Pick the end date',
-  /** the messages under the field */
-  enterDate: (pattern: string) => `Enter a date as ${pattern}.`,
-  enterTime: (pattern: string) => `Enter a time as ${pattern}.`,
-  dateTooEarly: (min: string) => `Pick a date on or after ${min}.`,
-  dateTooLate: (max: string) => `Pick a date on or before ${max}.`,
-  timeTooEarly: (min: string) => `Pick a time at or after ${min}.`,
-  timeTooLate: (max: string) => `Pick a time at or before ${max}.`,
-  endBeforeStart: 'The end date can’t be before the start date.',
+  /**
+   * The button that picks this minute.
+   */
   now: 'Now',
-  previousMonth: 'Previous month',
-  nextMonth: 'Next month',
-  previousYear: 'Previous year',
-  nextYear: 'Next year',
-  previousYears: 'Previous years',
-  nextYears: 'Next years',
-  /** the month title button: "Choose month and year, March 2026" */
-  chooseMonth: (title: string) => `Choose month and year, ${title}`,
-  /** the year title button: "Choose year, 2026" */
-  chooseYear: (year: number) => `Choose year, ${year}`,
+  /**
+   * Shown under a range's calendar while the next pick is its start.
+   */
+  pickStart: 'Pick the start date',
+  /**
+   * Shown under a range's calendar while the next pick is its end.
+   */
+  pickEnd: 'Pick the end date',
+  /**
+   * The message for text that isn't a date.
+   *
+   * @param pattern The format to type.
+   * @returns The message.
+   */
+  enterDate: (pattern: string) => `Enter a date as ${pattern}.`,
+  /**
+   * The message for text that isn't a time.
+   *
+   * @param pattern The format to type.
+   * @returns The message.
+   */
+  enterTime: (pattern: string) => `Enter a time as ${pattern}.`,
+  /**
+   * The message for a date before `min`.
+   *
+   * @param min The earliest date, in words.
+   * @returns The message.
+   */
+  dateTooEarly: (min: string) => `Pick a date on or after ${min}.`,
+  /**
+   * The message for a date after `max`.
+   *
+   * @param max The latest date, in words.
+   * @returns The message.
+   */
+  dateTooLate: (max: string) => `Pick a date on or before ${max}.`,
+  /**
+   * The message for a time before `min`.
+   *
+   * @param min The earliest time.
+   * @returns The message.
+   */
+  timeTooEarly: (min: string) => `Pick a time at or after ${min}.`,
+  /**
+   * The message for a time after `max`.
+   *
+   * @param max The latest time.
+   * @returns The message.
+   */
+  timeTooLate: (max: string) => `Pick a time at or before ${max}.`,
+  /**
+   * The message for a range that ends before it starts.
+   */
+  endBeforeStart: 'The end date can’t be before the start date.',
 }
-/** px between the field and the picker */
+
+/**
+ * The px between the field and the picker.
+ */
 const GAP = 4
-/** px kept free between the picker and the window edge */
+
+/**
+ * The px kept free between the picker and the window's edge.
+ */
 const EDGE = 8
 
+/**
+ * The classes of the picker's parts, by size.
+ * `navHeight` and `title` match the calendar's, so the times' title lines up with the month's.
+ */
 const PARTS = {
-  sm: { trigger: 'size-5 [&_svg]:size-3.5', nav: 'size-7 [&_svg]:size-3.5', navHeight: 'h-7', title: 'text-sm', weekday: 'h-6 text-xs', text: 'h-6 px-1.5 text-sm', status: 'px-1.5 text-xs', list: 'h-56 w-24', listWidth: 'w-24' },
-  md: { trigger: 'size-6 [&_svg]:size-4', nav: 'size-8 [&_svg]:size-4', navHeight: 'h-8', title: 'text-base', weekday: 'h-7 text-sm', text: 'h-7 px-2 text-sm', status: 'px-2 text-sm', list: 'h-64 w-28', listWidth: 'w-28' },
-  lg: { trigger: 'size-7 [&_svg]:size-4.5', nav: 'size-9 [&_svg]:size-4.5', navHeight: 'h-9', title: 'text-base', weekday: 'h-8 text-sm', text: 'h-8 px-2.5 text-base', status: 'px-2.5 text-sm', list: 'h-72 w-32', listWidth: 'w-32' },
+  sm: { trigger: 'size-5 [&_svg]:size-3.5', navHeight: 'h-7', title: 'text-sm', text: 'h-6 px-1.5 text-sm', status: 'px-1.5 text-xs', list: 'h-56 w-24', listWidth: 'w-24' },
+  md: { trigger: 'size-6 [&_svg]:size-4', navHeight: 'h-8', title: 'text-base', text: 'h-7 px-2 text-sm', status: 'px-2 text-sm', list: 'h-64 w-28', listWidth: 'w-28' },
+  lg: { trigger: 'size-7 [&_svg]:size-4.5', navHeight: 'h-9', title: 'text-base', text: 'h-8 px-2.5 text-base', status: 'px-2.5 text-sm', list: 'h-72 w-32', listWidth: 'w-32' },
 }
 
-/** shared by the field's button, the month arrows and Today/Now/Clear: Button's ghost hover, press and focus ring */
-const GHOST = [
-  'cursor-pointer text-foreground-muted',
-  'transition-[color,background-color,scale] duration-120 hover:bg-eclipse/10 hover:text-foreground-primary hover:duration-150 active:duration-90 dark:hover:bg-snow/10',
-  'motion-safe:active:scale-95 motion-reduce:active:brightness-90',
-  'focus-visible:text-foreground-primary focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-current',
-  'disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:active:scale-100',
-].join(' ')
+/**
+ * The field's button, which opens the picker.
+ */
 const TRIGGER = tm('flex shrink-0 items-center justify-center', GHOST, 'focus-visible:outline-offset-0')
-const NAV = tm('flex shrink-0 items-center justify-center', GHOST)
+
+/**
+ * The Today, Now and Clear buttons.
+ */
 const TEXT_BUTTON = tm('inline-flex items-center font-medium', GHOST, 'text-foreground-primary')
-/** the month title, and the year above the months: a quiet button that opens the next level up */
-const TITLE_BUTTON = tm('inline-flex items-center gap-1 px-2 font-medium', GHOST, 'text-foreground-primary')
 
-/** a picked day or time, filled in the state colour; a range's days between, tinted */
-const FILL = {
-  default: 'data-selected:bg-eclipse data-selected:text-snow data-in-range:bg-eclipse/8 dark:data-selected:bg-snow dark:data-selected:text-eclipse dark:data-in-range:bg-snow/12',
-  brand: 'data-selected:bg-brand data-selected:text-brand-foreground data-in-range:bg-brand-alt data-in-range:text-brand-alt-foreground',
-  error: 'data-selected:bg-error data-selected:text-error-foreground data-in-range:bg-error-alt data-in-range:text-error-alt-foreground',
-  success: 'data-selected:bg-success data-selected:text-success-foreground data-in-range:bg-success-alt data-in-range:text-success-alt-foreground',
-  warning: 'data-selected:bg-warning data-selected:text-warning-foreground data-in-range:bg-warning-alt data-in-range:text-warning-alt-foreground',
-  info: 'data-selected:bg-info data-selected:text-info-foreground data-in-range:bg-info-alt data-in-range:text-info-alt-foreground',
-}
-const CELL = [
-  'relative flex items-center justify-center text-foreground-primary tabular-nums select-none outline-none cursor-pointer',
-  'transition-[background-color,color,scale] duration-120 not-data-selected:not-data-in-range:hover:bg-surface-secondary hover:duration-150 motion-safe:active:scale-95',
-  'focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-eclipse dark:focus-visible:outline-snow',
-  'aria-disabled:cursor-not-allowed aria-disabled:opacity-35 aria-disabled:hover:bg-transparent aria-disabled:active:scale-100',
-]
+/** #endregion */
 
-// functions
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
-const pad = (n: number) => String(n).padStart(2, '0')
-/** plain spaces: the server's and the browser's Intl put different ones before PM (a space, a narrow no-break space), so the page would hydrate with other text */
-const plain = (s: string) => s.replace(/[\u00a0\u202f\u2009]/g, ' ')
+/** #region Styles */
 
-/** dates are worked out in UTC, so no time zone or daylight-saving change can shift a day */
-const toDate = (iso: string) => {
-  const [y, m, d] = iso.split('-').map(Number)
-  return new Date(Date.UTC(y, m - 1, d))
-}
-const toISO = (date: Date) => date.toISOString().slice(0, 10)
-const weekday = (iso: string) => toDate(iso).getUTCDay()
-const addDays = (iso: string, n: number) => {
-  const d = toDate(iso)
-  d.setUTCDate(d.getUTCDate() + n)
-  return toISO(d)
-}
-/** keeps the day where it can: Jan 31 + 1 month is Feb 28 */
-const addMonths = (iso: string, n: number) => {
-  const d = toDate(iso)
-  const dayOfMonth = d.getUTCDate()
-  d.setUTCDate(1)
-  d.setUTCMonth(d.getUTCMonth() + n)
-  const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate()
-  d.setUTCDate(Math.min(dayOfMonth, last))
-  return toISO(d)
-}
-/** today and now, where the person is */
-const todayISO = () => {
-  const n = new Date()
-  return toISO(new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())))
-}
-const nowTime = () => {
-  const n = new Date()
-  return `${pad(n.getHours())}:${pad(n.getMinutes())}`
-}
-const monthOf = (iso: string) => `${iso.slice(0, 7)}-01`
-/** the first year of the page of twelve that holds `y`: 2016–2027, 2028–2039… */
-const pageOf = (y: number) => Math.floor(y / 12) * 12
-/** six weeks from the first column on or before the 1st, so the calendar's height never jumps */
-const weeksOf = (month: string, firstDay: number) => {
-  const from = addDays(month, -((weekday(month) - firstDay + 7) % 7))
-  return Array.from({ length: 6 }, (_, w) => Array.from({ length: 7 }, (_, d) => addDays(from, w * 7 + d)))
-}
-const clampISO = (iso: string, min?: string, max?: string) =>
-  min && iso < min ? min
-  : max && iso > max ? max
-  : iso
-
-/** the day's times, every `step` minutes: 00:00, 00:30, 01:00… */
-const timesEvery = (step: number) => {
-  const every = clamp(Math.round(step), 1, 720)
-  return Array.from({ length: Math.ceil(1440 / every) }, (_, i) => `${pad(Math.floor((i * every) / 60))}:${pad((i * every) % 60)}`)
-}
-const minutesOf = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5))
-/** the time in the list closest to `t`, so a typed 14:37 opens the list at 14:30 */
-const nearest = (slots: string[], t: string) => slots.reduce((best, s) => (Math.abs(minutesOf(s) - minutesOf(t)) < Math.abs(minutesOf(best) - minutesOf(t)) ? s : best), slots[0])
-
-/** the locale's formats, its typed patterns and readers for them */
-function formats(locale: string) {
-  const at = (options: Intl.DateTimeFormatOptions) => {
-    const f = new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' })
-    return (iso: string) => plain(f.format(toDate(iso)))
-  }
-  const numeric = new Intl.DateTimeFormat(locale, { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'UTC', numberingSystem: 'latn' })
-  const parts = numeric.formatToParts(new Date(Date.UTC(2026, 11, 31)))
-  const order = parts.filter((p) => p.type === 'year' || p.type === 'month' || p.type === 'day').map((p) => p.type)
-  const pattern = parts
-    .map((p) =>
-      p.type === 'year' ? 'YYYY'
-      : p.type === 'month' ? 'MM'
-      : p.type === 'day' ? 'DD'
-      : p.value
-    )
-    .join('')
-
-  /** three numbers in the locale's order (any separators), or an ISO date; a two-digit year is 20xx */
-  const parse = (text: string) => {
-    const t = text.trim()
-    const iso = /^\d{4}-\d{1,2}-\d{1,2}$/.test(t)
-    const nums = t.match(/\d+/g)
-    if (!nums || nums.length !== 3) return undefined
-    const get = (k: string) => nums[(iso ? ['year', 'month', 'day'] : order).indexOf(k)]
-    const ys = get('year')
-    if (ys.length !== 4 && ys.length !== 2) return undefined
-    const y = ys.length === 2 ? 2000 + Number(ys) : Number(ys)
-    const m = Number(get('month'))
-    const d = Number(get('day'))
-    if (y < 1000 || m < 1 || m > 12 || d < 1 || d > new Date(Date.UTC(y, m, 0)).getUTCDate()) return undefined
-    return `${y}-${pad(m)}-${pad(d)}`
-  }
-
-  // times: the locale's clock (12 or 24 hours) and its words for AM and PM
-  const clock = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC', numberingSystem: 'latn' })
-  const h12 = (clock.resolvedOptions().hourCycle ?? 'h23').startsWith('h1')
-  const moment = (h: number, m: number) => new Date(Date.UTC(2000, 0, 1, h, m))
-  const period = (h: number) => plain(clock.formatToParts(moment(h, 0)).find((p) => p.type === 'dayPeriod')?.value ?? '')
-  const squash = (s: string) => s.toLowerCase().replace(/[\s.]/g, '')
-  const am = ['a', 'am', squash(period(1))].filter(Boolean)
-  const pm = ['p', 'pm', squash(period(13))].filter(Boolean)
-  const timePattern = clock
-    .formatToParts(moment(13, 5))
-    .map((p) =>
-      p.type === 'hour' ?
-        h12 ? 'hh'
-        : 'HH'
-      : p.type === 'minute' ? 'mm'
-      : p.type === 'dayPeriod' ? period(1)
-      : plain(p.value)
-    )
-    .join('')
-
-  /** 14:30, 14.30, 14h30, 1430, 2:30 pm, 2pm: any clock, whatever the locale's */
-  const parseTime = (text: string) => {
-    const m = /^(\d{1,2})(?:[:.h]?(\d{2}))?\s*(.*)$/.exec(text.trim().toLowerCase())
-    if (!m) return undefined
-    let h = Number(m[1])
-    const minutes = m[2] ? Number(m[2]) : 0
-    const suffix = squash(m[3])
-    const isAm = am.includes(suffix)
-    const isPm = pm.includes(suffix)
-    if (suffix && !isAm && !isPm) return undefined
-    if (suffix) {
-      if (h < 1 || h > 12) return undefined
-      h = (h % 12) + (isPm ? 12 : 0)
-    } else if (h > 23) return undefined
-    if (minutes > 59) return undefined
-    return `${pad(h)}:${pad(minutes)}`
-  }
-
-  return {
-    pattern,
-    parse,
-    timePattern,
-    parseTime,
-    short: (iso: string) => plain(numeric.format(toDate(iso))),
-    time: (t: string) => plain(clock.format(moment(Number(t.slice(0, 2)), Number(t.slice(3, 5))))),
-    long: at({ dateStyle: 'long' }),
-    full: at({ weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
-    title: at({ month: 'long', year: 'numeric' }),
-    monthShort: at({ month: 'short' }),
-    year: (y: number) => plain(new Intl.DateTimeFormat(locale, { year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, 6, 1)))),
-    weekdayShort: at({ weekday: 'short' }),
-    weekdayLong: at({ weekday: 'long' }),
-    weekStart: firstDayOf(locale),
-  }
-}
-
-/** the locale's first day of the week, where the browser knows it; else Sunday */
-function firstDayOf(locale: string) {
-  try {
-    const l = new Intl.Locale(locale) as Intl.Locale & { getWeekInfo?: () => { firstDay: number }; weekInfo?: { firstDay: number } }
-    const info = l.getWeekInfo?.() ?? l.weekInfo
-    if (info) return info.firstDay % 7
-  } catch {}
-  return 0
-}
-
-const CalendarIcon = () => (
-  <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
-    <rect x='2.25' y='3.25' width='11.5' height='10.5' rx='1.5' />
-    <path d='M2.25 6.75h11.5M5.25 1.75v3M10.75 1.75v3' />
-  </svg>
-)
-
-const ClockIcon = () => (
-  <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
-    <circle cx='8' cy='8' r='6' />
-    <path d='M8 4.75V8l2 1.5' />
-  </svg>
-)
-
-const ChevronIcon = ({ flip }: { flip?: boolean }) => (
-  <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true' className={tm(flip && 'rotate-180', 'rtl:-scale-x-100')}>
-    <path d='m6 4 4 4-4 4' />
-  </svg>
-)
-
-// styles
-/** the field: the same look, sizes and focus as Input */
+/**
+ * The field, with the same look, sizes and focus as `Input`.
+ */
 const styles = cva(
   [
     'relative flex w-full items-center gap-2 border [&_svg]:shrink-0',
@@ -1404,7 +1129,9 @@ const styles = cva(
   }
 )
 
-/** the picker: Select's popover, sized by the field */
+/**
+ * The picker: the popover of `Select`, sized by the field.
+ */
 const popover = cva(
   [
     'fixed inset-auto m-0 border border-border bg-surface text-foreground-primary shadow-lg',
@@ -1423,35 +1150,10 @@ const popover = cva(
   }
 )
 
-/** one day: ghost until hovered; the picked day (a range's two ends) is filled in the state colour, the days between tinted; today has a dot */
-const day = cva(
-  [
-    ...CELL,
-    // the days around the month: there, but quiet
-    'data-outside:not-data-selected:text-foreground-muted',
-    'aria-[current=date]:font-semibold aria-[current=date]:after:absolute aria-[current=date]:after:bottom-[15%] aria-[current=date]:after:size-1 aria-[current=date]:after:rounded-full aria-[current=date]:after:bg-current',
-  ],
-  {
-    variants: {
-      state: FILL,
-      size: { sm: 'size-7 text-sm', md: 'size-8 text-sm', lg: 'size-9 text-base' },
-      radius: { none: 'rounded-none', sm: 'rounded-xs', md: 'rounded-sm', lg: 'rounded-md', rounded: 'rounded-full' },
-    },
-    defaultVariants: { state: 'default', size: 'md', radius: 'none' },
-  }
-)
-
-/** a month or a year in their grids: three across, as tall as a day, centred in the space the days leave */
-const pick = cva([...CELL, 'w-full aria-[current=date]:font-semibold'], {
-  variants: {
-    state: FILL,
-    size: { sm: 'h-7 text-sm', md: 'h-8 text-sm', lg: 'h-9 text-base' },
-    radius: { none: 'rounded-none', sm: 'rounded-xs', md: 'rounded-sm', lg: 'rounded-md', rounded: 'rounded-full' },
-  },
-  defaultVariants: { state: 'default', size: 'md', radius: 'none' },
-})
-
-/** one time in the list: a row as tall as a day, filled like one when picked */
+/**
+ * One time in the list.
+ * A row as tall as a day, filled like one when picked.
+ */
 const slot = cva([...CELL, 'w-full shrink-0 px-2'], {
   variants: {
     state: FILL,
@@ -1461,8 +1163,159 @@ const slot = cva([...CELL, 'w-full shrink-0 px-2'], {
   defaultVariants: { state: 'default', size: 'md', radius: 'none' },
 })
 
-/** inner corners: a step tighter than the field's, so they nest */
-const corner = cva('', {
-  variants: { radius: { none: 'rounded-none', sm: 'rounded-xs', md: 'rounded-sm', lg: 'rounded-md', rounded: 'rounded-full' } },
-  defaultVariants: { radius: 'none' },
-})
+/** #endregion */
+
+/** #region Helpers */
+
+/**
+ * Finds the time now, where the person is.
+ *
+ * @returns The time, as `14:30`.
+ */
+const nowTime = () => {
+  const n = new Date()
+  return `${pad(n.getHours())}:${pad(n.getMinutes())}`
+}
+
+/**
+ * Lists the day's times: 00:00, 00:30, 01:00…
+ *
+ * @param step The minutes between them.
+ * @returns The times, from midnight on.
+ */
+const timesEvery = (step: number) => {
+  const every = clamp(Math.round(step), 1, 720)
+  return Array.from({ length: Math.ceil(1440 / every) }, (_, i) => `${pad(Math.floor((i * every) / 60))}:${pad((i * every) % 60)}`)
+}
+
+/**
+ * Counts a time's minutes since midnight.
+ *
+ * @param t The time, as `14:30`.
+ * @returns The minutes.
+ */
+const minutesOf = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5))
+
+/**
+ * Finds the time in the list closest to another.
+ * A typed 14:37 opens the list at 14:30.
+ *
+ * @param slots The list's times.
+ * @param t The time to look for.
+ * @returns The closest time in the list.
+ */
+const nearest = (slots: string[], t: string) => slots.reduce((best, s) => (Math.abs(minutesOf(s) - minutesOf(t)) < Math.abs(minutesOf(best) - minutesOf(t)) ? s : best), slots[0])
+
+/**
+ * Prepares the locale's formats for the fields, their typed patterns, and readers for them.
+ *
+ * @param locale A BCP 47 locale.
+ * @returns The patterns, the formatters, and the readers `parse` and `parseTime`, which give `undefined` for text they can't read.
+ */
+function formats(locale: string) {
+  const at = (options: Intl.DateTimeFormatOptions) => {
+    const f = new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' })
+    return (iso: string) => plain(f.format(toDate(iso)))
+  }
+  const numeric = new Intl.DateTimeFormat(locale, { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'UTC', numberingSystem: 'latn' })
+  const parts = numeric.formatToParts(new Date(Date.UTC(2026, 11, 31)))
+  const order = parts.filter((p) => p.type === 'year' || p.type === 'month' || p.type === 'day').map((p) => p.type)
+  const pattern = parts
+    .map((p) =>
+      p.type === 'year' ? 'YYYY'
+      : p.type === 'month' ? 'MM'
+      : p.type === 'day' ? 'DD'
+      : p.value
+    )
+    .join('')
+
+  // three numbers in the locale's order (any separators), or an ISO date; a two-digit year is 20xx
+  const parse = (text: string) => {
+    const t = text.trim()
+    const iso = /^\d{4}-\d{1,2}-\d{1,2}$/.test(t)
+    const nums = t.match(/\d+/g)
+    if (!nums || nums.length !== 3) return undefined
+    const get = (k: string) => nums[(iso ? ['year', 'month', 'day'] : order).indexOf(k)]
+    const ys = get('year')
+    if (ys.length !== 4 && ys.length !== 2) return undefined
+    const y = ys.length === 2 ? 2000 + Number(ys) : Number(ys)
+    const m = Number(get('month'))
+    const d = Number(get('day'))
+    if (y < 1000 || m < 1 || m > 12 || d < 1 || d > new Date(Date.UTC(y, m, 0)).getUTCDate()) return undefined
+    return `${y}-${pad(m)}-${pad(d)}`
+  }
+
+  // times: the locale's clock (12 or 24 hours) and its words for AM and PM
+  const clock = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC', numberingSystem: 'latn' })
+  const h12 = (clock.resolvedOptions().hourCycle ?? 'h23').startsWith('h1')
+  const moment = (h: number, m: number) => new Date(Date.UTC(2000, 0, 1, h, m))
+  const period = (h: number) => plain(clock.formatToParts(moment(h, 0)).find((p) => p.type === 'dayPeriod')?.value ?? '')
+  const squash = (s: string) => s.toLowerCase().replace(/[\s.]/g, '')
+  const am = ['a', 'am', squash(period(1))].filter(Boolean)
+  const pm = ['p', 'pm', squash(period(13))].filter(Boolean)
+  const timePattern = clock
+    .formatToParts(moment(13, 5))
+    .map((p) =>
+      p.type === 'hour' ?
+        h12 ? 'hh'
+        : 'HH'
+      : p.type === 'minute' ? 'mm'
+      : p.type === 'dayPeriod' ? period(1)
+      : plain(p.value)
+    )
+    .join('')
+
+  // 14:30, 14.30, 14h30, 1430, 2:30 pm, 2pm: any clock, whatever the locale's
+  const parseTime = (text: string) => {
+    const m = /^(\d{1,2})(?:[:.h]?(\d{2}))?\s*(.*)$/.exec(text.trim().toLowerCase())
+    if (!m) return undefined
+    let h = Number(m[1])
+    const minutes = m[2] ? Number(m[2]) : 0
+    const suffix = squash(m[3])
+    const isAm = am.includes(suffix)
+    const isPm = pm.includes(suffix)
+    if (suffix && !isAm && !isPm) return undefined
+    if (suffix) {
+      if (h < 1 || h > 12) return undefined
+      h = (h % 12) + (isPm ? 12 : 0)
+    } else if (h > 23) return undefined
+    if (minutes > 59) return undefined
+    return `${pad(h)}:${pad(minutes)}`
+  }
+
+  return {
+    pattern,
+    parse,
+    timePattern,
+    parseTime,
+    short: (iso: string) => plain(numeric.format(toDate(iso))),
+    time: (t: string) => plain(clock.format(moment(Number(t.slice(0, 2)), Number(t.slice(3, 5))))),
+    long: at({ dateStyle: 'long' }),
+  }
+}
+
+/**
+ * The button's icon, for a date.
+ *
+ * @returns The icon.
+ */
+const CalendarIcon = () => (
+  <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
+    <rect x='2.25' y='3.25' width='11.5' height='10.5' rx='1.5' />
+    <path d='M2.25 6.75h11.5M5.25 1.75v3M10.75 1.75v3' />
+  </svg>
+)
+
+/**
+ * The button's icon, for a time.
+ *
+ * @returns The icon.
+ */
+const ClockIcon = () => (
+  <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
+    <circle cx='8' cy='8' r='6' />
+    <path d='M8 4.75V8l2 1.5' />
+  </svg>
+)
+
+/** #endregion */

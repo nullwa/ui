@@ -3,12 +3,14 @@
 import { type ComponentProps, type FC, type KeyboardEvent, type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
+/** #region Component */
+
 /**
  * // core/ui/calendar.tsx
  * Figma source: → Calendar;
  *
  * A calendar on the page, without a field: for booking a stay, choosing delivery days, or showing which days have events.
- * For a date typed in a form field, use DatePicker; this is its calendar, on its own.
+ * For a date typed in a form field, use `DatePicker`, which opens this calendar under the field.
  *
  * `mode` sets what it picks: one day (`single`), an interval (`range`), or any number of days (`multiple`).
  * Values are ISO dates ('2026-12-31'), so they pass from a server component and send as is with a form (`name`).
@@ -17,6 +19,9 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  *
  * It follows the ARIA grid pattern: the arrow keys move a day or a week, Page Up and Page Down a month (with Shift, a year),
  * Home and End the week, Enter and Space pick.
+ *
+ * @param props The mode, its value, the days that can be picked, and the look.
+ * @returns The calendar.
  */
 const Calendar: FC<Props> = (props) => {
   const {
@@ -33,6 +38,7 @@ const Calendar: FC<Props> = (props) => {
     maxSelected,
     months: count,
     defaultMonth,
+    defaultFocused,
     onMonthChange,
     locale = 'en-US',
     labels: labelsProp,
@@ -44,6 +50,7 @@ const Calendar: FC<Props> = (props) => {
     radius,
     disabled = false,
     readOnly = false,
+    status = true,
     className,
     children,
     ...rest
@@ -101,20 +108,21 @@ const Calendar: FC<Props> = (props) => {
     !(full && !list.includes(iso))
 
   // ─── what's shown, and where the keyboard is ─────────────────────────────────
-  const [view, setView] = useState(() => monthOf(clampISO(picked[0] ?? defaultMonth ?? todayISO(), minDate, maxDate)))
-  // the day Tab lands on: the first picked, else the 1st of the month until the browser says what today is
-  const [focused, setFocused] = useState(() => clampISO(picked[0] ?? view, minDate, maxDate))
+  const [view, setView] = useState(() => monthOf(clampISO(defaultFocused ?? picked[0] ?? defaultMonth ?? todayISO(), minDate, maxDate)))
+  // the day Tab lands on: `defaultFocused`, the first picked, else the 1st of the month until the browser says what today is
+  const [focused, setFocused] = useState(() => clampISO(defaultFocused ?? picked[0] ?? view, minDate, maxDate))
   const [today, setToday] = useState('')
   // today comes from the browser after it mounts, so the server's day (another time zone) never shows
   useEffect(() => {
     const now = todayISO()
     setToday(now)
-    if (!picked.length && monthOf(now) === view && dayOk(now)) setFocused(now)
+    if (!defaultFocused && !picked.length && monthOf(now) === view && dayOk(now)) setFocused(now)
     // once, on mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const [direction, setDirection] = useState(0)
-  const [hovered, setHovered] = useState<string | null>(null)
+  // the day a range's band reaches while its end is being picked
+  const [hovered, setHovered] = useState<string | null>(() => (range?.start && !range.end && defaultFocused ? defaultFocused : null))
   // the days, a year's months, or twelve years
   const [level, setLevel] = useState<'days' | 'months' | 'years'>('days')
   const [panelYear, setPanelYear] = useState(0)
@@ -478,7 +486,7 @@ const Calendar: FC<Props> = (props) => {
       </div>
 
       {/* a range says what the next pick does, where the eyes are (and reads it out) */}
-      {mode === 'range' && !readOnly && !children && (
+      {mode === 'range' && status && !readOnly && !children && (
         <p aria-live='polite' className={tm('mt-2 border-t border-border pt-2 text-foreground-muted', part.status)}>
           {range!.start && !range!.end ? t.pickEnd : t.pickStart}
         </p>
@@ -494,113 +502,298 @@ Calendar.displayName = 'Calendar'
 
 export { Calendar }
 
-// types
-/** a range's two ends, as ISO dates; either is `null` until it's picked */
-export type DateRange = { start: string | null; end: string | null }
+/** #endregion */
+
+/** #region Types */
+
+/**
+ * A range's two ends, as ISO dates.
+ * Either is `null` until it's picked.
+ */
+export type DateRange = {
+  /**
+   * The first day.
+   */
+  start: string | null
+  /**
+   * The last day.
+   */
+  end: string | null
+}
+
+/**
+ * What the calendar holds, in any mode.
+ * One day (or `null`), a range, or a list of days.
+ */
 type Value = string | null | DateRange | string[]
 
+/**
+ * The props every mode takes.
+ */
 type Common = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> &
   VariantProps<typeof frame> &
   Pick<VariantProps<typeof day>, 'state'> & {
-    /** the earliest and latest days that can be picked, as ISO dates */
+    /**
+     * The earliest day that can be picked, as an ISO date.
+     */
     min?: string
+    /**
+     * The latest day that can be picked, as an ISO date.
+     */
     max?: string
-    /** days that can't be picked, such as holidays or booked nights; a range can't run over one */
+    /**
+     * Days that can't be picked, such as holidays or booked nights.
+     * A range can't run over one.
+     */
     disabledDates?: string[]
-    /** weekdays that can't be picked: 0 is Sunday, 6 Saturday */
+    /**
+     * Weekdays that can't be picked.
+     * `0` is Sunday, `6` Saturday.
+     */
     disabledWeekdays?: number[]
-    /** days with a dot, such as days with events */
+    /**
+     * Days with a dot, such as days with events.
+     */
     marked?: string[]
-    /** what a marked day adds to its name for screen readers: "December 31, 2026, has events" */
+    /**
+     * What a marked day adds to its name for screen readers.
+     * With `has events`: "December 31, 2026, has events".
+     */
     markedLabel?: string
-    /** months side by side: 1, or 2 for a range */
+    /**
+     * Months side by side.
+     * `1` by default, or `2` for a range.
+     */
     months?: number
-    /** the first month shown when nothing is picked; today's month by default */
+    /**
+     * The first month shown when nothing is picked.
+     * Today's month by default.
+     */
     defaultMonth?: string
-    /** called with the first month shown ('2026-12-01') when it changes */
+    /**
+     * The day the keyboard starts on, whose month shows first.
+     * The first picked day by default, else today. While a range's end is being picked, the band starts out reaching it.
+     */
+    defaultFocused?: string
+    /**
+     * Called with the first month shown (`2026-12-01`) when it changes.
+     */
     onMonthChange?: (month: string) => void
-    /** a BCP 47 locale for the calendar's words and its first weekday */
+    /**
+     * A BCP 47 locale for the calendar's words and its first weekday.
+     */
     locale?: string
-    /** the words read out by screen readers; pass the ones to change, such as a translation */
+    /**
+     * The words it shows and reads out.
+     * Pass the ones to change, such as a translation.
+     */
     labels?: Partial<typeof LABELS>
-    /** the first day of the week, 0 for Sunday; the locale's by default */
+    /**
+     * The first day of the week, `0` for Sunday.
+     * The locale's by default.
+     */
     weekStartsOn?: number
-    /** sends the picked days with a form, as ISO dates */
+    /**
+     * Sends the picked days with a form, as ISO dates.
+     */
     name?: string
+    /**
+     * Dims the calendar, and nothing in it can be clicked.
+     */
     disabled?: boolean
-    /** shows the picked days, but they can't be changed; the months can still be browsed */
+    /**
+     * Shows the picked days, but they can't be changed.
+     * The months can still be browsed.
+     */
     readOnly?: boolean
-    /** a footer under the days, such as a summary of what's picked */
+    /**
+     * Whether a range has a line under its days that says what the next pick does.
+     * `true` by default; `false` leaves it out, for a panel with a line of its own.
+     */
+    status?: boolean
+    /**
+     * A footer under the days, such as a summary of what's picked.
+     */
     children?: ReactNode
   }
 
+/**
+ * The calendar's props: the common ones, and the value in its mode's shape.
+ */
 type Props = Common &
   (
     | {
-        /** one day */
+        /**
+         * One day.
+         */
         mode?: 'single'
+        /**
+         * The picked day, controlled, or `null` for none.
+         */
         value?: string | null
+        /**
+         * The day picked at first, uncontrolled.
+         */
         defaultValue?: string | null
+        /**
+         * Called with the new day, or `null` when the picked day is clicked again.
+         */
         onValueChange?: (value: string | null) => void
+        /**
+         * For `multiple` only.
+         */
         maxSelected?: never
       }
     | {
-        /** an interval: the start, then the end */
+        /**
+         * An interval: the start, then the end.
+         */
         mode: 'range'
+        /**
+         * The interval, controlled.
+         */
         value?: DateRange
+        /**
+         * The interval picked at first, uncontrolled.
+         */
         defaultValue?: DateRange
+        /**
+         * Called on every pick.
+         * After the start, `end` is `null` until it's picked too.
+         */
         onValueChange?: (value: DateRange) => void
+        /**
+         * For `multiple` only.
+         */
         maxSelected?: never
       }
     | {
-        /** any number of days, each picked or cleared on its own */
+        /**
+         * Any number of days, each picked or cleared on its own.
+         */
         mode: 'multiple'
+        /**
+         * The picked days, controlled.
+         */
         value?: string[]
+        /**
+         * The days picked at first, uncontrolled.
+         */
         defaultValue?: string[]
+        /**
+         * Called with every picked day, in order.
+         */
         onValueChange?: (value: string[]) => void
-        /** at most this many days; once reached, only the picked ones can be clicked */
+        /**
+         * At most this many days.
+         * Once reached, only the picked ones can be clicked.
+         */
         maxSelected?: number
       }
   )
 
-// consts
-/** the words it shows and reads out, in English; pass `labels` to translate them */
+/** #endregion */
+
+/** #region Constants */
+
+/**
+ * The words it shows and reads out, in English.
+ * Pass `labels` to translate them.
+ */
 const LABELS = {
+  /**
+   * The calendar's name, without an `aria-label`.
+   */
   calendar: 'Calendar',
+  /**
+   * A range calendar's name, without an `aria-label`.
+   */
   chooseDates: 'Choose dates',
-  /** what the next pick in a range does, shown under the days */
+  /**
+   * Shown under a range's days while the next pick is its start.
+   */
   pickStart: 'Pick the start date',
+  /**
+   * Shown under a range's days while the next pick is its end.
+   */
   pickEnd: 'Pick the end date',
+  /**
+   * The arrow before the first month.
+   */
   previousMonth: 'Previous month',
+  /**
+   * The arrow after the last month.
+   */
   nextMonth: 'Next month',
+  /**
+   * The arrow before a year's months.
+   */
   previousYear: 'Previous year',
+  /**
+   * The arrow after a year's months.
+   */
   nextYear: 'Next year',
+  /**
+   * The arrow before a page of twelve years.
+   */
   previousYears: 'Previous years',
+  /**
+   * The arrow after a page of twelve years.
+   */
   nextYears: 'Next years',
-  /** the month title button: "Choose month and year, March 2026" */
+  /**
+   * Names the month title button: "Choose month and year, March 2026".
+   *
+   * @param title The month and its year, in the locale's words.
+   * @returns The button's name.
+   */
   chooseMonth: (title: string) => `Choose month and year, ${title}`,
-  /** the year title button: "Choose year, 2026" */
+  /**
+   * Names the year title button: "Choose year, 2026".
+   *
+   * @param year The year shown.
+   * @returns The button's name.
+   */
   chooseYear: (year: number) => `Choose year, ${year}`,
 }
+
+/**
+ * The classes of the calendar's parts, by size.
+ */
 const PARTS = {
   sm: { nav: 'size-7 [&_svg]:size-3.5', navHeight: 'h-7', title: 'text-sm', weekday: 'h-6 text-xs', status: 'text-xs' },
   md: { nav: 'size-8 [&_svg]:size-4', navHeight: 'h-8', title: 'text-base', weekday: 'h-7 text-sm', status: 'text-sm' },
   lg: { nav: 'size-9 [&_svg]:size-4.5', navHeight: 'h-9', title: 'text-base', weekday: 'h-8 text-sm', status: 'text-sm' },
 }
 
-/** the month arrows and the title buttons: Button's ghost hover, press and focus ring */
-const GHOST = [
+/**
+ * Button's ghost hover, press and focus ring, for the small buttons.
+ * Used by the month arrows and the titles, and by the buttons of `DatePicker`.
+ */
+export const GHOST = [
   'cursor-pointer text-foreground-muted',
   'transition-[color,background-color,scale] duration-120 hover:bg-eclipse/10 hover:text-foreground-primary hover:duration-150 active:duration-90 dark:hover:bg-snow/10',
   'motion-safe:active:scale-95 motion-reduce:active:brightness-90',
   'focus-visible:text-foreground-primary focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-current',
   'disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:active:scale-100',
 ].join(' ')
+
+/**
+ * The arrows beside a title.
+ */
 const NAV = tm('flex shrink-0 items-center justify-center', GHOST)
+
+/**
+ * The month title, and the year above the months.
+ * A quiet button that opens the next level up.
+ */
 const TITLE_BUTTON = tm('inline-flex items-center gap-1 px-2 font-medium', GHOST, 'text-foreground-primary')
 
-/** a picked day, filled in the state colour; a range's days between, tinted */
-const FILL = {
+/**
+ * The picked cells' fill, by state.
+ * A picked day (or a time, in `DatePicker`) is filled in the state colour; a range's days between are tinted.
+ */
+export const FILL = {
   default: 'data-selected:bg-eclipse data-selected:text-snow data-in-range:bg-eclipse/8 dark:data-selected:bg-snow dark:data-selected:text-eclipse dark:data-in-range:bg-snow/12',
   brand: 'data-selected:bg-brand data-selected:text-brand-foreground data-in-range:bg-brand-alt data-in-range:text-brand-alt-foreground',
   error: 'data-selected:bg-error data-selected:text-error-foreground data-in-range:bg-error-alt data-in-range:text-error-alt-foreground',
@@ -608,100 +801,24 @@ const FILL = {
   warning: 'data-selected:bg-warning data-selected:text-warning-foreground data-in-range:bg-warning-alt data-in-range:text-warning-alt-foreground',
   info: 'data-selected:bg-info data-selected:text-info-foreground data-in-range:bg-info-alt data-in-range:text-info-alt-foreground',
 }
-const CELL = [
+
+/**
+ * What every cell shares: a day, a month, a year, and a time in `DatePicker`.
+ */
+export const CELL = [
   'relative flex items-center justify-center text-foreground-primary tabular-nums select-none outline-none cursor-pointer',
   'transition-[background-color,color,scale] duration-120 not-data-selected:not-data-in-range:hover:bg-surface-secondary hover:duration-150 motion-safe:active:scale-95',
   'focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-eclipse dark:focus-visible:outline-snow',
   'aria-disabled:cursor-not-allowed aria-disabled:opacity-35 aria-disabled:hover:bg-transparent aria-disabled:active:scale-100',
 ]
 
-// functions
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
-const pad = (n: number) => String(n).padStart(2, '0')
-/** plain spaces: the server's and the browser's Intl can put different ones in dates, so the page would hydrate with other text */
-const plain = (s: string) => s.replace(/[   ]/g, ' ')
-const emptyOf = (mode: string): Value =>
-  mode === 'range' ? { start: null, end: null }
-  : mode === 'multiple' ? []
-  : null
+/** #endregion */
 
-/** dates are worked out in UTC, so no time zone or daylight-saving change can shift a day */
-const toDate = (iso: string) => {
-  const [y, m, d] = iso.split('-').map(Number)
-  return new Date(Date.UTC(y, m - 1, d))
-}
-const toISO = (date: Date) => date.toISOString().slice(0, 10)
-const weekday = (iso: string) => toDate(iso).getUTCDay()
-const addDays = (iso: string, n: number) => {
-  const d = toDate(iso)
-  d.setUTCDate(d.getUTCDate() + n)
-  return toISO(d)
-}
-/** keeps the day where it can: Jan 31 + 1 month is Feb 28 */
-const addMonths = (iso: string, n: number) => {
-  const d = toDate(iso)
-  const dayOfMonth = d.getUTCDate()
-  d.setUTCDate(1)
-  d.setUTCMonth(d.getUTCMonth() + n)
-  const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate()
-  d.setUTCDate(Math.min(dayOfMonth, last))
-  return toISO(d)
-}
-/** today, where the person is */
-const todayISO = () => {
-  const n = new Date()
-  return toISO(new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())))
-}
-const monthOf = (iso: string) => `${iso.slice(0, 7)}-01`
-const yearOf = (iso: string) => Number(iso.slice(0, 4))
-/** the first year of the page of twelve that holds `y`: 2016–2027, 2028–2039… */
-const pageOf = (y: number) => Math.floor(y / 12) * 12
-/** six weeks from the first column on or before the 1st, so the calendar's height never jumps */
-const weeksOf = (month: string, firstDay: number) => {
-  const from = addDays(month, -((weekday(month) - firstDay + 7) % 7))
-  return Array.from({ length: 6 }, (_, w) => Array.from({ length: 7 }, (_, d) => addDays(from, w * 7 + d)))
-}
-const clampISO = (iso: string, min?: string, max?: string) =>
-  min && iso < min ? min
-  : max && iso > max ? max
-  : iso
+/** #region Styles */
 
-/** the locale's words for the calendar */
-function formats(locale: string) {
-  const at = (options: Intl.DateTimeFormatOptions) => {
-    const f = new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' })
-    return (iso: string) => plain(f.format(toDate(iso)))
-  }
-  const years = new Intl.DateTimeFormat(locale, { year: 'numeric', timeZone: 'UTC' })
-  return {
-    full: at({ weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
-    title: at({ month: 'long', year: 'numeric' }),
-    monthShort: at({ month: 'short' }),
-    year: (y: number) => plain(years.format(new Date(Date.UTC(y, 6, 1)))),
-    weekdayShort: at({ weekday: 'short' }),
-    weekdayLong: at({ weekday: 'long' }),
-    weekStart: firstDayOf(locale),
-  }
-}
-
-/** the locale's first day of the week, where the browser knows it; else Sunday */
-function firstDayOf(locale: string) {
-  try {
-    const l = new Intl.Locale(locale) as Intl.Locale & { getWeekInfo?: () => { firstDay: number }; weekInfo?: { firstDay: number } }
-    const info = l.getWeekInfo?.() ?? l.weekInfo
-    if (info) return clamp(info.firstDay, 0, 7) % 7
-  } catch {}
-  return 0
-}
-
-const ChevronIcon = ({ flip }: { flip?: boolean }) => (
-  <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true' className={tm(flip && 'rotate-180', 'rtl:-scale-x-100')}>
-    <path d='m6 4 4 4-4 4' />
-  </svg>
-)
-
-// styles
-/** the calendar's frame: a card, or nothing around the days */
+/**
+ * The calendar's frame: a card, or nothing around the days.
+ */
 const frame = cva('inline-flex flex-col text-foreground-primary data-disabled:opacity-60', {
   variants: {
     variant: {
@@ -720,7 +837,10 @@ const frame = cva('inline-flex flex-col text-foreground-primary data-disabled:op
   defaultVariants: { variant: 'card', size: 'md', radius: 'none' },
 })
 
-/** one day: ghost until hovered; the picked day (a range's two ends) is filled, the days between tinted; today has a dot under it, a marked day one above */
+/**
+ * One day, ghost until hovered.
+ * The picked day (a range's two ends) is filled, and the days between tinted. Today has a dot under it, a marked day one above.
+ */
 const day = cva(
   [
     ...CELL,
@@ -739,7 +859,10 @@ const day = cva(
   }
 )
 
-/** a month or a year in their grids: three across, as tall as a day */
+/**
+ * A month or a year in their grids.
+ * Three across, as tall as a day.
+ */
 const pick = cva([...CELL, 'w-full aria-[current=date]:font-semibold'], {
   variants: {
     state: FILL,
@@ -749,8 +872,224 @@ const pick = cva([...CELL, 'w-full aria-[current=date]:font-semibold'], {
   defaultVariants: { state: 'default', size: 'md', radius: 'none' },
 })
 
-/** inner corners: a step tighter than the frame's, so they nest */
-const corner = cva('', {
+/**
+ * Inner corners, a step tighter than the frame's, so they nest.
+ */
+export const corner = cva('', {
   variants: { radius: { none: 'rounded-none', sm: 'rounded-xs', md: 'rounded-sm', lg: 'rounded-md', rounded: 'rounded-full' } },
   defaultVariants: { radius: 'none' },
 })
+
+/** #endregion */
+
+/** #region Helpers */
+
+/**
+ * Keeps a number between two others.
+ *
+ * @param v The number.
+ * @param lo The lowest it can be.
+ * @param hi The highest it can be.
+ * @returns The number, or the limit it went past.
+ */
+export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+
+/**
+ * Writes a number with at least two digits.
+ *
+ * @param n The number.
+ * @returns The digits: `7` gives `07`.
+ */
+export const pad = (n: number) => String(n).padStart(2, '0')
+
+/**
+ * Swaps the special spaces in a formatted date or time for plain ones.
+ * The server's and the browser's `Intl` can put different ones in, such as before PM, so the page would hydrate with other text.
+ *
+ * @param s The formatted text.
+ * @returns The same text, with plain spaces.
+ */
+export const plain = (s: string) => s.replace(/[\u00a0\u202f\u2009]/g, ' ')
+
+/**
+ * Gives a mode's value when nothing is picked.
+ *
+ * @param mode The calendar's mode.
+ * @returns `null`, a range with no ends, or an empty list.
+ */
+const emptyOf = (mode: string): Value =>
+  mode === 'range' ? { start: null, end: null }
+  : mode === 'multiple' ? []
+  : null
+
+/**
+ * Turns an ISO date into a `Date`.
+ * Dates are worked out in UTC, so no time zone or daylight-saving change can shift a day.
+ *
+ * @param iso The ISO date.
+ * @returns Midnight of that day, in UTC.
+ */
+export const toDate = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d))
+}
+
+/**
+ * Turns a `Date` into an ISO date.
+ *
+ * @param date The date, read in UTC.
+ * @returns The ISO date.
+ */
+const toISO = (date: Date) => date.toISOString().slice(0, 10)
+
+/**
+ * Finds a date's day of the week.
+ *
+ * @param iso The ISO date.
+ * @returns `0` for Sunday to `6` for Saturday.
+ */
+const weekday = (iso: string) => toDate(iso).getUTCDay()
+
+/**
+ * Moves a date by a number of days.
+ *
+ * @param iso The ISO date.
+ * @param n The days to add; negative goes back.
+ * @returns The new ISO date.
+ */
+const addDays = (iso: string, n: number) => {
+  const d = toDate(iso)
+  d.setUTCDate(d.getUTCDate() + n)
+  return toISO(d)
+}
+
+/**
+ * Moves a date by a number of months.
+ * It keeps the day where it can: Jan 31 + 1 month is Feb 28.
+ *
+ * @param iso The ISO date.
+ * @param n The months to add; negative goes back.
+ * @returns The new ISO date.
+ */
+const addMonths = (iso: string, n: number) => {
+  const d = toDate(iso)
+  const dayOfMonth = d.getUTCDate()
+  d.setUTCDate(1)
+  d.setUTCMonth(d.getUTCMonth() + n)
+  const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate()
+  d.setUTCDate(Math.min(dayOfMonth, last))
+  return toISO(d)
+}
+
+/**
+ * Finds today's date, where the person is.
+ *
+ * @returns Today, as an ISO date.
+ */
+export const todayISO = () => {
+  const n = new Date()
+  return toISO(new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())))
+}
+
+/**
+ * Finds the month a date is in.
+ *
+ * @param iso The ISO date.
+ * @returns The month's first day, as an ISO date.
+ */
+const monthOf = (iso: string) => `${iso.slice(0, 7)}-01`
+
+/**
+ * Finds the year a date is in.
+ *
+ * @param iso The ISO date.
+ * @returns The year.
+ */
+const yearOf = (iso: string) => Number(iso.slice(0, 4))
+
+/**
+ * Finds the page of twelve years that holds a year: 2016–2027, 2028–2039…
+ *
+ * @param y The year.
+ * @returns The page's first year.
+ */
+const pageOf = (y: number) => Math.floor(y / 12) * 12
+
+/**
+ * Lays out a month's weeks, from the first column on or before the 1st.
+ * There are always six, so the calendar's height never jumps.
+ *
+ * @param month The month's first day, as an ISO date.
+ * @param firstDay The first column's weekday, `0` for Sunday.
+ * @returns Six weeks of seven ISO dates.
+ */
+const weeksOf = (month: string, firstDay: number) => {
+  const from = addDays(month, -((weekday(month) - firstDay + 7) % 7))
+  return Array.from({ length: 6 }, (_, w) => Array.from({ length: 7 }, (_, d) => addDays(from, w * 7 + d)))
+}
+
+/**
+ * Keeps a date between two limits.
+ *
+ * @param iso The ISO date.
+ * @param min The earliest it can be, if there's a limit.
+ * @param max The latest it can be, if there's a limit.
+ * @returns The date, or the limit it went past.
+ */
+export const clampISO = (iso: string, min?: string, max?: string) =>
+  min && iso < min ? min
+  : max && iso > max ? max
+  : iso
+
+/**
+ * Prepares the locale's words for the calendar.
+ *
+ * @param locale A BCP 47 locale.
+ * @returns A formatter for each text the calendar shows or reads out, and `weekStart`, the locale's first weekday.
+ */
+function formats(locale: string) {
+  const at = (options: Intl.DateTimeFormatOptions) => {
+    const f = new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' })
+    return (iso: string) => plain(f.format(toDate(iso)))
+  }
+  const years = new Intl.DateTimeFormat(locale, { year: 'numeric', timeZone: 'UTC' })
+  return {
+    full: at({ weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
+    title: at({ month: 'long', year: 'numeric' }),
+    monthShort: at({ month: 'short' }),
+    year: (y: number) => plain(years.format(new Date(Date.UTC(y, 6, 1)))),
+    weekdayShort: at({ weekday: 'short' }),
+    weekdayLong: at({ weekday: 'long' }),
+    weekStart: firstDayOf(locale),
+  }
+}
+
+/**
+ * Finds the locale's first day of the week, where the browser knows it.
+ *
+ * @param locale A BCP 47 locale.
+ * @returns `0` for Sunday to `6` for Saturday; Sunday when the browser can't tell.
+ */
+function firstDayOf(locale: string) {
+  try {
+    const l = new Intl.Locale(locale) as Intl.Locale & { getWeekInfo?: () => { firstDay: number }; weekInfo?: { firstDay: number } }
+    const info = l.getWeekInfo?.() ?? l.weekInfo
+    if (info) return info.firstDay % 7
+  } catch {}
+  return 0
+}
+
+/**
+ * The arrow of the month buttons and the titles.
+ * It points forward, and mirrors on a right-to-left page.
+ *
+ * @param props `flip` points it back.
+ * @returns The icon.
+ */
+const ChevronIcon = ({ flip }: { flip?: boolean }) => (
+  <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true' className={tm(flip && 'rotate-180', 'rtl:-scale-x-100')}>
+    <path d='m6 4 4 4-4 4' />
+  </svg>
+)
+
+/** #endregion */
