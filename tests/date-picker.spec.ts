@@ -75,6 +75,33 @@ test('date picker: days outside the limits cannot be picked', async ({ page }) =
   await expect(preview.getByRole('textbox')).toHaveValue('12/18/2026')
 })
 
+for (const key of ['Enter', 'Space'])
+  test(`date picker: ${key} presses the arrows and titles, and picks only on a day`, async ({ page }) => {
+    await openDocs(page, 'date-picker')
+    const preview = example(page, 'with-a-value')
+    const button = (name: string | RegExp) => preview.getByRole('button', { name })
+    await button(/^Change date/).click()
+    await button('Next month').press(key)
+    await expect(button('Choose month and year, January 2027')).toBeVisible()
+    await button('Previous month').press(key)
+    await button('Choose month and year, December 2026').press(key)
+    await expect(preview.locator('[data-cell][tabindex="0"]')).toBeFocused()
+    await button('Next year').press(key)
+    await button('Choose year, 2027').press(key)
+    await expect(button('2027')).toBeFocused()
+    await button('Next years').press(key)
+    await expect(button('2028')).toBeVisible()
+    // nothing was picked on the way
+    await expect(preview.getByRole('dialog')).toBeVisible()
+    await expect(preview.getByRole('textbox')).toHaveValue('12/31/2026')
+    // on the cells and the days, the key still picks
+    await button('2030').press(key)
+    await button('March 2030').press(key)
+    await dayIn(preview, '2030-03-15').press(key)
+    await expect(preview.getByRole('dialog')).toBeHidden()
+    await expect(preview.getByRole('textbox')).toHaveValue('03/15/2030')
+  })
+
 /** #endregion */
 
 /** #region Range */

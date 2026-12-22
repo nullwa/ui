@@ -188,6 +188,8 @@ const Calendar: FC<Props> = (props) => {
     if (e.key in steps) next = addDays(focused, steps[e.key])
     else if (e.key === 'PageUp' || e.key === 'PageDown') next = addMonths(focused, (e.key === 'PageUp' ? -1 : 1) * (e.shiftKey ? 12 : 1))
     else if (e.key === 'Enter' || e.key === ' ') {
+      // on the month arrows and the title, the key presses the button itself
+      if (!(e.target as Element).closest('[data-date]')) return
       e.preventDefault()
       return chooseDay(focused)
     } else return
@@ -240,6 +242,8 @@ const Calendar: FC<Props> = (props) => {
     const rtl = getComputedStyle(e.currentTarget).direction === 'rtl'
     const steps: Record<string, number> = { ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1, ArrowUp: -3, ArrowDown: 3 }
     if (e.key === 'Enter' || e.key === ' ') {
+      // on the arrows and the year's title, the key presses the button itself
+      if (!(e.target as Element).closest('[data-cell]')) return
       e.preventDefault()
       return level === 'months' ? chooseMonth(panelFocus) : chooseYear(panelFocus)
     }
