@@ -4,6 +4,7 @@ import { type ComponentProps, type FC, type FormEvent, type KeyboardEvent, type 
 import { FieldMessage, messageId } from '@/core/ui/field-message'
 import { Label } from '@/core/ui/label'
 import { Separator } from '@/core/ui/separator'
+import { EDGE, followAnchor, placeBeside, roomAround, windowSize } from '@/core/utils/position'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
 /** #region Component */
@@ -271,20 +272,14 @@ const Select: FC<Props> = (props) => {
     const anchor = field.current
     if (!el || !anchor) return
     const a = anchor.getBoundingClientRect()
-    const vw = window.innerWidth
-    const vh = window.innerHeight
-    const below = vh - a.bottom - GAP - EDGE
-    const above = a.top - GAP - EDGE
-    const natural = Math.min(el.scrollHeight, maxHeight)
-    const up = below < natural && above > below
-    const room = Math.max(120, Math.min(maxHeight, up ? above : below))
-    el.style.maxHeight = `${room}px`
+    const free = roomAround(a, GAP)
+    const up = free.bottom < Math.min(el.scrollHeight, maxHeight) && free.top > free.bottom
+    // a long list shrinks to the room there is, and scrolls
+    el.style.maxHeight = `${Math.max(120, Math.min(maxHeight, up ? free.top : free.bottom))}px`
     el.style.minWidth = `${Math.max(a.width, isMenu ? 180 : 0)}px`
-    const w = el.getBoundingClientRect().width
-    const h = Math.min(el.scrollHeight, room)
-    el.style.left = `${Math.round(clamp(isMenu && a.left + w > vw - EDGE ? a.right - w : a.left, EDGE, vw - w - EDGE))}px`
-    el.style.top = `${Math.round(up ? a.top - GAP - h : a.bottom + GAP)}px`
-    el.dataset.side = up ? 'top' : 'bottom'
+    // a menu wider than the room beside its button lines up with the button's other edge
+    const crosses = isMenu && a.left + el.getBoundingClientRect().width > windowSize().width - EDGE
+    el.dataset.side = placeBeside(el, a, { side: up ? 'top' : 'bottom', align: crosses ? 'end' : 'start', gap: GAP, flip: false, stay: false })
   }, [maxHeight, isMenu])
 
   useLayoutEffect(() => {
@@ -311,12 +306,10 @@ const Select: FC<Props> = (props) => {
       const t = e.target as Node
       if (!root.current?.contains(t) && !pop.current?.contains(t)) close(false)
     }
-    window.addEventListener('scroll', place, true)
-    window.addEventListener('resize', place)
+    const unfollow = followAnchor(place)
     document.addEventListener('pointerdown', onDown)
     return () => {
-      window.removeEventListener('scroll', place, true)
-      window.removeEventListener('resize', place)
+      unfollow()
       document.removeEventListener('pointerdown', onDown)
     }
   }, [open, place, close])
@@ -909,11 +902,6 @@ const LABELS = {
 const GAP = 4
 
 /**
- * The space kept free between the list and the window edge, in px.
- */
-const EDGE = 8
-
-/**
  * One pick of a multiple select, inside the field.
  */
 const CHIP = 'flex h-5 min-w-0 max-w-40 shrink-0 items-center gap-1 rounded-xs border border-border bg-surface-secondary px-1.5 text-sm text-foreground-primary'
@@ -1021,16 +1009,6 @@ const option = cva(
 /** #endregion */
 
 /** #region Helpers */
-
-/**
- * Keeps a number between two limits.
- *
- * @param v The number.
- * @param lo The lowest it can be.
- * @param hi The highest it can be.
- * @returns The number, or the limit it passed.
- */
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 
 /**
  * Puts one value, several or none into a list.

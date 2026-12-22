@@ -12,6 +12,8 @@ import { story } from "@/components/stories/label.story";
 import { Label } from "@/core/ui/label";
 ```
 
+The info icon's text is a [Tooltip](/base/tooltip), so copy `tooltip.tsx` and `core/utils/position.ts` (which Tooltip uses) along with `label.tsx`.
+
 ## Overview
 
 Input, Textarea, Select, Date picker, File upload, Slider and Radio group already use this component for their `label` prop, so you rarely add one to them yourself. Use Label for a field of your own, for a group of checkboxes or radios, or when the label needs something the `label` prop can't hold, such as a link at the end of its row.

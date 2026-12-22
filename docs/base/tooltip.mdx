@@ -12,6 +12,8 @@ import { story } from '@/components/stories/tooltip.story'
 import { Tooltip } from '@/core/ui/tooltip'
 ```
 
+The bubble is placed by a shared helper, so copy `core/utils/position.ts` along with `tooltip.tsx`.
+
 ## Overview
 
 A tooltip names or explains the element it wraps. It opens when a mouse rests on the element, or at once when the element gets keyboard focus, and closes when either leaves. Wrap any element or component: the tooltip listens for hover and focus itself, so the child needs no ref or extra props.

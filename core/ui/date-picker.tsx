@@ -4,6 +4,7 @@ import { type ChangeEvent, type ComponentProps, type FC, type FormEvent, type Ke
 import { Calendar, CELL, clamp, clampISO, corner, type DateRange, FILL, GHOST, pad, plain, toDate, todayISO } from '@/core/ui/calendar'
 import { FieldMessage, messageId } from '@/core/ui/field-message'
 import { Label } from '@/core/ui/label'
+import { followAnchor, placeBeside } from '@/core/utils/position'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
 /** #region Component */
@@ -402,14 +403,7 @@ const DatePicker: FC<Props> = (props) => {
     const el = pop.current
     const anchor = field.current
     if (!el || !anchor) return
-    const a = anchor.getBoundingClientRect()
-    const w = el.offsetWidth
-    const h = el.offsetHeight
-    const below = window.innerHeight - a.bottom - GAP - EDGE
-    const up = below < h && a.top - GAP - EDGE > below
-    el.style.left = `${Math.round(clamp(a.left, EDGE, window.innerWidth - w - EDGE))}px`
-    el.style.top = `${Math.round(up ? a.top - GAP - h : a.bottom + GAP)}px`
-    el.dataset.side = up ? 'top' : 'bottom'
+    el.dataset.side = placeBeside(el, anchor.getBoundingClientRect(), { gap: GAP, stay: false })
   }, [])
 
   useLayoutEffect(() => {
@@ -442,12 +436,10 @@ const DatePicker: FC<Props> = (props) => {
       const t = e.target as Node
       if (!root.current?.contains(t) && !pop.current?.contains(t)) close(false)
     }
-    window.addEventListener('scroll', place, true)
-    window.addEventListener('resize', place)
+    const unfollow = followAnchor(place)
     document.addEventListener('pointerdown', onDown)
     return () => {
-      window.removeEventListener('scroll', place, true)
-      window.removeEventListener('resize', place)
+      unfollow()
       document.removeEventListener('pointerdown', onDown)
     }
   }, [open, place, close])
@@ -1029,11 +1021,6 @@ const LABELS = {
  * The px between the field and the picker.
  */
 const GAP = 4
-
-/**
- * The px kept free between the picker and the window's edge.
- */
-const EDGE = 8
 
 /**
  * The classes of the picker's parts, by size.

@@ -1,7 +1,10 @@
 'use client'
 
 import { type ComponentProps, type FC, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { followAnchor, placeBeside } from '@/core/utils/position'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
+
+/** #region Component */
 
 /**
  * // core/ui/navigation-menu.tsx
@@ -17,6 +20,9 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * and resizes it to the new links, which come in from the side you moved toward while the old
  * ones leave the other way. The panel sits in the browser's top layer, so a header's
  * `overflow` can't clip it.
+ *
+ * @param props The items, the direction, how panels open, the look, and every attribute of `<nav>`.
+ * @returns The navigation, with its panel.
  */
 const NavigationMenu: FC<Props> = ({ items, orientation = 'horizontal', hover = true, size, radius, className, 'aria-label': ariaLabel = 'Main', ...rest }) => {
   const vertical = orientation === 'vertical'
@@ -55,7 +61,7 @@ const NavigationMenu: FC<Props> = ({ items, orientation = 'horizontal', hover = 
     if (refocus && current) nav.current?.querySelector<HTMLElement>(`[data-key="${current}"]`)?.focus()
   }, [])
 
-  /** ends a switch: stops its animations, hides the content that was leaving, clears the sizes it fixed */
+  // ends a switch: stops its animations, hides the content that was leaving, clears the sizes it fixed
   const settle = useCallback(() => {
     const vp = viewport.current
     if (!vp) return
@@ -152,14 +158,11 @@ const NavigationMenu: FC<Props> = ({ items, orientation = 'horizontal', hover = 
   useEffect(() => {
     if (!open) return
     const onDown = (e: globalThis.PointerEvent) => !nav.current?.contains(e.target as Node) && close(false)
-    const onMove = () => viewport.current && place(viewport.current, triggerOf(open), vertical)
     document.addEventListener('pointerdown', onDown, true)
-    window.addEventListener('scroll', onMove, true)
-    window.addEventListener('resize', onMove)
+    const unfollow = followAnchor(() => viewport.current && place(viewport.current, triggerOf(open), vertical))
     return () => {
       document.removeEventListener('pointerdown', onDown, true)
-      window.removeEventListener('scroll', onMove, true)
-      window.removeEventListener('resize', onMove)
+      unfollow()
     }
   }, [open, close])
 
@@ -353,128 +356,171 @@ const NavigationMenu: FC<Props> = ({ items, orientation = 'horizontal', hover = 
   )
 }
 NavigationMenu.displayName = 'NavigationMenu'
+
 export { NavigationMenu }
 
-// types
+/** #endregion */
+
+/** #region Types */
+
+/**
+ * A link in a panel.
+ */
 export type NavigationLink = {
-  /** a unique key; defaults to the position */
+  /**
+   * A unique key; defaults to the position.
+   */
   value?: string
+  /**
+   * The link's text.
+   */
   label: ReactNode
+  /**
+   * Where it goes.
+   */
   href: string
-  /** a muted line under the label */
+  /**
+   * A muted line under the label.
+   */
   description?: ReactNode
-  /** an icon in a small box before the label */
+  /**
+   * An icon in a small box before the label.
+   */
   prefix?: ReactNode
-  /** the page the person is on: `aria-current='page'` and a tint */
+  /**
+   * The page the person is on: `aria-current='page'` and a tint.
+   */
   current?: boolean
 }
 
+/**
+ * An item of the row: a link, or a button that opens a panel.
+ */
 export type NavigationItem = {
-  /** a unique key; defaults to the position */
+  /**
+   * A unique key; defaults to the position.
+   */
   value?: string
+  /**
+   * The text in the row.
+   */
   label: ReactNode
-  /** an icon before the label */
+  /**
+   * An icon before the label.
+   */
   prefix?: ReactNode
-  /** a link in the row; leave out when the item has `items` */
+  /**
+   * A link in the row; leave out when the item has `items`.
+   */
   href?: string
-  /** the page the person is on */
+  /**
+   * The page the person is on.
+   */
   current?: boolean
-  /** makes the item a button that opens a panel of these links */
+  /**
+   * Makes the item a button that opens a panel of these links.
+   */
   items?: NavigationLink[]
-  /** columns in the panel: 1 by default, 2 with more than three links */
+  /**
+   * Columns in the panel: 1 by default, 2 with more than three links.
+   */
   columns?: 1 | 2 | 3
-  /** a line at the foot of the panel, e.g. a link to everything */
+  /**
+   * A line at the foot of the panel, e.g. a link to everything.
+   */
   footer?: ReactNode
 }
 
+/**
+ * The navigation's props, and every attribute of `<nav>`.
+ */
 type Props = Omit<ComponentProps<'nav'>, 'children'> &
   VariantProps<typeof panelStyles> & {
-    /** the row: links, and buttons with panels */
+    /**
+     * The row: links, and buttons with panels.
+     */
     items: NavigationItem[]
-    /** a row for a header, or a column for a sidebar, whose panels open beside it */
+    /**
+     * A row for a header, or a column for a sidebar, whose panels open beside it.
+     */
     orientation?: 'horizontal' | 'vertical'
-    /** opens a panel when the pointer rests on its button; clicks open it either way */
+    /**
+     * Opens a panel when the pointer rests on its button; clicks open it either way.
+     */
     hover?: boolean
-    /** 12px text in `sm`, 14px in `md` and `lg` */
+    /**
+     * 12px text in `sm`, 14px in `md` and `lg`.
+     */
     size?: 'sm' | 'md' | 'lg'
   }
 
-// consts
-/** px between the button and its panel */
-const GAP = 6
-/** px kept free between a panel and the window edge */
-const EDGE = 8
-/** ms the pointer rests on a button before its panel opens */
-const OPEN_DELAY = 150
-/** ms after the pointer leaves before the panel closes, so it can cross the gap */
-const CLOSE_DELAY = 250
-/** ms for the panel to travel to the next button and take the new content's size */
-const SWITCH = 280
-/** ms for the old content to leave: it stays readable while the panel starts moving */
-const LEAVE = 100
-/** ms the new content waits, then it lands with the panel at SWITCH */
-const ENTER_DELAY = 60
-/** px the content slides while it comes in or goes out */
-const SHIFT = 12
+/** #endregion */
+
+/** #region Constants */
+
 /**
- * The switch curve, shared by the panel and the new content so they land together: it moves
- * at once (a switch answers the pointer, so no slow start) and settles softly.
+ * The px between the button and its panel.
+ */
+const GAP = 6
+
+/**
+ * How long the pointer rests on a button before its panel opens, in ms.
+ */
+const OPEN_DELAY = 150
+
+/**
+ * How long after the pointer leaves the panel closes, in ms, so it can cross the gap.
+ */
+const CLOSE_DELAY = 250
+
+/**
+ * How long the panel takes to travel to the next button and take the new content's size, in ms.
+ */
+const SWITCH = 280
+
+/**
+ * How long the old content takes to leave, in ms.
+ * It stays readable while the panel starts moving.
+ */
+const LEAVE = 100
+
+/**
+ * How long the new content waits, in ms.
+ * It then lands with the panel, at the end of `SWITCH`.
+ */
+const ENTER_DELAY = 60
+
+/**
+ * How far the content slides while it comes in or goes out, in px.
+ */
+const SHIFT = 12
+
+/**
+ * The switch curve.
+ * The panel and the new content share it so they land together: it moves at once (a switch answers the pointer, so no slow
+ * start) and settles softly.
  */
 const TRAVEL = 'cubic-bezier(.22,1,.36,1)'
-/** the old content accelerates away, as something leaving does */
-const EXIT = 'cubic-bezier(.4,0,1,1)'
-const COLUMNS = { 1: 'w-72 max-w-full grid-cols-1', 2: 'w-[34rem] max-w-full grid-cols-2', 3: 'w-[48rem] max-w-full grid-cols-3' }
-
-// functions
-const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), Math.max(min, max))
-
-const links = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLElement>('a[href]')]
 
 /**
- * A row: under its button, its start edge on the button's. A column: beside its button, its first
- * link level with the button, on the other side when there is no room. Always inside the window.
+ * The curve of the old content.
+ * It accelerates away, as something leaving does.
  */
-const place = (panel: HTMLElement, trigger: HTMLElement | null | undefined, vertical: boolean) => {
-  if (!trigger) return
-  const t = trigger.getBoundingClientRect()
-  const b = panel.getBoundingClientRect()
-  const vw = document.documentElement.clientWidth
-  const vh = document.documentElement.clientHeight
-  const rtl = getComputedStyle(trigger).direction === 'rtl'
-  let x: number
-  let y: number
-  if (vertical) {
-    const after = rtl ? t.left - b.width - GAP : t.right + GAP
-    const before = rtl ? t.right + GAP : t.left - b.width - GAP
-    const fits = rtl ? after >= EDGE : after + b.width <= vw - EDGE
-    x = fits ? after : before
-    const style = getComputedStyle(panel)
-    y = t.top - parseFloat(style.paddingTop) - parseFloat(style.borderTopWidth)
-  } else {
-    x = rtl ? t.right - b.width : t.left
-    y = t.bottom + GAP
-  }
-  panel.style.left = `${Math.round(clamp(x, EDGE, vw - b.width - EDGE))}px`
-  panel.style.top = `${Math.round(vertical ? clamp(y, EDGE, vh - b.height - EDGE) : y)}px`
-}
+const EXIT = 'cubic-bezier(.4,0,1,1)'
 
-/** points down in a row, turning up while open; points toward the panel in a column */
-const Chevron = ({ vertical }: { vertical: boolean }) => (
-  <svg
-    viewBox='0 0 16 16'
-    fill='none'
-    stroke='currentColor'
-    strokeWidth='1.5'
-    strokeLinecap='round'
-    strokeLinejoin='round'
-    aria-hidden='true'
-    className={tm('size-3.5! shrink-0 text-foreground-muted transition-transform duration-200 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none', vertical ? 'ms-auto -rotate-90 rtl:rotate-90' : 'in-data-open:rotate-180')}>
-    <path d='M4 6l4 4 4-4' />
-  </svg>
-)
+/**
+ * The panel's width and grid, by number of columns.
+ */
+const COLUMNS = { 1: 'w-72 max-w-full grid-cols-1', 2: 'w-[34rem] max-w-full grid-cols-2', 3: 'w-[48rem] max-w-full grid-cols-3' }
 
-// styles
-/** a link or button in the row: quiet until hovered, tinted while its panel is open, marked when it holds the current page */
+/** #endregion */
+
+/** #region Styles */
+
+/**
+ * A link or button in the row.
+ * Quiet until hovered, tinted while its panel is open, and marked when it holds the current page.
+ */
 const topStyles = cva(
   [
     'inline-flex shrink-0 cursor-pointer items-center gap-1.5 font-medium whitespace-nowrap text-foreground-muted no-underline outline-none select-none',
@@ -498,8 +544,9 @@ const topStyles = cva(
 )
 
 /**
- * The panel: opens in 200ms, a fade with a 6px drop; closes in 120ms, a fade. While switching it
- * clips its content, which slides inside it. Reduced motion keeps the fades and drops the moves.
+ * The panel.
+ * Opens in 200ms, a fade with a 6px drop; closes in 120ms, a fade. While switching it clips its content, which slides
+ * inside it. Reduced motion keeps the fades and drops the moves.
  */
 const panelStyles = cva(
   [
@@ -520,7 +567,9 @@ const panelStyles = cva(
   }
 )
 
-/** a link in a panel: an icon box, a label and a description */
+/**
+ * A link in a panel: an icon box, a label and a description.
+ */
 const linkStyles = cva(
   [
     'flex items-start gap-3 no-underline outline-none',
@@ -535,3 +584,55 @@ const linkStyles = cva(
     defaultVariants: { size: 'md', radius: 'none' },
   }
 )
+
+/** #endregion */
+
+/** #region Helpers */
+
+/**
+ * Finds the links of a panel.
+ *
+ * @param panel The panel's content.
+ * @returns Its links, in page order.
+ */
+const links = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLElement>('a[href]')]
+
+/**
+ * Puts the panel by its button.
+ * A row: under the button, their start edges in line. A column: beside the button, its first link level with it, on the
+ * other side when there is more room.
+ *
+ * @param panel The panel.
+ * @param trigger The button; without one, nothing moves.
+ * @param vertical `true` for a column, `false` for a row.
+ */
+const place = (panel: HTMLElement, trigger: HTMLElement | null | undefined, vertical: boolean) => {
+  if (!trigger) return
+  const rtl = getComputedStyle(trigger).direction === 'rtl'
+  const anchor = trigger.getBoundingClientRect()
+  if (vertical) placeBeside(panel, anchor, { side: rtl ? 'left' : 'right', gap: GAP, level: true })
+  else placeBeside(panel, anchor, { align: rtl ? 'end' : 'start', gap: GAP, flip: false, stay: false })
+}
+
+/**
+ * The chevron on a button.
+ * It points down in a row, turning up while open, and toward the panel in a column.
+ *
+ * @param props `vertical` is `true` in a column, `false` in a row.
+ * @returns The icon.
+ */
+const Chevron = ({ vertical }: { vertical: boolean }) => (
+  <svg
+    viewBox='0 0 16 16'
+    fill='none'
+    stroke='currentColor'
+    strokeWidth='1.5'
+    strokeLinecap='round'
+    strokeLinejoin='round'
+    aria-hidden='true'
+    className={tm('size-3.5! shrink-0 text-foreground-muted transition-transform duration-200 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none', vertical ? 'ms-auto -rotate-90 rtl:rotate-90' : 'in-data-open:rotate-180')}>
+    <path d='M4 6l4 4 4-4' />
+  </svg>
+)
+
+/** #endregion */

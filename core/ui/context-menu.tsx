@@ -2,6 +2,7 @@
 
 import { type ComponentProps, type FC, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Separator } from '@/core/ui/separator'
+import { EDGE, moveTo, placeBeside, windowSize } from '@/core/utils/position'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
 /** #region Components */
@@ -132,15 +133,8 @@ const ContextMenu: FC<Props> = ({ items, onAction, children, disabled, size, rad
     (el: HTMLElement) => {
       if (!at) return
       const b = el.getBoundingClientRect()
-      // the page's width without its scrollbar
-      const vw = document.documentElement.clientWidth
-      const vh = document.documentElement.clientHeight
-      let x = at.x + b.width > vw - EDGE ? at.x - b.width : at.x
-      let y = at.y + b.height > vh - EDGE ? at.y - b.height : at.y
-      x = clamp(x, EDGE, vw - b.width - EDGE)
-      y = clamp(y, EDGE, vh - b.height - EDGE)
-      el.style.left = `${Math.round(x)}px`
-      el.style.top = `${Math.round(y)}px`
+      const view = windowSize()
+      moveTo(el, at.x + b.width > view.width - EDGE ? at.x - b.width : at.x, at.y + b.height > view.height - EDGE ? at.y - b.height : at.y)
     },
     [at]
   )
@@ -224,6 +218,11 @@ const Panel: FC<PanelProps> = ({ items, depth, open, openKey, focusFirst, place,
     // moving to another item from the keyboard closes the submenu that was open beside it
     if (['ArrowDown', 'ArrowUp', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key) && path.length > depth) closeSub()
 
+    // in right-to-left text submenus open to the left, so the two arrows swap
+    const rtl = getComputedStyle(el).direction === 'rtl'
+    const forward = rtl ? 'ArrowLeft' : 'ArrowRight'
+    const back = rtl ? 'ArrowRight' : 'ArrowLeft'
+
     switch (e.key) {
       case 'ArrowDown':
         go(current + 1)
@@ -239,10 +238,10 @@ const Panel: FC<PanelProps> = ({ items, depth, open, openKey, focusFirst, place,
       case 'PageDown':
         go(-1)
         break
-      case 'ArrowRight':
+      case forward:
         if (item?.items && !item.disabled) openSub(item, true)
         break
-      case 'ArrowLeft':
+      case back:
       case 'Escape':
         // closes the menu only, not a dialog it sits in
         if (e.key === 'Escape') e.preventDefault()
@@ -555,11 +554,6 @@ type PanelProps = Omit<ComponentProps<'div'>, 'children'> & {
 /** #region Constants */
 
 /**
- * Px kept free between the menu and the window edge.
- */
-const EDGE = 8
-
-/**
  * Ms a finger rests before the menu opens.
  */
 const LONG_PRESS = 500
@@ -621,16 +615,6 @@ const itemStyles = cva(
 /** #region Helpers */
 
 /**
- * Keeps a number between two limits.
- *
- * @param value The number.
- * @param min The lowest it can be.
- * @param max The highest it can be; `min` wins when it is lower.
- * @returns The number, or the limit it passed.
- */
-const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), Math.max(min, max))
-
-/**
  * Finds the items of one panel that can take focus.
  *
  * @param el The panel.
@@ -640,7 +624,8 @@ const enabled = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>(':scop
 
 /**
  * Puts a submenu beside the item that opened it.
- * Its first item is level with that item; it goes on the left when there is no room on the right.
+ * Its first item is level with that item; it goes on the right, or the left in right-to-left text, and flips when
+ * there is more room on the other side.
  *
  * @param el The submenu.
  * @param item The item that opened it.
@@ -648,18 +633,9 @@ const enabled = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>(':scop
 const placeSub = (el: HTMLElement, item: HTMLElement | null) => {
   const parent = item?.closest<HTMLElement>('[role=menu]')
   if (!item || !parent) return
-  const r = item.getBoundingClientRect()
-  const p = parent.getBoundingClientRect()
-  const b = el.getBoundingClientRect()
-  // the page's width without its scrollbar
-  const vw = document.documentElement.clientWidth
-  const vh = document.documentElement.clientHeight
-  const inset = b.height ? parseFloat(getComputedStyle(el).paddingTop) + parseFloat(getComputedStyle(el).borderTopWidth) : 0
-  let x = p.right + b.width + 2 > vw - EDGE ? p.left - b.width - 2 : p.right + 2
-  x = clamp(x, EDGE, vw - b.width - EDGE)
-  const y = clamp(r.top - inset, EDGE, vh - b.height - EDGE)
-  el.style.left = `${Math.round(x)}px`
-  el.style.top = `${Math.round(y)}px`
+  const { top, bottom } = item.getBoundingClientRect()
+  const { left, right } = parent.getBoundingClientRect()
+  placeBeside(el, { left, right, top, bottom }, { side: getComputedStyle(parent).direction === 'rtl' ? 'left' : 'right', gap: 2, level: true })
 }
 
 /**

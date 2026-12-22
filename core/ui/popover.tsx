@@ -2,6 +2,7 @@
 
 import { type ComponentProps, type FC, type KeyboardEvent, type MouseEvent, type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Button } from '@/core/ui/button'
+import { followAnchor, placeBeside, type Side } from '@/core/utils/position'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
 /** #region Component */
@@ -87,42 +88,9 @@ const Popover: FC<Props> = ({
 
   const place = useCallback(() => {
     const el = panel.current
-    const t = trigger()?.getBoundingClientRect()
-    if (!el || !t) return
-    const b = el.getBoundingClientRect()
-    const vw = window.innerWidth
-    const vh = window.innerHeight
-
-    // the requested side, or its opposite when the panel doesn't fit there
-    const fits = { top: t.top - b.height - GAP >= EDGE, bottom: t.bottom + b.height + GAP <= vh - EDGE, left: t.left - b.width - GAP >= EDGE, right: t.right + b.width + GAP <= vw - EDGE }
-    const finalSide = fits[side] || !fits[OPPOSITE[side]] ? side : OPPOSITE[side]
-    const vertical = finalSide === 'top' || finalSide === 'bottom'
-
-    let x: number
-    let y: number
-    if (vertical) {
-      y = finalSide === 'top' ? t.top - b.height - GAP : t.bottom + GAP
-      x =
-        align === 'start' ? t.left
-        : align === 'end' ? t.right - b.width
-        : t.left + t.width / 2 - b.width / 2
-    } else {
-      x = finalSide === 'left' ? t.left - b.width - GAP : t.right + GAP
-      y =
-        align === 'start' ? t.top
-        : align === 'end' ? t.bottom - b.height
-        : t.top + t.height / 2 - b.height / 2
-    }
-    // keep the panel inside the window
-    x = clamp(x, EDGE, vw - b.width - EDGE)
-    y = clamp(y, EDGE, vh - b.height - EDGE)
-
-    el.style.left = `${Math.round(x)}px`
-    el.style.top = `${Math.round(y)}px`
-    el.dataset.side = finalSide
-    // the arrow points at the trigger's centre, kept off the panel's corners
-    const arrowAt = vertical ? clamp(t.left + t.width / 2 - x, 14, b.width - 14) : clamp(t.top + t.height / 2 - y, 14, b.height - 14)
-    el.style.setProperty('--arrow', `${Math.round(arrowAt)}px`)
+    const anchor = trigger()?.getBoundingClientRect()
+    if (!el || !anchor) return
+    el.dataset.side = placeBeside(el, anchor, { side, align, gap: GAP, arrow: { x: 14, y: 14 } })
   }, [side, align, trigger])
 
   // a child with nothing focusable makes the wrapper a button
@@ -198,16 +166,14 @@ const Popover: FC<Props> = ({
     document.addEventListener('keydown', onKey)
     document.addEventListener('pointerdown', onPointerDown, true)
     root.addEventListener('focusout', onFocusOut)
-    window.addEventListener('scroll', place, true)
-    window.addEventListener('resize', place)
+    const unfollow = followAnchor(place)
     return () => {
       stack.splice(stack.indexOf(token), 1)
       resize.disconnect()
       document.removeEventListener('keydown', onKey)
       document.removeEventListener('pointerdown', onPointerDown, true)
       root.removeEventListener('focusout', onFocusOut)
-      window.removeEventListener('scroll', place, true)
-      window.removeEventListener('resize', place)
+      unfollow()
     }
   }, [open, side, place])
 
@@ -281,11 +247,6 @@ export { Popover }
 /** #region Types */
 
 /**
- * The sides of the trigger the panel can open on.
- */
-type Side = 'top' | 'right' | 'bottom' | 'left'
-
-/**
  * The popover's props, and every attribute of `<div>` for its panel.
  */
 type Props = Omit<ComponentProps<'div'>, 'content' | 'children' | 'title'> &
@@ -356,16 +317,6 @@ type Props = Omit<ComponentProps<'div'>, 'content' | 'children' | 'title'> &
  * Px between the trigger and the panel.
  */
 const GAP = 8
-
-/**
- * Px kept free between the panel and the window edge.
- */
-const EDGE = 8
-
-/**
- * The side to flip to when there is no room.
- */
-const OPPOSITE: Record<Side, Side> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }
 
 /**
  * What can take focus, to find the trigger and the first control of the panel.
@@ -446,16 +397,6 @@ const ARROW = [
 /** #endregion */
 
 /** #region Helpers */
-
-/**
- * Keeps a number between two limits.
- *
- * @param value The number.
- * @param min The lowest it can be.
- * @param max The highest it can be; `min` wins when it is lower.
- * @returns The number, or the limit it passed.
- */
-const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), Math.max(min, max))
 
 /**
  * The × of the close button.

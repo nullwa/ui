@@ -1,7 +1,10 @@
 'use client'
 
 import { type ComponentProps, type FC, type FocusEvent, type PointerEvent, type ReactNode, useCallback, useEffect, useId, useRef } from 'react'
+import { followAnchor, placeBeside, type Side } from '@/core/utils/position'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
+
+/** #region Component */
 
 /**
  * // core/ui/tooltip.tsx
@@ -14,6 +17,9 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * The bubble is a popover in the browser's top layer, so no `overflow` or `z-index` of a
  * parent can clip or cover it. It is placed beside the trigger and flips to the other
  * side when there is no room.
+ *
+ * @param props What it says, the trigger, where and when it opens, the look, and every attribute of `<span>` for the bubble.
+ * @returns The trigger and its tooltip.
  */
 const Tooltip: FC<Props> = ({ content, children, side = 'top', align = 'center', delay = 400, disabled, arrow = true, radius, className, triggerClassName, ...rest }) => {
   const id = useId()
@@ -26,41 +32,7 @@ const Tooltip: FC<Props> = ({ content, children, side = 'top', align = 'center',
     const el = bubble.current
     const trigger = wrapper.current
     if (!el || !trigger) return
-    const t = trigger.getBoundingClientRect()
-    const b = el.getBoundingClientRect()
-    const vw = window.innerWidth
-    const vh = window.innerHeight
-
-    // the requested side, or its opposite when the bubble doesn't fit there
-    const fits = { top: t.top - b.height - GAP >= EDGE, bottom: t.bottom + b.height + GAP <= vh - EDGE, left: t.left - b.width - GAP >= EDGE, right: t.right + b.width + GAP <= vw - EDGE }
-    const finalSide = fits[side] || !fits[OPPOSITE[side]] ? side : OPPOSITE[side]
-    const vertical = finalSide === 'top' || finalSide === 'bottom'
-
-    let x: number
-    let y: number
-    if (vertical) {
-      y = finalSide === 'top' ? t.top - b.height - GAP : t.bottom + GAP
-      x =
-        align === 'start' ? t.left
-        : align === 'end' ? t.right - b.width
-        : t.left + t.width / 2 - b.width / 2
-    } else {
-      x = finalSide === 'left' ? t.left - b.width - GAP : t.right + GAP
-      y =
-        align === 'start' ? t.top
-        : align === 'end' ? t.bottom - b.height
-        : t.top + t.height / 2 - b.height / 2
-    }
-    // keep the bubble inside the window
-    x = clamp(x, EDGE, vw - b.width - EDGE)
-    y = clamp(y, EDGE, vh - b.height - EDGE)
-
-    el.style.left = `${Math.round(x)}px`
-    el.style.top = `${Math.round(y)}px`
-    el.dataset.side = finalSide
-    // the arrow points at the trigger's centre, kept off the bubble's corners
-    const arrowAt = vertical ? clamp(t.left + t.width / 2 - x, 10, b.width - 10) : clamp(t.top + t.height / 2 - y, 8, b.height - 8)
-    el.style.setProperty('--arrow', `${Math.round(arrowAt)}px`)
+    el.dataset.side = placeBeside(el, trigger.getBoundingClientRect(), { side, align, gap: GAP, arrow: { x: 10, y: 8 } })
   }, [side, align])
 
   const show = useCallback(() => {
@@ -121,23 +93,20 @@ const Tooltip: FC<Props> = ({ content, children, side = 'top', align = 'center',
       e.preventDefault()
       hide()
     }
+    let unfollow: (() => void) | undefined
     const onToggle = (e: Event) => {
+      unfollow?.()
+      unfollow = undefined
       if ((e as ToggleEvent).newState === 'open') {
         document.addEventListener('keydown', onKey)
-        window.addEventListener('scroll', place, true)
-        window.addEventListener('resize', place)
-      } else {
-        document.removeEventListener('keydown', onKey)
-        window.removeEventListener('scroll', place, true)
-        window.removeEventListener('resize', place)
-      }
+        unfollow = followAnchor(place)
+      } else document.removeEventListener('keydown', onKey)
     }
     el.addEventListener('toggle', onToggle)
     return () => {
       el.removeEventListener('toggle', onToggle)
       document.removeEventListener('keydown', onKey)
-      window.removeEventListener('scroll', place, true)
-      window.removeEventListener('resize', place)
+      unfollow?.()
       clearTimeout(openTimer.current)
       clearTimeout(closeTimer.current)
     }
@@ -163,50 +132,89 @@ const Tooltip: FC<Props> = ({ content, children, side = 'top', align = 'center',
   )
 }
 Tooltip.displayName = 'Tooltip'
+
 export { Tooltip }
 
-// types
-type Side = 'top' | 'right' | 'bottom' | 'left'
+/** #endregion */
 
+/** #region Types */
+
+/**
+ * The tooltip's props, and every attribute of `<span>` for its bubble.
+ */
 type Props = Omit<ComponentProps<'span'>, 'content' | 'children'> &
   VariantProps<typeof styles> & {
-    /** what the tooltip says: keep it short, it can't hold links or buttons */
+    /**
+     * What the tooltip says: keep it short, it can't hold links or buttons.
+     */
     content: ReactNode
-    /** the trigger: any element or component */
+    /**
+     * The trigger: any element or component.
+     */
     children: ReactNode
-    /** the preferred side; it flips to the opposite side when there is no room */
+    /**
+     * The preferred side; it flips to the opposite side when there is no room.
+     */
     side?: Side
-    /** how the bubble lines up with the trigger along that side */
+    /**
+     * How the bubble lines up with the trigger along that side.
+     */
     align?: 'start' | 'center' | 'end'
-    /** milliseconds the pointer rests before it opens; keyboard focus opens it at once */
+    /**
+     * Milliseconds the pointer rests before it opens; keyboard focus opens it at once.
+     */
     delay?: number
-    /** turns the tooltip off and leaves the trigger as it is */
+    /**
+     * Turns the tooltip off and leaves the trigger as it is.
+     */
     disabled?: boolean
-    /** a small arrow pointing at the trigger */
+    /**
+     * A small arrow pointing at the trigger.
+     */
     arrow?: boolean
-    /** classes for the inline wrapper around the trigger, e.g. `w-full` for a block child */
+    /**
+     * Classes for the inline wrapper around the trigger, e.g. `w-full` for a block child.
+     */
     triggerClassName?: string
   }
 
-// consts
-/** px between the trigger and the bubble */
+/** #endregion */
+
+/** #region Constants */
+
+/**
+ * The px between the trigger and the bubble.
+ */
 const GAP = 8
-/** px kept free between the bubble and the window edge */
-const EDGE = 8
-/** ms after one tooltip closes during which the next opens without its delay */
+
+/**
+ * How long after one tooltip closes the next opens without its delay, in ms.
+ */
 const SKIP_DELAY = 300
-const OPPOSITE: Record<Side, Side> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }
+
+/**
+ * What can take focus, to find the element the tooltip describes.
+ */
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-/** shared by every tooltip on the page */
+
+/** #endregion */
+
+/** #region State */
+
+/**
+ * When a tooltip last closed.
+ * Every tooltip on the page shares it.
+ */
 let lastClosed = 0
 
-// functions
-const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), Math.max(min, max))
+/** #endregion */
 
-// styles
+/** #region Styles */
+
 /**
- * Opens in 150ms: a fade and a 4px slide away from the trigger. Closes in 100ms with a fade.
- * With reduced motion it only fades. `allow-discrete` lets the popover's display animate too.
+ * The bubble.
+ * Opens in 150ms: a fade and a 4px slide away from the trigger. Closes in 100ms with a fade. With reduced motion it only
+ * fades. `allow-discrete` lets the popover's display animate too.
  */
 const styles = cva(
   [
@@ -234,7 +242,10 @@ const styles = cva(
   }
 )
 
-/** a small square turned 45°, half of it outside the bubble, centred on `--arrow` */
+/**
+ * The arrow.
+ * A small square turned 45°, half of it outside the bubble, centred on `--arrow`.
+ */
 const ARROW = [
   'pointer-events-none absolute size-2 rotate-45 bg-inherit',
   'in-data-[side=top]:-bottom-1 in-data-[side=top]:left-(--arrow) in-data-[side=top]:-translate-x-1/2',
@@ -242,3 +253,5 @@ const ARROW = [
   'in-data-[side=left]:-right-1 in-data-[side=left]:top-(--arrow) in-data-[side=left]:-translate-y-1/2',
   'in-data-[side=right]:-left-1 in-data-[side=right]:top-(--arrow) in-data-[side=right]:-translate-y-1/2',
 ].join(' ')
+
+/** #endregion */

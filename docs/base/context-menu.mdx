@@ -12,7 +12,7 @@ import { story } from "@/components/stories/context-menu.story";
 import { ContextMenu, type ContextMenuItem } from "@/core/ui/context-menu";
 ```
 
-The line between groups is a [Separator](/base/separator), so copy `separator.tsx` along with `context-menu.tsx`.
+The line between groups is a [Separator](/base/separator), and the menus are placed by a shared helper. Copy `separator.tsx` and `core/utils/position.ts` along with `context-menu.tsx`.
 
 ## Overview
 
@@ -63,7 +63,7 @@ const items: ContextMenuItem[] = [
 
 ### Submenus
 
-Give an item its own `items` to open a submenu beside it. It opens after the pointer rests on the item for 150ms, so you can cross to it at an angle, or with the right arrow key. Submenus can nest.
+Give an item its own `items` to open a submenu beside it. It opens after the pointer rests on the item for 150ms, so you can cross to it at an angle, or with the right arrow key. Submenus can nest. In right-to-left pages they open to the left, and the left and right arrow keys swap.
 
 <story.WithExample.Submenu />
 
