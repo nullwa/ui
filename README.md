@@ -137,13 +137,8 @@ Set `NEXT_PUBLIC_SITE_URL` in production, so social preview images get absolute 
 
 The [`cli`](cli) folder is the npm package. It carries its own copy of the components and the theme, made fresh each time it is published, so a new or changed component reaches people with the next version.
 
-1. Raise `version` in [`cli/package.json`](cli/package.json).
-2. The first time, sign in with `bunx npm login`.
-3. Publish from the folder:
+Every push to `main` publishes it. [`release.yml`](.github/workflows/release.yml) runs the type check, the lint and all the tests, and if they pass it publishes to npm and GitHub Packages, and adds a tag and a release with the version.
 
-```bash
-cd cli
-bun publish
-```
+The last number of the version goes up by itself: `0.1.0`, `0.1.1`, `0.1.2`. For a bigger step, change `version` in [`cli/package.json`](cli/package.json) to the one you want, such as `0.2.0`, and push. That file isn't changed by the releases, so the current version is the one on npm.
 
 To try it before publishing, run it from any project by its path: `bun <path to this repository>/cli/index.mjs add button`.
