@@ -1,0 +1,112 @@
+import { spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { expect, test } from '@playwright/test'
+
+/** #region Tests */
+
+test('add brings the borrowed components, the helpers and the theme', () => {
+  const project = makeProject({ 'app/globals.css': "@import 'tailwindcss';\n\nbody { margin: 0 }\n", 'bun.lock': '' }, { tailwindcss: '^4.0.0' })
+  const { output, status } = run(project, 'add', 'datepicker')
+  expect(status).toBe(0)
+  expect(readdirSync(join(project, 'core/ui')).sort()).toEqual(['calendar.tsx', 'date-picker.tsx', 'field-message.tsx', 'label.tsx', 'tooltip.tsx'])
+  expect(existsSync(join(project, 'core/utils/tw-merge.ts'))).toBe(true)
+  expect(readFileSync(join(project, 'app/globals.css'), 'utf8')).toBe("@import 'tailwindcss';\n@import '../core/theme.css';\n\nbody { margin: 0 }\n")
+  expect(output).toMatch(/bun add .*class-variance-authority@0\.7 .*tailwind-merge@3/)
+  expect(existsSync(join(project, 'postcss.config.mjs'))).toBe(false)
+})
+
+test('every import of every component leads to a file', () => {
+  const project = makeProject({ 'src/index.css': '' })
+  expect(run(project, 'add', '--all').status).toBe(0)
+  for (const folder of ['src/core/ui', 'src/core/utils']) {
+    for (const file of readdirSync(join(project, folder))) {
+      const text = readFileSync(join(project, folder, file), 'utf8')
+      expect(text, file).not.toMatch(/from '@\//)
+      for (const [, from] of text.matchAll(/ from '(\.[^']+)'/g)) {
+        const path = join(project, folder, from)
+        expect(existsSync(`${path}.tsx`) || existsSync(`${path}.ts`), `${file} imports ${from}`).toBe(true)
+      }
+    }
+  }
+})
+
+test('init sets up Tailwind when it is missing, and a second run changes nothing', () => {
+  const project = makeProject({ 'src/index.css': 'body { margin: 0 }\n', 'package-lock.json': '{}' })
+  const { output } = run(project, 'init')
+  expect(output).toMatch(/npm install tailwindcss@4 @tailwindcss\/postcss@4/)
+  expect(readFileSync(join(project, 'postcss.config.mjs'), 'utf8')).toContain("'@tailwindcss/postcss': {}")
+  expect(readFileSync(join(project, 'src/index.css'), 'utf8')).toBe("@import 'tailwindcss';\n@import './core/theme.css';\n\nbody { margin: 0 }\n")
+  expect(run(project, 'init').output).not.toMatch(/^[+~]/m)
+})
+
+test('files you changed are kept, unless you ask', () => {
+  const project = makeProject({ 'app/globals.css': '' })
+  run(project, 'add', 'button')
+  const button = join(project, 'core/ui/button.tsx')
+  const original = readFileSync(button, 'utf8')
+  writeFileSync(button, '// mine\n')
+  expect(run(project, 'add', 'modal').output).toContain('core/ui/button.tsx')
+  expect(readFileSync(button, 'utf8')).toBe('// mine\n')
+  run(project, 'add', 'button', '--overwrite')
+  expect(readFileSync(button, 'utf8')).toBe(original)
+})
+
+test('a chosen folder is remembered', () => {
+  const project = makeProject({ 'app/globals.css': '' })
+  run(project, 'init', '--dir', 'lib/byrsa')
+  run(project, 'add', 'ToggleGroup')
+  expect(existsSync(join(project, 'lib/byrsa/ui/toggle.tsx'))).toBe(true)
+  expect(existsSync(join(project, 'core'))).toBe(false)
+})
+
+test('a dry run and every mistake leave the project alone', () => {
+  const project = makeProject({ 'app/globals.css': '' })
+  const before = readdirSync(project)
+  expect(run(project, 'add', 'button', '--dry-run').status).toBe(0)
+  const typo = run(project, 'add', 'button', 'datepiker')
+  expect(typo.status).toBe(1)
+  expect(typo.output).toContain('Did you mean date-picker?')
+  expect(run(project, 'init', '--dir', '../outside').status).toBe(1)
+  expect(run(project, 'add', 'button', '--css', 'nope.css').status).toBe(1)
+  expect(readdirSync(project)).toEqual(before)
+
+  const old = makeProject({}, { tailwindcss: '^3.4.0' })
+  expect(run(old, 'add', 'button').output).toContain('Tailwind CSS v4')
+  expect(readdirSync(old)).toEqual(['package.json'])
+})
+
+/** #endregion */
+
+/** #region Helpers */
+
+/**
+ * Makes an empty React project in the test's own folder.
+ *
+ * @param files Its files, by path.
+ * @param dependencies Its packages, besides React.
+ * @returns Its folder.
+ */
+function makeProject(files: Record<string, string>, dependencies: Record<string, string> = {}) {
+  const project = test.info().outputPath(`project-${Object.keys(dependencies).join('') || 'plain'}`)
+  const all = { ...files, 'package.json': JSON.stringify({ dependencies: { react: '^19.0.0', ...dependencies } }) }
+  for (const [path, text] of Object.entries(all)) {
+    mkdirSync(dirname(join(project, path)), { recursive: true })
+    writeFileSync(join(project, path), text)
+  }
+  return project
+}
+
+/**
+ * Runs the command in a project, without installing packages.
+ *
+ * @param project The project's folder.
+ * @param args What comes after `byrsa-ui`.
+ * @returns What it printed, and its exit code.
+ */
+function run(project: string, ...args: string[]) {
+  const { stdout, stderr, status } = spawnSync(process.execPath, [join(process.cwd(), 'cli/index.mjs'), ...args, '--no-install'], { cwd: project, encoding: 'utf8', env: { ...process.env, npm_config_user_agent: '' } })
+  return { output: stdout + stderr, status }
+}
+
+/** #endregion */

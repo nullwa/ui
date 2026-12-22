@@ -13,32 +13,7 @@
 
 ## Components
 
-Each component is a single file in [`core/ui`](core/ui). Copy the file and it works, beyond the shared setup below. Twenty-two components need other files, so copy those too:
-
-| Component       | Also copy                                                                                                                                                                                                                                                 |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Alert           | [`button.tsx`](core/ui/button.tsx)                                                                                                                                                                                                                        |
-| Button group    | [`button.tsx`](core/ui/button.tsx)                                                                                                                                                                                                                        |
-| Checkbox        | [`field-message.tsx`](core/ui/field-message.tsx) and [`validation.ts`](core/utils/validation.ts)                                                                                                                                                          |
-| Command palette | [`kbd.tsx`](core/ui/kbd.tsx), [`dialog.ts`](core/utils/dialog.ts) and [`scroll-lock.ts`](core/utils/scroll-lock.ts)                                                                                                                                       |
-| Context menu    | [`separator.tsx`](core/ui/separator.tsx) and [`position.ts`](core/utils/position.ts)                                                                                                                                                                      |
-| Copy button     | [`button.tsx`](core/ui/button.tsx)                                                                                                                                                                                                                        |
-| Date picker     | [`calendar.tsx`](core/ui/calendar.tsx), [`field-message.tsx`](core/ui/field-message.tsx), [`label.tsx`](core/ui/label.tsx), [`tooltip.tsx`](core/ui/tooltip.tsx) and [`position.ts`](core/utils/position.ts)                                              |
-| Drawer          | [`button.tsx`](core/ui/button.tsx), [`modal.tsx`](core/ui/modal.tsx), [`dialog.ts`](core/utils/dialog.ts) and [`scroll-lock.ts`](core/utils/scroll-lock.ts)                                                                                               |
-| File upload     | [`button.tsx`](core/ui/button.tsx), [`field-message.tsx`](core/ui/field-message.tsx), [`label.tsx`](core/ui/label.tsx), [`tooltip.tsx`](core/ui/tooltip.tsx) and [`position.ts`](core/utils/position.ts)                                                  |
-| Input           | [`field-message.tsx`](core/ui/field-message.tsx), [`label.tsx`](core/ui/label.tsx), [`tooltip.tsx`](core/ui/tooltip.tsx), [`position.ts`](core/utils/position.ts) and [`validation.ts`](core/utils/validation.ts)                                         |
-| Label           | [`tooltip.tsx`](core/ui/tooltip.tsx) and [`position.ts`](core/utils/position.ts)                                                                                                                                                                          |
-| Modal           | [`button.tsx`](core/ui/button.tsx), [`dialog.ts`](core/utils/dialog.ts) and [`scroll-lock.ts`](core/utils/scroll-lock.ts)                                                                                                                                 |
-| Navigation menu | [`position.ts`](core/utils/position.ts)                                                                                                                                                                                                                   |
-| Popover         | [`button.tsx`](core/ui/button.tsx) and [`position.ts`](core/utils/position.ts)                                                                                                                                                                            |
-| Radio           | [`checkbox.tsx`](core/ui/checkbox.tsx), [`field-message.tsx`](core/ui/field-message.tsx), [`label.tsx`](core/ui/label.tsx), [`tooltip.tsx`](core/ui/tooltip.tsx), [`position.ts`](core/utils/position.ts) and [`validation.ts`](core/utils/validation.ts) |
-| Select          | [`field-message.tsx`](core/ui/field-message.tsx), [`label.tsx`](core/ui/label.tsx), [`separator.tsx`](core/ui/separator.tsx), [`tooltip.tsx`](core/ui/tooltip.tsx) and [`position.ts`](core/utils/position.ts)                                            |
-| Slider          | [`field-message.tsx`](core/ui/field-message.tsx), [`label.tsx`](core/ui/label.tsx), [`tooltip.tsx`](core/ui/tooltip.tsx) and [`position.ts`](core/utils/position.ts)                                                                                      |
-| Switch          | [`checkbox.tsx`](core/ui/checkbox.tsx), [`field-message.tsx`](core/ui/field-message.tsx) and [`validation.ts`](core/utils/validation.ts)                                                                                                                  |
-| Table           | [`checkbox.tsx`](core/ui/checkbox.tsx), [`field-message.tsx`](core/ui/field-message.tsx) and [`validation.ts`](core/utils/validation.ts)                                                                                                                  |
-| Textarea        | [`field-message.tsx`](core/ui/field-message.tsx), [`label.tsx`](core/ui/label.tsx), [`tooltip.tsx`](core/ui/tooltip.tsx), [`position.ts`](core/utils/position.ts) and [`validation.ts`](core/utils/validation.ts)                                         |
-| Toggle          | [`button.tsx`](core/ui/button.tsx) and [`button-group.tsx`](core/ui/button-group.tsx)                                                                                                                                                                     |
-| Tooltip         | [`position.ts`](core/utils/position.ts)                                                                                                                                                                                                                   |
+Each component is a single file in [`core/ui`](core/ui). Some are built from others: the date picker uses the calendar, and shares its label with Input and Select. The [`byrsa-ui` command](#using-a-component-in-your-project) brings those along, and `bunx @nullwa/byrsa-ui list` shows which.
 
 | Component       | What it does                                                                                               |
 | --------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -91,23 +66,27 @@ They are built on native elements (`<button>`, `<input>`, `role='slider'`…), w
 
 ## Using a component in your project
 
-The components need React 19, Tailwind CSS v4, and these two packages:
-
 ```bash
-npm install class-variance-authority tailwind-merge
+bunx @nullwa/byrsa-ui add date-picker
 ```
 
-Then copy three things:
+This copies the date picker into your project with everything it needs: the components it borrows (calendar, label, tooltip, field message), their helpers, the packages and the theme. The first time, it also sets up Tailwind CSS v4 if it is missing, and imports the theme in your main CSS file. The project needs React 19.
 
-1. **The tokens.** [`styles/theme.css`](styles/theme.css) defines the colours, type scale and dark theme. Import it after Tailwind in your global CSS.
-2. **The class helper.** [`core/utils/tw-merge.ts`](core/utils/tw-merge.ts), which every component imports from `@/core/utils/tw-merge`. Keep that path, or change the import.
-3. **The component.** Any file from [`core/ui`](core/ui), and the extra files if it's in the table above. Keep the same folders, or change the import.
+| Command                       | What it does                                                      |
+| ----------------------------- | ----------------------------------------------------------------- |
+| `byrsa-ui add <component...>` | Adds components and everything they need. `--all` adds every one. |
+| `byrsa-ui init`               | Sets the project up without adding a component.                   |
+| `byrsa-ui list`               | Lists the components, and what each one brings along.             |
+
+The files go in `src/core`, or `core` without a `src` folder; `--dir` picks another. They are yours to change: adding a component again leaves files you have changed alone, unless you pass `--overwrite`. The other options are in [`cli/README.md`](cli/README.md).
 
 ```tsx
-import { Button } from "@/core/ui/button";
+import { Button } from "./core/ui/button";
 
 <Button label="Save changes" state="brand" />;
 ```
+
+To do it by hand, install `class-variance-authority` and `tailwind-merge`, import [`styles/theme.css`](styles/theme.css) after Tailwind, and copy the component with the files it imports, in the same folders.
 
 Every component starts with `'use client'`, so it can be imported straight into a Next.js server component.
 
@@ -139,6 +118,7 @@ Set `NEXT_PUBLIC_SITE_URL` in production, so social preview images get absolute 
 | ------------------------------------------ | ------------------------------------------------------------------ |
 | [`core/ui`](core/ui)                       | The components, one file each.                                     |
 | [`core/utils`](core/utils)                 | `tm()`, the Tailwind class merger, and `cva` for variants.         |
+| [`cli`](cli)                               | The `byrsa-ui` command that adds components to a project.          |
 | [`styles`](styles)                         | `theme.css` (tokens), `global.css` (docs styles), `overrides.css`. |
 | [`docs`](docs)                             | The docs pages, in MDX. `docs/base` has one page per component.    |
 | [`components/stories`](components/stories) | The playground and examples for each component.                    |
@@ -148,7 +128,22 @@ Set `NEXT_PUBLIC_SITE_URL` in production, so social preview images get absolute 
 
 ## Adding a component
 
-1. **Write it in one file** in `core/ui`, so it can be copied alone. Use `cva` for its variants, with `state`, `size` and `radius` like the others, and `radius: 'none'` by default.
+1. **Write it in one file** in `core/ui`. Import only from `@/core` and packages: the `byrsa-ui` command finds what to bring along from those imports. Use `cva` for its variants, with `state`, `size` and `radius` like the others, and `radius: 'none'` by default.
 2. **Export its parts by name** (`Accordion` and `AccordionItem`), not as `Accordion.Item`: Next.js server components can't read properties of a client component.
 3. **Add a story** in `components/stories/<name>.story.tsx`, with `defineStory` from `@/lib/story`. Examples render on the server, so they can't use hooks or pass functions.
 4. **Add a docs page** in `docs/base/<name>.mdx`, and list it in `docs/base/meta.json`.
+
+## Publishing the command
+
+The [`cli`](cli) folder is the npm package. It carries its own copy of the components and the theme, made fresh each time it is published, so a new or changed component reaches people with the next version.
+
+1. Raise `version` in [`cli/package.json`](cli/package.json).
+2. The first time, sign in with `bunx npm login`.
+3. Publish from the folder:
+
+```bash
+cd cli
+bun publish
+```
+
+To try it before publishing, run it from any project by its path: `bun <path to this repository>/cli/index.mjs add button`.

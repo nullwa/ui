@@ -5,6 +5,11 @@ import { Button, type ButtonDefaults } from '@/core/ui/button'
 import { ButtonGroup } from '@/core/ui/button-group'
 import { tm } from '@/core/utils/tw-merge'
 
+/**
+ * What the development warnings read. Bundlers fill it in, and projects without Node's types don't know it.
+ */
+declare const process: { env: { NODE_ENV?: string } }
+
 /** #region Components */
 
 /**

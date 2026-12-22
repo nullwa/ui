@@ -23,6 +23,11 @@ import { Checkbox } from '@/core/ui/checkbox'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
 /**
+ * What the development warnings read. Bundlers fill it in, and projects without Node's types don't know it.
+ */
+declare const process: { env: { NODE_ENV?: string } }
+
+/**
  * // core/ui/table.tsx
  * Figma source: → Table;
  *

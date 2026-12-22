@@ -7,7 +7,7 @@
     "dev": "next dev",
     "start": "next start",
     "types:check": "next typegen && tsc --noEmit",
-    "lint": "oxlint core components lib app",
+    "lint": "oxlint core components lib app cli",
     "test": "playwright test"
   },
   "dependencies": {

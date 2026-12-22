@@ -4,6 +4,11 @@ import { Children, type ComponentProps, type FC, type KeyboardEvent, type ReactE
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
 /**
+ * What the development warnings read. Bundlers fill it in, and projects without Node's types don't know it.
+ */
+declare const process: { env: { NODE_ENV?: string } }
+
+/**
  * // core/ui/tabs.tsx
  * Figma source: → Tabs;
  *

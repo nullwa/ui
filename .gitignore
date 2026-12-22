@@ -11,6 +11,8 @@
 /.next/
 /out/
 /build
+/cli/files
+/cli/*.tgz
 *.tsbuildinfo
 
 # misc

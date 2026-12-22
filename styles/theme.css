@@ -117,6 +117,9 @@
   /* #endregion */
 }
 
+/* `dark:` classes follow the same switch as the colours below, not the system's setting */
+@custom-variant dark (&:where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *));
+
 @layer base {
   /* ------------------------------------------------- */
   /* fonts sizes                                       */

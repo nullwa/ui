@@ -33,5 +33,5 @@
     "react/use-memo": "warn",
     "react/preserve-manual-memoization": "warn"
   },
-  "ignorePatterns": [".next", ".source", "node_modules", "public"]
+  "ignorePatterns": [".next", ".source", "node_modules", "public", "cli/files"]
 }
