@@ -12,7 +12,7 @@
 bunx @nullwa/ui add button
 ```
 
-Then use it from your own folder:
+Then use it from your own folder, or as `@/core/ui/button` if your project has an `@/` path:
 
 ```tsx
 import { Button } from "./core/ui/button";
@@ -82,13 +82,15 @@ The command also adds what a component borrows: `date-picker` comes with the cal
 | `bunx @nullwa/ui init`                  | Sets the project up without adding a component.                   |
 | `bunx @nullwa/ui list`                  | Lists the components, and what each one brings along.             |
 
-| Option         | What it does                                                                          |
-| -------------- | ------------------------------------------------------------------------------------- |
-| `--dir <path>` | Where the files go. `src/core` when there is a `src` folder, else `core`. Remembered. |
-| `--css <path>` | The project's main CSS file, when it isn't found by itself.                           |
-| `--overwrite`  | Replaces files you have changed. Without it they are left alone.                      |
-| `--dry-run`    | Shows what would happen, and changes nothing.                                         |
-| `--no-install` | Leaves the packages to you, and shows the command.                                    |
+| Option         | What it does                                                                                                               |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `--dir <path>` | Where the files go. `src/core` when there is a `src` folder, else `core`. Remembered.                                      |
+| `--css <path>` | The project's main CSS file, when it isn't found by itself.                                                                |
+| `--alias`      | Imports with the project's own path, `@/core/ui/button`. On by itself in Next.js when `tsconfig.json` has one. Remembered. |
+| `--no-alias`   | Imports with relative paths, `../ui/button`. Remembered.                                                                   |
+| `--overwrite`  | Replaces files you have changed. Without it they are left alone.                                                           |
+| `--dry-run`    | Shows what would happen, and changes nothing.                                                                              |
+| `--no-install` | Leaves the packages to you, and shows the command.                                                                         |
 
 ## Updating
 

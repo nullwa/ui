@@ -109,6 +109,28 @@ test('every component is on the npm page, and its docs page shows how to add it'
   }
 })
 
+test('imports use the project’s own path in Next.js, and where it is asked for', () => {
+  const tsconfig = '{\n  // paths\n  "compilerOptions": { "paths": { "@/*": ["./src/*"], }, },\n}'
+  const imports = (project: string) => readFileSync(join(project, 'src/core/ui/modal.tsx'), 'utf8')
+  const next = makeProject({ 'src/app/globals.css': '', 'tsconfig.json': tsconfig }, { next: '^16.0.0' })
+  expect(run(next, 'add', 'modal').output).toContain("import { Modal } from '@/core/ui/modal'")
+  expect(imports(next)).toContain("from '@/core/utils/tw-merge'")
+  // turned off, untouched files are rewritten, and it is remembered
+  run(next, 'update', '--no-alias')
+  expect(imports(next)).toContain("from '../utils/tw-merge'")
+  expect(run(next, 'update').output).toContain('Everything is up to date.')
+
+  const vite = makeProject({ 'src/index.css': '', 'tsconfig.json': tsconfig }, { vite: '^7.0.0' })
+  run(vite, 'add', 'modal')
+  expect(imports(vite)).toContain("from '../utils/tw-merge'")
+  expect(run(vite, 'update', '--alias').output).toContain('resolve.alias')
+  expect(imports(vite)).toContain("from '@/core/utils/tw-merge'")
+
+  const none = makeProject({ 'app/globals.css': '' })
+  expect(run(none, 'add', 'modal', '--alias').output).toContain('No import path')
+  expect(existsSync(join(none, 'core'))).toBe(false)
+})
+
 test('a chosen folder is remembered', () => {
   const project = makeProject({ 'app/globals.css': '' })
   run(project, 'init', '--dir', 'lib/byrsa')

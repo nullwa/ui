@@ -57,6 +57,11 @@ const STYLESHEETS = ['app/globals.css', 'app/global.css', 'app/app.css', 'app/ta
 const POSTCSS = ['postcss.config.mjs', 'postcss.config.js', 'postcss.config.cjs', 'postcss.config.ts', '.postcssrc', '.postcssrc.json']
 
 /**
+ * The files a project keeps its import paths in, such as `@/*`.
+ */
+const TSCONFIGS = ['tsconfig.json', 'tsconfig.app.json', 'jsconfig.json']
+
+/**
  * The lockfile of each package manager.
  */
 const LOCKFILES = { 'bun.lock': 'bun', 'bun.lockb': 'bun', 'pnpm-lock.yaml': 'pnpm', 'yarn.lock': 'yarn', 'package-lock.json': 'npm' }
@@ -74,6 +79,8 @@ const HELP = `@nullwa/ui: adds BYRSA's React components to your project
   --all            with add: every component
   --dir <path>     where the files go (default: src/core or core)
   --css <path>     the project's main CSS file
+  --alias          imports with the project's own path, such as @/core/ui/button
+  --no-alias       imports with relative paths, such as ../ui/button
   --overwrite      replaces files you have changed
   --dry-run        shows what would happen, and changes nothing
   --no-install     doesn't install packages, and shows the command
@@ -157,8 +164,8 @@ function withBorrowed(library, start) {
  * Reads what matters about the project.
  *
  * @param options The options of the command.
- * @returns Its packages, its package manager, where the files go, and the hash each one was installed with.
- * @throws {Problem} When it isn't a React project, or uses Tailwind CSS v3.
+ * @returns Its packages, its package manager, where the files go, how they are imported, and the hash each one was installed with.
+ * @throws {Problem} When it isn't a React project, uses Tailwind CSS v3, or has no import path for `--alias`.
  */
 function readProject(options) {
   if (!existsSync(join(PROJECT, 'package.json'))) throw new Problem('There is no package.json here. Run this in the root of your project.')
@@ -173,7 +180,34 @@ function readProject(options) {
   const dir = inside(options.dir ?? remembered.dir ?? (existsSync(join(PROJECT, 'src')) ? 'src/core' : 'core'), '--dir')
   // in another folder there is nothing installed yet
   const installed = dir === remembered.dir ? remembered.files : undefined
-  return { packages, manager: findManager(), dir, installed: { ...installed } }
+
+  // Next.js reads the path from tsconfig by itself; elsewhere it may need more, so there it has to be asked for
+  const path = findAlias(dir)
+  const usesAlias = options.noAlias ? false : (options.alias ?? remembered.alias ?? (!remembered.dir && !!packages.next && !!path))
+  if (usesAlias && !path) throw new Problem(`No import path in ${TSCONFIGS.join(', ')} covers ${dir}.\nAdd one to its compilerOptions, such as "paths": { "@/*": ["./*"] }, or use --no-alias.`)
+  return { packages, manager: findManager(), dir, alias: usesAlias ? path : undefined, installed: { ...installed } }
+}
+
+/**
+ * Finds how the project's own import path writes the folder of the files.
+ *
+ * @param dir The folder, such as `src/core`.
+ * @returns The folder's import path, such as `@/core`, or `undefined` when no path covers it.
+ */
+function findAlias(dir) {
+  for (const file of TSCONFIGS.filter((name) => existsSync(join(PROJECT, name)))) {
+    // comments and trailing commas are allowed in it; strings are matched first, since `"@/*"` looks like a comment
+    const json = read(join(PROJECT, file))
+      .replace(/"(?:\\.|[^"\\])*"|\/\/.*|\/\*[^]*?\*\//g, (part) => (part.startsWith('"') ? part : ''))
+      .replace(/,(\s*[}\]])/g, '$1')
+    const { baseUrl = '.', paths = {} } = JSON.parse(json).compilerOptions ?? {}
+    for (const [name, [target] = []] of Object.entries(paths)) {
+      if (!name.endsWith('/*') || !target?.endsWith('*')) continue
+      const folder = posix.join(baseUrl, target.slice(0, -1))
+      if (folder === './') return `${name.slice(0, -1)}${dir}`
+      if (dir.startsWith(folder)) return `${name.slice(0, -1)}${dir.slice(folder.length)}`
+    }
+  }
 }
 
 /**
@@ -297,15 +331,16 @@ function planTailwind(project, changes) {
 }
 
 /**
- * Turns the library's own imports into relative ones.
- * They work in any folder, and the project needs no `@/` path.
+ * Writes the library's own imports the way the project does: with its import path, or as relative ones.
  *
  * @param file A file of the library.
+ * @param project The project.
  * @returns Its text.
  */
-function withRelativeImports(file) {
+function withImports(file, project) {
   const folder = posix.dirname(file.path)
   return file.text.replace(/( from ')@\/([^']+)'/g, (_, start, to) => {
+    if (project.alias) return `${start}${project.alias}/${to.replace(/^core\//, '')}'`
     const path = posix.relative(folder, to)
     return `${start}${path.startsWith('.') ? path : `./${path}`}'`
   })
@@ -320,7 +355,7 @@ function withRelativeImports(file) {
  */
 function makeChanges(project, changes, options) {
   const files = Object.fromEntries(Object.entries(project.installed).sort(([a], [b]) => (a < b ? -1 : 1)))
-  const config = `${JSON.stringify({ dir: project.dir, files }, null, 2)}\n`
+  const config = `${JSON.stringify({ dir: project.dir, alias: !!project.alias, files }, null, 2)}\n`
   if (!existsSync(join(PROJECT, CONFIG)) || read(join(PROJECT, CONFIG)) !== config) changes.edit(CONFIG, config)
 
   for (const [path, { text, isNew }] of changes.write) {
@@ -407,16 +442,17 @@ function add(names, options) {
   const project = readProject(options)
 
   const changes = startChanges(project, options)
-  for (const file of files) changes.copy(inFolder(file), withRelativeImports(file))
+  for (const file of files) changes.copy(inFolder(file), withImports(file, project))
   const todo = [planTheme(project, changes, options)]
   const tailwind = planTailwind(project, changes)
   todo.push(tailwind.todo)
+  if (options.alias && project.packages.vite) todo.push(VITE)
   makeChanges(project, changes, options)
   if (changes.kept.length) warn(`Left alone, because they differ from the library's: ${changes.kept.map(({ path }) => path).join(', ')}\n  Use --overwrite to replace them.`)
 
   finish(project, [...tailwind.packages, ...BASE, ...files.flatMap((file) => file.packages)], todo, options)
   if (options.dryRun) return
-  console.log(chosen.length ? `\nReady: ${chosen.map((file) => `${file.parts.join(', ')} in ${project.dir}/${inFolder(file)}`).join('\n       ')}` : '\nReady. Add a component with "bunx @nullwa/ui add button".')
+  console.log(chosen.length ? `\nReady: ${chosen.map((file) => (project.alias ? `import { ${file.parts.join(', ')} } from '${project.alias}/ui/${file.name}'` : `${file.parts.join(', ')} in ${project.dir}/${inFolder(file)}`)).join('\n       ')}` : '\nReady. Add a component with "bunx @nullwa/ui add button".')
 }
 
 /**
@@ -440,7 +476,7 @@ function update(names, options) {
 
   const files = withBorrowed(library, chosen.length ? chosen : present)
   const changes = startChanges(project, { ...options, update: true })
-  for (const file of files) changes.copy(inFolder(file), withRelativeImports(file))
+  for (const file of files) changes.copy(inFolder(file), withImports(file, project))
   // only the file: whoever has the theme already loads it, perhaps in a way of their own
   if (!chosen.length && existsSync(join(PROJECT, project.dir, THEME))) changes.copy(THEME, read(join(SOURCE, 'styles/theme.css')))
 
@@ -450,7 +486,7 @@ function update(names, options) {
   if (behind.length)
     warn(`These differ from the newest version. They were left alone, because you changed them or added them before updates were tracked:\n  ${behind.join('\n  ')}\n  To take the newest one and lose your changes: bunx @nullwa/ui update <component> --overwrite`)
 
-  finish(project, files.flatMap((file) => file.packages), [], options)
+  finish(project, files.flatMap((file) => file.packages), options.alias && project.packages.vite ? [VITE] : [], options)
   if (options.dryRun) return
   if (updated) console.log(`\nUpdated ${updated} ${updated === 1 ? 'file' : 'files'}.`)
   else if (!behind.length) console.log('Everything is up to date.')
@@ -464,6 +500,11 @@ function update(names, options) {
  * Something the person can put right, shown as a message and not as a crash.
  */
 class Problem extends Error {}
+
+/**
+ * What is left to do in a Vite project that uses its import path.
+ */
+const VITE = 'If Vite doesn’t know the import path yet, add it to resolve.alias in vite.config too.'
 
 /**
  * The line that loads Tailwind, or one of its parts.
@@ -574,6 +615,8 @@ try {
       'all': { type: 'boolean' },
       'dir': { type: 'string' },
       'css': { type: 'string' },
+      'alias': { type: 'boolean' },
+      'no-alias': { type: 'boolean' },
       'overwrite': { type: 'boolean' },
       'dry-run': { type: 'boolean' },
       'no-install': { type: 'boolean' },
@@ -581,7 +624,7 @@ try {
     },
   })
   const [command, ...names] = positionals
-  const options = { ...values, dryRun: values['dry-run'], noInstall: values['no-install'] }
+  const options = { ...values, dryRun: values['dry-run'], noInstall: values['no-install'], noAlias: values['no-alias'] }
 
   if (values.help || !command) console.log(HELP)
   else if (command === 'list') list()
