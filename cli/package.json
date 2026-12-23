@@ -1,15 +1,35 @@
 {
   "name": "@nullwa/ui",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Adds BYRSA's React components to your project, with everything they need.",
   "type": "module",
-  "bin": { "ui": "index.mjs" },
-  "files": ["index.mjs", "files", "CHANGELOG.md"],
+  "bin": {
+    "ui": "index.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "files",
+    "CHANGELOG.md"
+  ],
   "scripts": {
     "prepack": "bun build.mjs"
   },
-  "publishConfig": { "access": "public" },
-  "engines": { "node": ">=18" },
-  "repository": { "type": "git", "url": "git+https://github.com/nullwa/ui.git", "directory": "cli" },
-  "keywords": ["react", "components", "tailwindcss", "ui", "cli"]
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nullwa/ui.git",
+    "directory": "cli"
+  },
+  "keywords": [
+    "react",
+    "components",
+    "tailwindcss",
+    "ui",
+    "cli"
+  ]
 }
