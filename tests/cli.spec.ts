@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { expect, test } from '@playwright/test'
@@ -50,6 +51,62 @@ test('files you changed are kept, unless you ask', () => {
   expect(readFileSync(button, 'utf8')).toBe('// mine\n')
   run(project, 'add', 'button', '--overwrite')
   expect(readFileSync(button, 'utf8')).toBe(original)
+})
+
+test('update brings untouched files to this version, and only names the ones you changed', () => {
+  const project = makeProject({ 'app/globals.css': '' })
+  run(project, 'add', 'modal')
+  const file = (name: string) => join(project, 'core', name)
+  const original = readFileSync(file('ui/button.tsx'), 'utf8')
+  expect(run(project, 'update').output).toContain('Everything is up to date.')
+
+  // your own change, with nothing newer in the library: nothing to say, and --overwrite doesn't lose it
+  writeFileSync(file('ui/modal.tsx'), '// mine\n')
+  expect(run(project, 'update', '--overwrite').output).toContain('Everything is up to date.')
+  expect(readFileSync(file('ui/modal.tsx'), 'utf8')).toBe('// mine\n')
+
+  // what an older version left: the file, and its fingerprint in byrsa.json
+  const older = (name: string) => {
+    const config = JSON.parse(readFileSync(join(project, 'byrsa.json'), 'utf8')) as { files: Record<string, string> }
+    config.files[name] = createHash('sha256').update('// old\n').digest('hex').slice(0, 16)
+    writeFileSync(join(project, 'byrsa.json'), JSON.stringify(config))
+  }
+  writeFileSync(file('ui/button.tsx'), '// old\n')
+  older('ui/button.tsx')
+  older('ui/modal.tsx')
+  expect(run(project, 'update', '--dry-run').output).toContain('~ core/ui/button.tsx')
+  expect(readFileSync(file('ui/button.tsx'), 'utf8')).toBe('// old\n')
+  const { output } = run(project, 'update')
+  expect(output).toContain('Updated 1 file.')
+  expect(output).toMatch(/differ from the newest version[^]*core\/ui\/modal\.tsx/)
+  expect(readFileSync(file('ui/button.tsx'), 'utf8')).toBe(original)
+  expect(readFileSync(file('ui/modal.tsx'), 'utf8')).toBe('// mine\n')
+
+  run(project, 'update', 'modal', '--overwrite')
+  expect(readFileSync(file('ui/modal.tsx'), 'utf8')).toContain('Modal')
+  expect(run(project, 'update', 'table').output).toContain('Not in core yet: table')
+})
+
+test('adding a component updates an untouched one it borrows', () => {
+  const project = makeProject({ 'app/globals.css': '' })
+  run(project, 'add', 'button')
+  const button = join(project, 'core/ui/button.tsx')
+  const original = readFileSync(button, 'utf8')
+  writeFileSync(button, '// old\n')
+  const config = JSON.parse(readFileSync(join(project, 'byrsa.json'), 'utf8')) as { files: Record<string, string> }
+  config.files['ui/button.tsx'] = createHash('sha256').update('// old\n').digest('hex').slice(0, 16)
+  writeFileSync(join(project, 'byrsa.json'), JSON.stringify(config))
+  expect(run(project, 'add', 'modal').output).toContain('~ core/ui/button.tsx')
+  expect(readFileSync(button, 'utf8')).toBe(original)
+})
+
+test('every component is on the npm page, and its docs page shows how to add it', () => {
+  const page = readFileSync('cli/README.md', 'utf8')
+  for (const file of readdirSync('core/ui')) {
+    const name = file.replace('.tsx', '')
+    expect(page).toContain(`/base/${name})`)
+    expect(readFileSync(`docs/base/${name}.mdx`, 'utf8'), name).toContain(`bunx @nullwa/ui add ${name}\n`)
+  }
 })
 
 test('a chosen folder is remembered', () => {

@@ -8,11 +8,15 @@ import { story } from '@/components/stories/command-palette.story'
 
 <story.WithControl />
 
+```bash
+bunx @nullwa/ui add command-palette
+```
+
 ```tsx
 import { CommandPalette, type CommandPaletteItem } from '@/core/ui/command-palette'
 ```
 
-The keys in the hints are [Kbd](/base/kbd), and it opens, closes and stops the page scrolling with the same helpers as [Modal](/base/modal). Copy `kbd.tsx`, `core/utils/dialog.ts` and `core/utils/scroll-lock.ts` along with `command-palette.tsx`.
+The keys in the hints are [Kbd](/base/kbd), and it opens, closes and stops the page scrolling with the same helpers as [Modal](/base/modal). The command adds them too.
 
 ## Overview
 

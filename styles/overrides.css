@@ -4,6 +4,12 @@
    Unlayered on purpose, so these beat Fumadocs' layered styles.
    ============================================================ */
 
+/* The docs keep Fumadocs' own page colours, not the ones theme.css gives a project. */
+body {
+  background-color: var(--color-fd-background);
+  color: var(--color-fd-foreground);
+}
+
 /* MDX prose has a hardcoded 16px base; headings, margins and code inside it
    are sized in `em`, so shifting the base shifts all of them. */
 .prose {

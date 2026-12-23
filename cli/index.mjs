@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, posix, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -30,9 +31,15 @@ const SOURCE = IN_REPO ? join(HERE, '..') : join(HERE, 'files')
 const PROJECT = process.cwd()
 
 /**
- * Where a folder chosen with `--dir` is remembered.
+ * Where the folder of the files is remembered, and what each file was when it was installed.
+ * With that, an update can tell a file someone changed from one that is only older.
  */
 const CONFIG = 'byrsa.json'
+
+/**
+ * The theme's name in the project.
+ */
+const THEME = 'theme.css'
 
 /**
  * The packages every component needs, through the class helper.
@@ -61,6 +68,7 @@ const HELP = `@nullwa/ui: adds BYRSA's React components to your project
 
   bunx @nullwa/ui add <component...>   adds components, and everything they need
   bunx @nullwa/ui init                 sets the project up, without a component
+  bunx @nullwa/ui update [component]   brings files you haven't changed to this version
   bunx @nullwa/ui list                 lists the components
 
   --all            with add: every component
@@ -149,7 +157,7 @@ function withBorrowed(library, start) {
  * Reads what matters about the project.
  *
  * @param options The options of the command.
- * @returns Its packages, its package manager, and where the files go.
+ * @returns Its packages, its package manager, where the files go, and the hash each one was installed with.
  * @throws {Problem} When it isn't a React project, or uses Tailwind CSS v3.
  */
 function readProject(options) {
@@ -161,9 +169,11 @@ function readProject(options) {
   if (major(packages.react) < 19) warn('The components need React 19, and this project has an older version.')
   if (major(packages.tailwindcss) < 4) throw new Problem('The components need Tailwind CSS v4, and this project has v3.\nUpgrade it first: https://tailwindcss.com/docs/upgrade-guide')
 
-  const remembered = existsSync(join(PROJECT, CONFIG)) ? JSON.parse(read(join(PROJECT, CONFIG))).dir : undefined
-  const dir = inside(options.dir ?? remembered ?? (existsSync(join(PROJECT, 'src')) ? 'src/core' : 'core'), '--dir')
-  return { packages, manager: findManager(), dir }
+  const remembered = existsSync(join(PROJECT, CONFIG)) ? JSON.parse(read(join(PROJECT, CONFIG))) : {}
+  const dir = inside(options.dir ?? remembered.dir ?? (existsSync(join(PROJECT, 'src')) ? 'src/core' : 'core'), '--dir')
+  // in another folder there is nothing installed yet
+  const installed = dir === remembered.dir ? remembered.files : undefined
+  return { packages, manager: findManager(), dir, installed: { ...installed } }
 }
 
 /**
@@ -204,25 +214,33 @@ function findStylesheet(chosen) {
 /**
  * Collects the changes to the project, to make them at the end or only show them.
  *
+ * @param project The project.
  * @param options The options of the command.
  * @returns The files to write, those already there, and those left alone because they were changed.
  */
-function startChanges(options) {
+function startChanges(project, options) {
   const changes = { write: new Map(), same: [], kept: [] }
   return {
     ...changes,
     /**
-     * Adds a file of the library, unless the project has its own version of it.
+     * Adds a file of the library, or brings it to this version, unless someone changed it.
      *
-     * @param path Where it goes in the project.
+     * @param name Where it goes in the project's folder for them, such as `ui/button.tsx`.
      * @param text What it contains.
      */
-    copy(path, text) {
-      const target = join(PROJECT, path)
-      if (!existsSync(target)) changes.write.set(path, { text, isNew: true })
-      else if (read(target) === text) changes.same.push(path)
-      else if (options.overwrite) changes.write.set(path, { text, isNew: false })
-      else changes.kept.push(path)
+    copy(name, text) {
+      const path = `${project.dir}/${name}`
+      const isNew = !existsSync(join(PROJECT, path))
+      const current = isNew ? undefined : read(join(PROJECT, path))
+      // the library's file is still the one that was installed: any difference is the person's own
+      const nothingNew = project.installed[name] === hash(text)
+      const untouched = !isNew && project.installed[name] === hash(current)
+      const replace = options.overwrite && !(options.update && nothingNew)
+
+      if (current !== text && !isNew && !untouched && !replace) return changes.kept.push({ path, nothingNew })
+      if (current === text) changes.same.push(path)
+      else changes.write.set(path, { text, isNew })
+      project.installed[name] = hash(text)
     },
     /**
      * Changes a file of the project itself.
@@ -245,8 +263,8 @@ function startChanges(options) {
  * @returns What is left for the person to do, if anything.
  */
 function planTheme(project, changes, options) {
-  const theme = `${project.dir}/theme.css`
-  changes.copy(theme, read(join(SOURCE, 'styles/theme.css')))
+  const theme = `${project.dir}/${THEME}`
+  changes.copy(THEME, read(join(SOURCE, 'styles/theme.css')))
 
   const found = findStylesheet(options.css)
   const file = found ?? (existsSync(join(PROJECT, 'src')) ? 'src/globals.css' : 'globals.css')
@@ -291,6 +309,47 @@ function withRelativeImports(file) {
     const path = posix.relative(folder, to)
     return `${start}${path.startsWith('.') ? path : `./${path}`}'`
   })
+}
+
+/**
+ * Makes the planned changes, remembers what was installed, and says what was done.
+ *
+ * @param project The project.
+ * @param changes The changes.
+ * @param options The options of the command.
+ */
+function makeChanges(project, changes, options) {
+  const files = Object.fromEntries(Object.entries(project.installed).sort(([a], [b]) => (a < b ? -1 : 1)))
+  const config = `${JSON.stringify({ dir: project.dir, files }, null, 2)}\n`
+  if (!existsSync(join(PROJECT, CONFIG)) || read(join(PROJECT, CONFIG)) !== config) changes.edit(CONFIG, config)
+
+  for (const [path, { text, isNew }] of changes.write) {
+    if (!options.dryRun) {
+      mkdirSync(dirname(join(PROJECT, path)), { recursive: true })
+      writeFileSync(join(PROJECT, path), text)
+    }
+    console.log(`${isNew ? '+' : '~'} ${path}`)
+  }
+  if (changes.same.length) console.log(`= ${changes.same.length} already there: ${changes.same.map((path) => basename(path)).join(', ')}`)
+}
+
+/**
+ * Installs the packages that are missing, and lists what is left to do.
+ *
+ * @param project The project.
+ * @param packages The packages the files need.
+ * @param todo What is left for the person to do; empty ones are skipped.
+ * @param options The options of the command.
+ * @throws {Problem} When the packages couldn't be installed.
+ */
+function finish(project, packages, todo, options) {
+  const missing = [...new Set(packages)].filter((name) => !project.packages[name])
+  const left = missing.length ? install(project, missing, options) : undefined
+  if (left && !options.dryRun && !options.noInstall) throw new Problem(`The files are in, but the packages couldn't be installed. Run:\n  ${left}`)
+
+  const steps = [left && `Install the packages: ${left}`, ...todo].filter(Boolean)
+  if (steps.length) console.log(`\nLeft to do:\n${steps.map((step) => `- ${step}`).join('\n')}`)
+  if (options.dryRun) console.log('\nNothing was changed.')
 }
 
 /**
@@ -347,32 +406,54 @@ function add(names, options) {
   const files = withBorrowed(library, [...chosen, library.get('core/utils/tw-merge.ts')])
   const project = readProject(options)
 
-  const changes = startChanges(options)
-  for (const file of files) changes.copy(file.path.replace(/^core/, project.dir), withRelativeImports(file))
+  const changes = startChanges(project, options)
+  for (const file of files) changes.copy(inFolder(file), withRelativeImports(file))
   const todo = [planTheme(project, changes, options)]
   const tailwind = planTailwind(project, changes)
   todo.push(tailwind.todo)
-  if (options.dir) changes.edit(CONFIG, `${JSON.stringify({ dir: project.dir }, null, 2)}\n`)
+  makeChanges(project, changes, options)
+  if (changes.kept.length) warn(`Left alone, because they differ from the library's: ${changes.kept.map(({ path }) => path).join(', ')}\n  Use --overwrite to replace them.`)
 
-  for (const [path, { text, isNew }] of changes.write) {
-    if (!options.dryRun) {
-      mkdirSync(dirname(join(PROJECT, path)), { recursive: true })
-      writeFileSync(join(PROJECT, path), text)
-    }
-    console.log(`${isNew ? '+' : '~'} ${path}`)
-  }
-  if (changes.same.length) console.log(`= ${changes.same.length} already there: ${changes.same.map((path) => basename(path)).join(', ')}`)
-  if (changes.kept.length) warn(`Left alone, because they differ from the library's: ${changes.kept.join(', ')}\n  Use --overwrite to replace them.`)
+  finish(project, [...tailwind.packages, ...BASE, ...files.flatMap((file) => file.packages)], todo, options)
+  if (options.dryRun) return
+  console.log(chosen.length ? `\nReady: ${chosen.map((file) => `${file.parts.join(', ')} in ${project.dir}/${inFolder(file)}`).join('\n       ')}` : '\nReady. Add a component with "bunx @nullwa/ui add button".')
+}
 
-  const missing = [...new Set([...tailwind.packages, ...BASE, ...files.flatMap((file) => file.packages)])].filter((name) => !project.packages[name])
-  const left = missing.length ? install(project, missing, options) : undefined
-  if (left && !options.dryRun && !options.noInstall) throw new Problem(`The files are in, but the packages couldn't be installed. Run:\n  ${left}`)
+/**
+ * Brings the components in the project to this version of the library, with anything new they borrow.
+ * A file someone changed is left alone, and named when the library has a newer one.
+ *
+ * @param names The components to update; none updates everything, the theme included.
+ * @param options The options of the command.
+ * @throws {Problem} When a component isn't in the project, or the packages couldn't be installed.
+ */
+function update(names, options) {
+  const library = readLibrary()
+  const project = readProject(options)
+  const isThere = (file) => existsSync(join(PROJECT, project.dir, inFolder(file)))
 
-  if (left) todo.unshift(`Install the packages: ${left}`)
-  const steps = todo.filter(Boolean)
-  if (steps.length) console.log(`\nLeft to do:\n${steps.map((step) => `- ${step}`).join('\n')}`)
-  if (options.dryRun) return console.log('\nNothing was changed.')
-  console.log(chosen.length ? `\nReady: ${chosen.map((file) => `${file.parts.join(', ')} in ${file.path.replace(/^core/, project.dir)}`).join('\n       ')}` : '\nReady. Add a component with "bunx @nullwa/ui add button".')
+  const chosen = names.map((name) => findComponent(library, name))
+  const absent = chosen.filter((file) => !isThere(file)).map((file) => file.name)
+  if (absent.length) throw new Problem(`Not in ${project.dir} yet: ${absent.join(', ')}.\nAdd it with "bunx @nullwa/ui add ${absent.join(' ')}".`)
+  const present = [...library.values()].filter(isThere)
+  if (!present.length) throw new Problem(`There are no components in ${project.dir}. Add one with "bunx @nullwa/ui add button", or say where they are with --dir.`)
+
+  const files = withBorrowed(library, chosen.length ? chosen : present)
+  const changes = startChanges(project, { ...options, update: true })
+  for (const file of files) changes.copy(inFolder(file), withRelativeImports(file))
+  // only the file: whoever has the theme already loads it, perhaps in a way of their own
+  if (!chosen.length && existsSync(join(PROJECT, project.dir, THEME))) changes.copy(THEME, read(join(SOURCE, 'styles/theme.css')))
+
+  const updated = changes.write.size
+  makeChanges(project, changes, options)
+  const behind = changes.kept.filter(({ nothingNew }) => !nothingNew).map(({ path }) => path)
+  if (behind.length)
+    warn(`These differ from the newest version. They were left alone, because you changed them or added them before updates were tracked:\n  ${behind.join('\n  ')}\n  To take the newest one and lose your changes: bunx @nullwa/ui update <component> --overwrite`)
+
+  finish(project, files.flatMap((file) => file.packages), [], options)
+  if (options.dryRun) return
+  if (updated) console.log(`\nUpdated ${updated} ${updated === 1 ? 'file' : 'files'}.`)
+  else if (!behind.length) console.log('Everything is up to date.')
 }
 
 /** #endregion */
@@ -407,6 +488,26 @@ function isClose(typed, name) {
     row = next
   }
   return row[name.length] <= 2
+}
+
+/**
+ * Finds where a file of the library goes in the project's folder for them.
+ *
+ * @param file The file.
+ * @returns Its path without `core/`, such as `ui/button.tsx`.
+ */
+function inFolder(file) {
+  return file.path.replace(/^core\//, '')
+}
+
+/**
+ * Makes a short fingerprint of a text, to see later whether it changed.
+ *
+ * @param text The text.
+ * @returns 16 characters, the same for the same text.
+ */
+function hash(text) {
+  return createHash('sha256').update(text).digest('hex').slice(0, 16)
 }
 
 /**
@@ -485,6 +586,7 @@ try {
   if (values.help || !command) console.log(HELP)
   else if (command === 'list') list()
   else if (command === 'init') add([], options)
+  else if (command === 'update') update(names, options)
   else if (command === 'add') {
     if (!names.length && !values.all) throw new Problem('Say what to add, such as "bunx @nullwa/ui add button", or use --all.')
     add(names, options)

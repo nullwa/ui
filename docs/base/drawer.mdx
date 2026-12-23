@@ -8,11 +8,15 @@ import { story } from "@/components/stories/drawer.story";
 
 <story.WithControl />
 
+```bash
+bunx @nullwa/ui add drawer
+```
+
 ```tsx
 import { Drawer } from "@/core/ui/drawer";
 ```
 
-Drawer takes its heading and close button from [Modal](/base/modal), and opens, closes and stops the page scrolling with the same helpers. Copy `modal.tsx`, `button.tsx` (which Modal uses), `core/utils/dialog.ts` and `core/utils/scroll-lock.ts` along with `drawer.tsx`.
+Drawer takes its heading and close button from [Modal](/base/modal), and opens, closes and stops the page scrolling with the same helpers. The command adds them too.
 
 ## Overview
 

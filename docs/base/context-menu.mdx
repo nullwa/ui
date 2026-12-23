@@ -8,11 +8,15 @@ import { story } from "@/components/stories/context-menu.story";
 
 <story.WithControl />
 
+```bash
+bunx @nullwa/ui add context-menu
+```
+
 ```tsx
 import { ContextMenu, type ContextMenuItem } from "@/core/ui/context-menu";
 ```
 
-The line between groups is a [Separator](/base/separator), and the menus are placed by a shared helper. Copy `separator.tsx` and `core/utils/position.ts` along with `context-menu.tsx`.
+The line between groups is a [Separator](/base/separator), and the menus are placed by a shared helper. The command adds them too.
 
 ## Overview
 

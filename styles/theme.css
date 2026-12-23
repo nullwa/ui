@@ -142,8 +142,9 @@
   h6 {
     @apply text-base font-semibold tracking-tight;
   }
+  /* the page itself, so text stays readable when the theme turns dark; a class on <body> still wins */
   body {
-    @apply text-base;
+    @apply bg-background-main text-base text-foreground-primary;
   }
   /* ------------------------------------------------- */
   /* light theme                                       */

@@ -9,6 +9,12 @@
   Semantic colour tokens, a 14px type scale, and light and dark themes from one file.
 </p>
 
+<p align="center">
+  <a href="https://byrsa-ui.vercel.app">See the components live</a>
+</p>
+
+<img src="public/components.png" alt="Buttons, fields, a calendar, tabs and other components, in light and dark" />
+
 ---
 
 ## Components
@@ -73,13 +79,14 @@ bunx @nullwa/ui add date-picker
 
 This copies the date picker into your project with everything it needs: the components it borrows (calendar, label, tooltip, field message), their helpers, the packages and the theme. The first time, it also sets up Tailwind CSS v4 if it is missing, and imports the theme in your main CSS file. The project needs React 19.
 
-| Command                              | What it does                                                      |
-| ------------------------------------ | ----------------------------------------------------------------- |
-| `bunx @nullwa/ui add <component...>` | Adds components and everything they need. `--all` adds every one. |
-| `bunx @nullwa/ui init`               | Sets the project up without adding a component.                   |
-| `bunx @nullwa/ui list`               | Lists the components, and what each one brings along.             |
+| Command                                 | What it does                                                      |
+| --------------------------------------- | ----------------------------------------------------------------- |
+| `bunx @nullwa/ui add <component...>`    | Adds components and everything they need. `--all` adds every one. |
+| `bunx @nullwa/ui update [component...]` | Brings the files you haven't changed to the newest version.       |
+| `bunx @nullwa/ui init`                  | Sets the project up without adding a component.                   |
+| `bunx @nullwa/ui list`                  | Lists the components, and what each one brings along.             |
 
-The files go in `src/core`, or `core` without a `src` folder; `--dir` picks another. They are yours to change: adding a component again leaves files you have changed alone, unless you pass `--overwrite`. The other options are in [`cli/README.md`](cli/README.md).
+The files go in `src/core`, or `core` without a `src` folder; `--dir` picks another. They are yours to change: adding a component again leaves files you have changed alone, unless you pass `--overwrite`. `bunx @nullwa/ui@latest update` brings the ones you haven't changed to the newest version. The other options are in [`cli/README.md`](cli/README.md).
 
 ```tsx
 import { Button } from "./core/ui/button";
