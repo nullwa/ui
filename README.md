@@ -13,7 +13,7 @@
 
 ## Components
 
-Each component is a single file in [`core/ui`](core/ui). Some are built from others: the date picker uses the calendar, and shares its label with Input and Select. The [`byrsa-ui` command](#using-a-component-in-your-project) brings those along, and `bunx @nullwa/byrsa-ui list` shows which.
+Each component is a single file in [`core/ui`](core/ui). Some are built from others: the date picker uses the calendar, and shares its label with Input and Select. The [`@nullwa/ui` command](#using-a-component-in-your-project) brings those along, and `bunx @nullwa/ui list` shows which.
 
 | Component       | What it does                                                                                               |
 | --------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -32,6 +32,7 @@ Each component is a single file in [`core/ui`](core/ui). Some are built from oth
 | Field message   | The line under a field: its hint, or the error that takes its place.                                       |
 | Kbd             | A key or a shortcut of several keys, set in the text.                                                      |
 | Input           | Prefix and suffix, number stepper, show password, and the browser's own form validation.                   |
+| Code input      | One box per character for a code from an email or a text message, or a PIN.                                |
 | Textarea        | Grows with its text up to a limit, counts characters, validates like Input.                                |
 | Context menu    | Actions on right-click, the Menu key or a long press, with shortcuts, check marks and submenus.            |
 | Date picker     | Date, time, datetime or a range: typed or picked, with limits and locales.                                 |
@@ -67,16 +68,16 @@ They are built on native elements (`<button>`, `<input>`, `role='slider'`…), w
 ## Using a component in your project
 
 ```bash
-bunx @nullwa/byrsa-ui add date-picker
+bunx @nullwa/ui add date-picker
 ```
 
 This copies the date picker into your project with everything it needs: the components it borrows (calendar, label, tooltip, field message), their helpers, the packages and the theme. The first time, it also sets up Tailwind CSS v4 if it is missing, and imports the theme in your main CSS file. The project needs React 19.
 
-| Command                       | What it does                                                      |
-| ----------------------------- | ----------------------------------------------------------------- |
-| `byrsa-ui add <component...>` | Adds components and everything they need. `--all` adds every one. |
-| `byrsa-ui init`               | Sets the project up without adding a component.                   |
-| `byrsa-ui list`               | Lists the components, and what each one brings along.             |
+| Command                              | What it does                                                      |
+| ------------------------------------ | ----------------------------------------------------------------- |
+| `bunx @nullwa/ui add <component...>` | Adds components and everything they need. `--all` adds every one. |
+| `bunx @nullwa/ui init`               | Sets the project up without adding a component.                   |
+| `bunx @nullwa/ui list`               | Lists the components, and what each one brings along.             |
 
 The files go in `src/core`, or `core` without a `src` folder; `--dir` picks another. They are yours to change: adding a component again leaves files you have changed alone, unless you pass `--overwrite`. The other options are in [`cli/README.md`](cli/README.md).
 
@@ -118,7 +119,7 @@ Set `NEXT_PUBLIC_SITE_URL` in production, so social preview images get absolute 
 | ------------------------------------------ | ------------------------------------------------------------------ |
 | [`core/ui`](core/ui)                       | The components, one file each.                                     |
 | [`core/utils`](core/utils)                 | `tm()`, the Tailwind class merger, and `cva` for variants.         |
-| [`cli`](cli)                               | The `byrsa-ui` command that adds components to a project.          |
+| [`cli`](cli)                               | The `@nullwa/ui` command that adds components to a project.        |
 | [`styles`](styles)                         | `theme.css` (tokens), `global.css` (docs styles), `overrides.css`. |
 | [`docs`](docs)                             | The docs pages, in MDX. `docs/base` has one page per component.    |
 | [`components/stories`](components/stories) | The playground and examples for each component.                    |
@@ -128,7 +129,7 @@ Set `NEXT_PUBLIC_SITE_URL` in production, so social preview images get absolute 
 
 ## Adding a component
 
-1. **Write it in one file** in `core/ui`. Import only from `@/core` and packages: the `byrsa-ui` command finds what to bring along from those imports. Use `cva` for its variants, with `state`, `size` and `radius` like the others, and `radius: 'none'` by default.
+1. **Write it in one file** in `core/ui`. Import only from `@/core` and packages: the `@nullwa/ui` command finds what to bring along from those imports. Use `cva` for its variants, with `state`, `size` and `radius` like the others, and `radius: 'none'` by default.
 2. **Export its parts by name** (`Accordion` and `AccordionItem`), not as `Accordion.Item`: Next.js server components can't read properties of a client component.
 3. **Add a story** in `components/stories/<name>.story.tsx`, with `defineStory` from `@/lib/story`. Examples render on the server, so they can't use hooks or pass functions.
 4. **Add a docs page** in `docs/base/<name>.mdx`, and list it in `docs/base/meta.json`.

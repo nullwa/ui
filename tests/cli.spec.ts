@@ -138,7 +138,7 @@ function makeProject(files: Record<string, string>, dependencies: Record<string,
  * Runs the command in a project, without installing packages.
  *
  * @param project The project's folder.
- * @param args What comes after `byrsa-ui`.
+ * @param args What comes after `@nullwa/ui`.
  * @returns What it printed, and its exit code.
  */
 function run(project: string, ...args: string[]) {

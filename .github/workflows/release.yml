@@ -96,7 +96,7 @@ jobs:
       - name: Choose the version
         id: version
         run: |
-          published=$(npm view @nullwa/byrsa-ui version)
+          published=$(npm view @nullwa/ui version)
           version=$(node next-version.mjs "$published")
           npm version "$version" --no-git-tag-version --allow-same-version
           echo "version=$version" >> "$GITHUB_OUTPUT"

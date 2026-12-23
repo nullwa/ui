@@ -11,7 +11,7 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * Figma source: → Label;
  *
  * The name of a field.
- * Input, Textarea, Select, Date picker, File upload, Slider and RadioGroup use it for their `label`. Use it yourself for a
+ * Input, Code input, Textarea, Select, Date picker, File upload, Slider and RadioGroup use it for their `label`. Use it yourself for a
  * field of your own, or a group of them. It is a real `<label>`, so clicking it focuses the field `htmlFor` points at;
  * `as='legend'` names a `<fieldset>` instead.
  *

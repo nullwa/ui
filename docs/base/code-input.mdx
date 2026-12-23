@@ -1,0 +1,157 @@
+---
+title: Code input
+description: A code input takes a short code, one box per character, such as the one sent to sign in.
+icon: RectangleEllipsis
+---
+
+import { story } from '@/components/stories/code-input.story'
+
+<story.WithControl />
+
+```tsx
+import { CodeInput } from '@/core/ui/code-input'
+```
+
+The name above the boxes is a [Label](/base/label), and the hint or error under them a [Field message](/base/field-message). Copy `label.tsx`, `tooltip.tsx` (which Label uses), `core/utils/position.ts` (which Tooltip uses), `field-message.tsx` and `core/utils/validation.ts` along with `code-input.tsx`.
+
+## Overview
+
+A code input shows how long a code is and how much of it is typed. The boxes are drawn behind one real `<input>`, so pasting, the code a phone suggests, forms and screen readers work as with any field.
+
+### When to use
+
+- For a code of a known length that people copy or type once: from an email, a text message or an authenticator app.
+- For a PIN, with `mask`.
+
+### When not to use
+
+- **For a code whose length varies.** Use an [Input](/base/input).
+- **For a password, a phone number or a card number.** Use an [Input](/base/input), where a long value is easier to read and correct.
+
+## Examples
+
+### Basic
+
+Say in `description` where the code was sent.
+
+<story.WithExample.Basic />
+
+### In groups
+
+`split` leaves a wider gap after every so many boxes. Use it when the code is written that way in the message.
+
+<story.WithExample.Split />
+
+### Letters and digits
+
+`characters='alphanumeric'` also takes the letters a to z. They stay as they were typed, so compare them without regard to case.
+
+<story.WithExample.Alphanumeric />
+
+### PIN
+
+`mask` shows dots. Turn `autoComplete` off, since a PIN isn't a code the phone has just received.
+
+<story.WithExample.Mask />
+
+### Validation
+
+A code with empty boxes can't be sent, and `required` also stops an empty one. Send the form below half filled.
+
+<story.WithExample.Validation />
+
+### Error from the server
+
+Pass the server's answer as `error`.
+
+<story.WithExample.Error />
+
+### Checking without a button
+
+`onComplete` gets the code each time every box is filled. Keep a button too: people who correct a code expect one. It needs a client component.
+
+```tsx
+'use client'
+
+const [code, setCode] = useState('')
+const [error, setError] = useState<string>()
+
+<CodeInput
+  label='Verification code'
+  value={code}
+  error={error}
+  onChange={(e) => {
+    setCode(e.target.value)
+    setError(undefined)
+  }}
+  onComplete={async (code) => {
+    if (await verify(code)) return router.push('/home')
+    setCode('')
+    setError('That code is wrong. Try again.')
+  }}
+/>
+```
+
+### Variants
+
+<story.WithExample.Variants />
+
+### Sizes
+
+The boxes are as tall as an [Input](/base/input) of the same `size`: 28px, 32px or 36px.
+
+<story.WithExample.Sizes />
+
+## Behavior
+
+| Action              | What happens                                                                                         |
+| ------------------- | ---------------------------------------------------------------------------------------------------- |
+| Typing              | Fills the box and moves to the next one. In a filled box, it replaces the character.                 |
+| Pasting             | Spaces, dashes and other characters that don't belong are dropped. A whole code replaces what is there. |
+| Clicking a box      | Selects its character, or goes to the first empty box.                                               |
+| Right-to-left pages | The boxes still run from left to right, as codes do.                                                 |
+
+## Accessibility
+
+| Key                 | Action                                                |
+| ------------------- | ----------------------------------------------------- |
+| `←` / `→`           | Moves to the box before or after.                     |
+| `Home` / `End`      | Moves to the first box, or after the last character.  |
+| `Backspace`         | Deletes the character, and those after it move up.    |
+| `Tab`               | Leaves the field: all the boxes are one stop.         |
+
+- **One field.** Screen readers hear one text field with its name and the whole code, not six fields.
+- **Name.** Always give it a `label`, or an `aria-label`.
+- **Time.** If the code expires, say so in `description`, and offer to send another.
+
+## API
+
+| Prop           | Type                                                                  | Default           | Description                                                        |
+| -------------- | --------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------ |
+| `label`        | `string`                                                              | none              | The name above the boxes. Without it, pass an `aria-label`.        |
+| `length`       | `number`                                                              | `6`               | How many characters the code has.                                  |
+| `split`        | `number`                                                              | none              | A wider gap after every so many boxes.                             |
+| `characters`   | `'digits' \| 'alphanumeric'`                                          | `'digits'`        | What can be typed.                                                 |
+| `mask`         | `boolean`                                                             | `false`           | Shows dots in place of the characters.                             |
+| `value`        | `string`                                                              | none              | The code, when you keep it yourself.                               |
+| `defaultValue` | `string`                                                              | none              | The code to start with.                                            |
+| `onChange`     | `(e: ChangeEvent<HTMLInputElement>) => void`                          | none              | Called on every change, with only allowed characters in the value. |
+| `onComplete`   | `(code: string) => void`                                              | none              | Called each time a change leaves every box filled.                 |
+| `description`  | `string`                                                              | none              | A hint under the boxes.                                            |
+| `error`        | `string`                                                              | none              | An error from outside, in place of the hint.                       |
+| `validate`     | `(code: string) => string \| undefined \| null`                       | none              | Your own rule, for a complete code: a message blocks the form.     |
+| `variant`      | `'outline' \| 'filled'`                                               | `'outline'`       | The look, as on Input.                                             |
+| `state`        | `'default' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'default'`       | The colour of the border.                                          |
+| `size`         | `'sm' \| 'md' \| 'lg'`                                                | `'md'`            | The size of a box: 28, 32 or 36px.                                 |
+| `radius`       | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'`                         | `'none'`          | The corners of each box.                                           |
+| `labels`       | `Partial<Labels>`                                                     | English           | The words shown: `incomplete`, the error of a code with empty boxes. |
+
+Every other `<input>` attribute is passed to the input: `name`, `required`, `disabled`, `autoFocus`…
+
+## Related
+
+<Cards>
+  <Card title='Input' href='/base/input' description='For any other short value.' />
+  <Card title='Field message' href='/base/field-message' description='The hint or error under the boxes.' />
+  <Card title='Forms' href='/forms' description='Fields together, with validation.' />
+</Cards>

@@ -1,20 +1,20 @@
-# @nullwa/byrsa-ui
+# @nullwa/ui
 
 Adds BYRSA's React components to your project. The files are copied in, so they are yours to change.
 
 ```bash
-bunx @nullwa/byrsa-ui add date-picker
+bunx @nullwa/ui add date-picker
 ```
 
-This adds the date picker, the components it borrows (calendar, label, tooltip, field message), their helpers, the packages they use and the theme. The first time, it also sets the project up. `npx @nullwa/byrsa-ui`, `pnpm dlx @nullwa/byrsa-ui` and `yarn dlx @nullwa/byrsa-ui` work the same.
+This adds the date picker, the components it borrows (calendar, label, tooltip, field message), their helpers, the packages they use and the theme. The first time, it also sets the project up. `npx @nullwa/ui`, `pnpm dlx @nullwa/ui` and `yarn dlx @nullwa/ui` work the same.
 
 ## Commands
 
-| Command                       | What it does                                                      |
-| ----------------------------- | ----------------------------------------------------------------- |
-| `byrsa-ui add <component...>` | Adds components and everything they need. `--all` adds every one. |
-| `byrsa-ui init`               | Sets the project up without adding a component.                   |
-| `byrsa-ui list`               | Lists the components, and what each one brings along.             |
+| Command                              | What it does                                                      |
+| ------------------------------------ | ----------------------------------------------------------------- |
+| `bunx @nullwa/ui add <component...>` | Adds components and everything they need. `--all` adds every one. |
+| `bunx @nullwa/ui init`               | Sets the project up without adding a component.                   |
+| `bunx @nullwa/ui list`               | Lists the components, and what each one brings along.             |
 
 ## Options
 

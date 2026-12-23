@@ -189,3 +189,25 @@ test('no field points at a message that isn’t on the page', async ({ page }) =
   )
   expect(dangling).toEqual([])
 })
+
+/** #region Leaving a field by pressing a button */
+
+test('input: a message that appears on leaving the field does not make the press on the button miss', async ({ page }) => {
+  await openDocs(page, 'input')
+  const root = example(page, 'validation')
+  const age = root.locator('input[name=age]')
+  await expect(async () => {
+    await age.fill('5')
+    await root.getByRole('button', { name: 'Create account' }).click()
+    // the press reached the form: its first wrong field, still empty, has the focus
+    await expect(root.locator('input[name=email]')).toBeFocused({ timeout: 1000 })
+  }).toPass({ timeout: 15000 })
+  await expect(age).toHaveAttribute('aria-invalid', 'true')
+  // once more from a fresh page state, so a retry above can't hide a missed press
+  await root.getByRole('button', { name: 'Reset' }).click()
+  await age.fill('5')
+  await root.getByRole('button', { name: 'Create account' }).click()
+  await expect(root.locator('input[name=email]')).toBeFocused({ timeout: 1000 })
+})
+
+/** #endregion */

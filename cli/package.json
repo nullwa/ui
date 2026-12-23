@@ -1,9 +1,9 @@
 {
-  "name": "@nullwa/byrsa-ui",
-  "version": "0.1.0",
+  "name": "@nullwa/ui",
+  "version": "0.2.0",
   "description": "Adds BYRSA's React components to your project, with everything they need.",
   "type": "module",
-  "bin": { "byrsa-ui": "index.mjs" },
+  "bin": { "ui": "index.mjs" },
   "files": ["index.mjs", "files", "CHANGELOG.md"],
   "scripts": {
     "prepack": "bun build.mjs"

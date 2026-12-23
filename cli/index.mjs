@@ -57,11 +57,11 @@ const LOCKFILES = { 'bun.lock': 'bun', 'bun.lockb': 'bun', 'pnpm-lock.yaml': 'pn
 /**
  * What `--help` prints.
  */
-const HELP = `@nullwa/byrsa-ui: adds BYRSA's React components to your project
+const HELP = `@nullwa/ui: adds BYRSA's React components to your project
 
-  byrsa-ui add <component...>   adds components, and everything they need
-  byrsa-ui init                 sets the project up, without a component
-  byrsa-ui list                 lists the components
+  bunx @nullwa/ui add <component...>   adds components, and everything they need
+  bunx @nullwa/ui init                 sets the project up, without a component
+  bunx @nullwa/ui list                 lists the components
 
   --all            with add: every component
   --dir <path>     where the files go (default: src/core or core)
@@ -122,7 +122,7 @@ function findComponent(library, wanted) {
   const found = components.find((file) => plain(file.name) === plain(wanted)) ?? components.find((file) => file.parts.some((part) => plain(part) === plain(wanted)))
   if (found) return found
   const close = components.filter((file) => isClose(plain(wanted), plain(file.name))).map((file) => file.name)
-  throw new Problem(`There is no component named "${wanted}".${close.length ? ` Did you mean ${close.join(' or ')}?` : ''}\nRun "bunx @nullwa/byrsa-ui list" to see them all.`)
+  throw new Problem(`There is no component named "${wanted}".${close.length ? ` Did you mean ${close.join(' or ')}?` : ''}\nRun "bunx @nullwa/ui list" to see them all.`)
 }
 
 /**
@@ -372,7 +372,7 @@ function add(names, options) {
   const steps = todo.filter(Boolean)
   if (steps.length) console.log(`\nLeft to do:\n${steps.map((step) => `- ${step}`).join('\n')}`)
   if (options.dryRun) return console.log('\nNothing was changed.')
-  console.log(chosen.length ? `\nReady: ${chosen.map((file) => `${file.parts.join(', ')} in ${file.path.replace(/^core/, project.dir)}`).join('\n       ')}` : '\nReady. Add a component with "bunx @nullwa/byrsa-ui add button".')
+  console.log(chosen.length ? `\nReady: ${chosen.map((file) => `${file.parts.join(', ')} in ${file.path.replace(/^core/, project.dir)}`).join('\n       ')}` : '\nReady. Add a component with "bunx @nullwa/ui add button".')
 }
 
 /** #endregion */
@@ -486,9 +486,9 @@ try {
   else if (command === 'list') list()
   else if (command === 'init') add([], options)
   else if (command === 'add') {
-    if (!names.length && !values.all) throw new Problem('Say what to add, such as "bunx @nullwa/byrsa-ui add button", or use --all.')
+    if (!names.length && !values.all) throw new Problem('Say what to add, such as "bunx @nullwa/ui add button", or use --all.')
     add(names, options)
-  } else throw new Problem(`There is no command "${command}". Run "bunx @nullwa/byrsa-ui --help" to see them.`)
+  } else throw new Problem(`There is no command "${command}". Run "bunx @nullwa/ui --help" to see them.`)
 } catch (error) {
   // a wrong option is the person's to put right too; anything else is a bug, and shows where it is
   if (!(error instanceof Problem) && !error.code?.startsWith('ERR_PARSE_ARGS')) throw error

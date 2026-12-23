@@ -128,6 +128,21 @@ export function useValidation<T extends FieldElement>(options: Options<T>) {
     return () => form.removeEventListener('reset', reset)
   }, [])
 
+  // whether the mouse or a finger is down, for the moment the field is left
+  const pressing = useRef(false)
+  useEffect(() => {
+    const down = () => (pressing.current = true)
+    const up = () => (pressing.current = false)
+    window.addEventListener('pointerdown', down, true)
+    window.addEventListener('pointerup', up, true)
+    window.addEventListener('pointercancel', up, true)
+    return () => {
+      window.removeEventListener('pointerdown', down, true)
+      window.removeEventListener('pointerup', up, true)
+      window.removeEventListener('pointercancel', up, true)
+    }
+  }, [])
+
   const handleChange = (e: ChangeEvent<T>) => {
     const next = check(e.currentTarget)
     if (showOn === 'change' || touched.current) setOwn(next)
@@ -138,7 +153,20 @@ export function useValidation<T extends FieldElement>(options: Options<T>) {
     if (showOn === 'leave') {
       // leaving an empty field you never typed in isn't a mistake yet
       if (e.currentTarget.value !== '') touched.current = true
-      if (touched.current) setOwn(check(e.currentTarget))
+      const show = () => {
+        if (touched.current && inner.current) setOwn(check(inner.current))
+      }
+      // a press on a button takes the focus before the click: a message showing now would move the button away
+      // from under the pointer, and the click would miss it, so it waits until the click is done
+      if (pressing.current) {
+        const wait = new AbortController()
+        const done = () => {
+          wait.abort()
+          setTimeout(show)
+        }
+        window.addEventListener('pointerup', done, { signal: wait.signal })
+        window.addEventListener('pointercancel', done, { signal: wait.signal })
+      } else show()
     }
     onBlur?.(e)
   }
