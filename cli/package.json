@@ -1,6 +1,6 @@
 {
   "name": "@nullwa/ui",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Adds BYRSA's React components to your project, with everything they need.",
   "license": "MIT",
   "type": "module",
