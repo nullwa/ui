@@ -78,7 +78,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: write # the tag and the release
+      contents: write # the new version, the tag and the release
       packages: write # GitHub Packages
       id-token: write # signs in to npm without a token (trusted publishing)
     defaults:
@@ -116,8 +116,26 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
-      - name: Tag the version and make a release
-        run: gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+      # the tag is on the commit with the new version, so the next run sees nothing left to release
+      - name: Save the version and tag it
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json
+          git diff --cached --quiet || git commit -m "chore: release v$VERSION"
+          git tag "v$VERSION"
+          git push origin "v$VERSION"
+          # when main has moved on in the meantime, both are kept
+          git push origin HEAD:main || {
+            git fetch origin main
+            git merge --no-edit origin/main
+            git push origin HEAD:main
+          }
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+
+      - name: Make a release
+        run: gh release create "v$VERSION" --verify-tag --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}

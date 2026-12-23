@@ -31,3 +31,7 @@ This adds the date picker, the components it borrows (calendar, label, tooltip, 
 React 19 and Tailwind CSS v4. Tailwind is installed and set up when it is missing; version 3 has to be upgraded first.
 
 The theme sets the colours, and a type scale 2px smaller than Tailwind's, for the whole project. Add `class="dark"` to `<html>` for the dark theme.
+
+## License
+
+MIT

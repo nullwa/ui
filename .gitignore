@@ -13,6 +13,7 @@
 /build
 /cli/files
 /cli/CHANGELOG.md
+/cli/LICENSE
 /cli/*.tgz
 *.tsbuildinfo
 

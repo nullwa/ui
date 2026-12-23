@@ -140,7 +140,9 @@ The [`cli`](cli) folder is the npm package. It carries its own copy of the compo
 
 A push to `main` publishes it when [`core`](core), [`styles/theme.css`](styles/theme.css) or [`cli`](cli) changed since the last release. [`release.yml`](.github/workflows/release.yml) runs the type check, the lint and all the tests, and if they pass it publishes to npm and GitHub Packages, and adds a tag and a release with the version.
 
-The last number of the version goes up by itself: `0.1.0`, `0.1.1`, `0.1.2`. For a bigger step, change `version` in [`cli/package.json`](cli/package.json) to the one you want, such as `0.2.0`, and push. That file isn't changed by the releases, so the current version is the one on npm.
+The last number of the version goes up by itself: `0.1.0`, `0.1.1`, `0.1.2`. For a bigger step, change `version` in [`cli/package.json`](cli/package.json) to the one you want, such as `0.2.0`, and push.
+
+Each release saves its version in that file, in a commit of its own on `main` (`chore: release v0.1.2`). So run `git pull` before your next push.
 
 The changelog is made from the commit messages. It is in each release on GitHub, and as `CHANGELOG.md` in the npm package:
 
@@ -153,3 +155,7 @@ The changelog is made from the commit messages. It is in each release on GitHub,
 | `docs`, `test`, `chore`, `ci`, `build`, `style` | Left out         |
 
 To try it before publishing, run it from any project by its path: `bun <path to this repository>/cli/index.mjs add button`.
+
+## License
+
+[MIT](LICENSE)
