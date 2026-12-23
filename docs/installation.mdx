@@ -1,0 +1,163 @@
+---
+title: Installation
+description: Add components to your project with one command.
+icon: Download
+---
+
+import { Tab, Tabs } from 'fumadocs-ui/components/tabs'
+
+The components are copied into your project, so they are yours to read and change. One command does it, and also sets the project up the first time.
+
+## Before you start
+
+- **React 19.** Next.js, Vite and other React setups work.
+- **Tailwind CSS v4.** If you don't have Tailwind, the command installs it. If you have version 3, [upgrade it first](https://tailwindcss.com/docs/upgrade-guide).
+
+## Add a component
+
+Run this in the root of your project:
+
+<Tabs items={['bun', 'npm', 'pnpm', 'yarn']} groupId='package-manager' persist>
+  <Tab value='bun'>
+    ```bash
+    bunx @nullwa/ui@latest add button
+    ```
+  </Tab>
+  <Tab value='npm'>
+    ```bash
+    npx @nullwa/ui@latest add button
+    ```
+  </Tab>
+  <Tab value='pnpm'>
+    ```bash
+    pnpm dlx @nullwa/ui@latest add button
+    ```
+  </Tab>
+  <Tab value='yarn'>
+    ```bash
+    yarn dlx @nullwa/ui@latest add button
+    ```
+  </Tab>
+</Tabs>
+
+Name several to add them together, or use `--all` for every component:
+
+```bash
+bunx @nullwa/ui@latest add input select date-picker
+```
+
+What a component is built from comes with it: `date-picker` also adds the calendar, the label, the tooltip and the field message.
+
+## Use it
+
+```tsx
+import { Button } from '@/core/ui/button'
+
+export default function Page() {
+  return <Button label='Save changes' state='brand' />
+}
+```
+
+Every component starts with `'use client'`, so you can import it straight into a Next.js server component.
+
+## What it changes
+
+| File                 | What happens                                                                    |
+| -------------------- | ------------------------------------------------------------------------------- |
+| `core/ui`            | The components. The folder is `src/core` when your project has a `src` folder.  |
+| `core/utils`         | The helpers they share.                                                         |
+| `core/theme.css`     | The colours, the type scale and the dark theme.                                 |
+| Your main CSS file   | Two imports at the top: Tailwind, if it isn't there yet, and the theme.         |
+| `package.json`       | `class-variance-authority` and `tailwind-merge`, and Tailwind if it is missing. |
+| `postcss.config.mjs` | Added only when the command installs Tailwind.                                  |
+| `byrsa.json`         | What was installed, for updates. Keep it in your repository.                    |
+
+To see it all before anything changes, add `--dry-run`.
+
+## Import path
+
+In Next.js, imports use the `@/` path from your `tsconfig.json`. Most projects have one; if yours doesn't, add it before the first component:
+
+```json title="tsconfig.json"
+{
+  "compilerOptions": {
+    "paths": { "@/*": ["./*"] }
+  }
+}
+```
+
+With a `src` folder, write `./src/*` instead.
+
+### Vite
+
+Vite doesn't read the path from `tsconfig.json` by itself, so it is needed in both files:
+
+```ts title="vite.config.ts"
+import { fileURLToPath } from 'node:url'
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [react()],
+  resolve: {
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
+})
+```
+
+Then ask for it with `--alias`. The choice is remembered:
+
+```bash
+bunx @nullwa/ui@latest add button --alias
+```
+
+Without it, the components import each other with relative paths, which need no setup.
+
+## Dark theme
+
+Add the `dark` class to `<html>`. The page and every component follow it.
+
+```tsx
+<html lang='en' className='dark'>
+```
+
+The theme doesn't follow the system's setting by itself. To let people choose, switch that class, for example with [next-themes](https://github.com/pacocoursey/next-themes) and `attribute='class'`.
+
+## Update
+
+```bash
+bunx @nullwa/ui@latest update
+```
+
+Files you haven't changed get the newest version. Files you have changed are left alone, and named when they differ from it. To take the newest version of one and lose your changes:
+
+```bash
+bunx @nullwa/ui@latest update button --overwrite
+```
+
+## Commands
+
+| Command                 | What it does                                            |
+| ----------------------- | ------------------------------------------------------- |
+| `add <component...>`    | Adds components and everything they need.               |
+| `update [component...]` | Brings files you haven't changed to the newest version. |
+| `init`                  | Sets the project up without adding a component.         |
+| `list`                  | Lists the components, and what each one brings along.   |
+
+| Option         | What it does                                                              |
+| -------------- | ------------------------------------------------------------------------- |
+| `--all`        | With `add`: every component.                                              |
+| `--dir <path>` | Another folder for the files, such as `src/components/byrsa`. Remembered. |
+| `--css <path>` | Your main CSS file, when it isn't found by itself.                        |
+| `--alias`      | Imports with your project's own path. `--no-alias` uses relative ones.    |
+| `--overwrite`  | Replaces files you have changed.                                          |
+| `--dry-run`    | Shows what would happen, and changes nothing.                             |
+| `--no-install` | Leaves the packages to you, and shows the command.                        |
+
+## Next
+
+<Cards>
+  <Card title='Button' href='/base/button' description='A good first component to try.' />
+  <Card title='Forms' href='/forms' description='Fields together, with validation.' />
+  <Card title='Colors' href='/colors' description='The tokens you can change in theme.css.' />
+</Cards>

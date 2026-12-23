@@ -29,6 +29,8 @@ The command also adds what a component borrows: `date-picker` comes with the cal
 - **One set of props:** `state`, `size`, `radius` and `variant` mean the same everywhere.
 - **Nothing to keep installed:** only `class-variance-authority` and `tailwind-merge`.
 
+[The installation guide](https://byrsa-ui.vercel.app/installation) covers import paths, Vite and the dark theme.
+
 ## Components
 
 | Component                                                           | What it does                                                                                               |

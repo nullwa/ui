@@ -14,6 +14,19 @@ for (const name of pages) {
   })
 }
 
+test('the installation guide loads cleanly, and is linked from the home page', async ({ page }) => {
+  const errors: string[] = []
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+  page.on('pageerror', (e) => errors.push(String(e)))
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Get started' }).click()
+  await expect(page).toHaveURL(/\/installation$/)
+  await expect(page.getByRole('heading', { name: 'Installation', level: 1 })).toBeVisible()
+  await page.getByRole('tab', { name: 'pnpm' }).click()
+  await expect(page.getByText('pnpm dlx @nullwa/ui@latest add button')).toBeVisible()
+  expect(errors).toEqual([])
+})
+
 test('the forms guide loads cleanly and blocks an empty submit', async ({ page }) => {
   const errors: string[] = []
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))

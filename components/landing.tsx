@@ -40,9 +40,10 @@ const Hero = () => (
     </p>
 
     <div className='landing-enter mt-9 flex flex-wrap justify-center gap-2.5' style={delay(320)}>
-      <Action href='/base/button' primary>
-        Browse the components
+      <Action href='/installation' primary>
+        Get started
       </Action>
+      <Action href='/base/button'>Browse the components</Action>
       <Action href='/colors'>Read the foundations</Action>
     </div>
 

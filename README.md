@@ -86,7 +86,7 @@ This copies the date picker into your project with everything it needs: the comp
 | `bunx @nullwa/ui init`                  | Sets the project up without adding a component.                   |
 | `bunx @nullwa/ui list`                  | Lists the components, and what each one brings along.             |
 
-The files go in `src/core`, or `core` without a `src` folder; `--dir` picks another. They are yours to change: adding a component again leaves files you have changed alone, unless you pass `--overwrite`. `bunx @nullwa/ui@latest update` brings the ones you haven't changed to the newest version. The other options are in [`cli/README.md`](cli/README.md).
+The files go in `src/core`, or `core` without a `src` folder; `--dir` picks another. They are yours to change: adding a component again leaves files you have changed alone, unless you pass `--overwrite`. `bunx @nullwa/ui@latest update` brings the ones you haven't changed to the newest version. The rest is in the [installation guide](https://byrsa-ui.vercel.app/installation).
 
 ```tsx
 import { Button } from "./core/ui/button";
