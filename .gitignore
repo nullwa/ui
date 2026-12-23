@@ -12,6 +12,7 @@
 /out/
 /build
 /cli/files
+/cli/CHANGELOG.md
 /cli/*.tgz
 *.tsbuildinfo
 

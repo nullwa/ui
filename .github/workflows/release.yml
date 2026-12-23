@@ -1,6 +1,7 @@
 name: Release
 
-# Every push to main is tested, then published to npm and GitHub Packages, with a tag and a release.
+# A push to main that changes the components, the theme or the command is tested, then published to npm and
+# GitHub Packages, with a tag, a changelog and a release.
 on:
   push:
     branches: [main]
@@ -14,7 +15,29 @@ permissions:
   contents: read
 
 jobs:
+  # compares with the last release, not the last push: changes held back by a failed test go out with its fix
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      release: ${{ steps.compare.outputs.release }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: compare
+        run: |
+          last=$(git tag --list 'v*' --merged HEAD --sort=-v:refname | head -n 1)
+          if [ -n "$last" ] && git diff --quiet "$last" HEAD -- core styles/theme.css cli; then
+            echo "Nothing to release since $last."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
   check:
+    needs: changes
+    if: needs.changes.outputs.release == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -28,6 +51,8 @@ jobs:
       - run: bun run lint
 
   test:
+    needs: changes
+    if: needs.changes.outputs.release == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -61,6 +86,8 @@ jobs:
         working-directory: cli
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the changelog is made from the commits and tags
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -74,6 +101,11 @@ jobs:
           npm version "$version" --no-git-tag-version --allow-same-version
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
+      - name: Write the changelog
+        run: node changelog.mjs "$VERSION" | tee "$RUNNER_TEMP/notes.md"
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+
       - name: Publish to npm
         run: npm publish
 
@@ -85,7 +117,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
 
       - name: Tag the version and make a release
-        run: gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes
+        run: gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}

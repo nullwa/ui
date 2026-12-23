@@ -4,7 +4,7 @@
   "description": "Adds BYRSA's React components to your project, with everything they need.",
   "type": "module",
   "bin": { "byrsa-ui": "index.mjs" },
-  "files": ["index.mjs", "files"],
+  "files": ["index.mjs", "files", "CHANGELOG.md"],
   "scripts": {
     "prepack": "bun build.mjs"
   },

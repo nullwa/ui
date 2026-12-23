@@ -86,6 +86,33 @@ test('a release raises the last number, unless package.json is ahead', () => {
   expect(next('').status).not.toBe(0)
 })
 
+test('the changelog lists what changed for people, by version', () => {
+  const repo = makeProject({})
+  const git = (...args: string[]) => expect(spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args], { cwd: repo }).status, args.join(' ')).toBe(0)
+  const commit = (path: string, message: string) => {
+    mkdirSync(dirname(join(repo, path)), { recursive: true })
+    writeFileSync(join(repo, path), message)
+    git('add', '-A')
+    git('commit', '-m', message)
+  }
+  git('init')
+  commit('core/a.ts', 'feat: start')
+  git('tag', 'v0.1.0')
+  commit('core/a.ts', 'fix(button): keep the focus')
+  git('tag', 'v0.1.1')
+  commit('core/b.ts', 'feat: add Rating')
+  commit('core/b.ts', 'refactor!: rename a prop')
+  commit('cli/a.md', 'docs: explain')
+  commit('docs/a.md', 'feat: a docs page')
+
+  const { stdout, status } = spawnSync(process.execPath, [join(process.cwd(), 'cli/changelog.mjs'), '0.2.0'], { cwd: repo, encoding: 'utf8' })
+  expect(status).toBe(0)
+  expect(stdout.replace(/ \(\[.*\)/g, '')).toBe('### Breaking\n\n- Rename a prop\n\n### New\n\n- Add Rating\n')
+  const file = readFileSync(join(repo, 'CHANGELOG.md'), 'utf8')
+  expect(file.match(/^## v[\d.]+/gm)).toEqual(['## v0.2.0', '## v0.1.1', '## v0.1.0'])
+  expect(file).toContain('- **button:** Keep the focus')
+})
+
 /** #endregion */
 
 /** #region Helpers */
