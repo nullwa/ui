@@ -1,0 +1,168 @@
+---
+title: Timeline
+description: A timeline lists events in order along a line, such as an activity log or the steps of a delivery.
+icon: History
+---
+
+import { story } from '@/components/stories/timeline.story'
+
+<story.WithControl />
+
+```bash
+bunx @nullwa/ui add timeline
+```
+
+```tsx
+import { Timeline, TimelineItem } from '@/core/ui/timeline'
+```
+
+A marker with an icon is a [Badge](/base/badge). The command adds it too.
+
+## Overview
+
+`Timeline` is an ordered list, and each `TimelineItem` is one event: a marker on the line, a title, and a time and details if you have them. The timeline passes its look down to its events. A `state` or `variant` set on an event wins over the timeline's.
+
+### When to use
+
+- To show what happened, and when: an activity log, the history of an invoice, a changelog.
+- To show where something stands on a known path, such as a delivery, with `status`.
+- For a schedule, with `layout='split'`.
+
+### When not to use
+
+- **To compare or sort records.** Use a [Table](/base/table).
+- **To show how much of a task is done.** Use a [Slider](/base/slider) with `mode='progress'`.
+- **When the order doesn't matter.** Use a plain list, or [Cards](/base/card).
+
+## Anatomy
+
+| Part    | Prop             | Notes                                                                       |
+| ------- | ---------------- | --------------------------------------------------------------------------- |
+| Marker  | `icon`, `marker` | A dot. An `icon` puts it in a box, and `marker` replaces it.                |
+| Line    | none             | Joins an event to the next one. It is dashed before an upcoming event.      |
+| Title   | `title`          | What happened.                                                              |
+| Time    | `time`           | Under the title, or before the line with `layout='split'`.                  |
+| Details | `description`    | A muted line or two under the title.                                        |
+| Content | `children`       | Anything else that goes with the event: a quote, a picture, a few buttons. |
+
+## Examples
+
+### Basic
+
+Put the events in the order you want them read. Newest first suits a log, and oldest first suits a process.
+
+<story.WithExample.Basic />
+
+### Icons
+
+`icon` puts an icon in the marker. Set `state` only on the events that need it, so a failure stands out.
+
+<story.WithExample.Icons />
+
+### Status
+
+`status` says where an event stands. `current` gets a halo. `upcoming` is hollow and muted, whatever its `state`, and the line to it is dashed.
+
+<story.WithExample.Status />
+
+### Times on the side
+
+`layout='split'` puts the times in a column of their own, as wide as the longest. Keep them short, such as "09:00".
+
+<story.WithExample.Split />
+
+### Avatars and content
+
+`marker` replaces the whole marker, for example with an [Avatar](/base/avatar) when who did it matters most. Use `size='lg'` with a small avatar: both are 28px. Children go under the texts.
+
+<story.WithExample.Avatars />
+
+### Variants
+
+`variant` changes the box around an icon. A dot looks the same in each.
+
+<story.WithExample.Variants />
+
+### Colour states
+
+`state` sets the marker's colour, for the whole timeline or for one event.
+
+<story.WithExample.States />
+
+### Sizes
+
+| Size | Icon box | Dot  | Text | Use for                        |
+| ---- | -------- | ---- | ---- | ------------------------------ |
+| `sm` | 20px     | 8px  | 12px | Side panels and cards.         |
+| `md` | 24px     | 10px | 14px | The default.                   |
+| `lg` | 28px     | 12px | 14px | Pages, and events with avatars. |
+
+<story.WithExample.Sizes />
+
+## Content
+
+| Do                                                    | Don't                                    |
+| ----------------------------------------------------- | ---------------------------------------- |
+| Say what happened: "Invoice paid".                    | A bare noun: "Payment".                  |
+| Use one form for every time in the list.              | "2 hours ago" next to "30/12/2026 14:05". |
+| Say what went wrong in the text, not only in the colour. | A red marker beside "Build".             |
+
+## Accessibility
+
+- **A real list.** It is an `<ol>`, so screen readers say how many events there are and which one is being read. Name it with `aria-label` when no heading does.
+- **Dates.** With `dateTime`, the time is a `<time>` that machines can read. Without it, it is plain text.
+- **Status.** The current event has `aria-current='step'`. "upcoming" is read after the title of one that hasn't happened yet. Change the word with `labels`.
+- **Markers are hidden.** Screen readers skip the marker and the line, so put what an icon or an avatar says in the title too. Don't put links or buttons in a marker.
+
+## API
+
+### Timeline
+
+| Prop        | Type                                                                  | Default     | Description                                                      |
+| ----------- | --------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------- |
+| `layout`    | `'stacked' \| 'split'`                                                | `'stacked'` | The times under the titles, or in a column before the line.      |
+| `variant`   | `'solid' \| 'filled' \| 'outline'`                                    | `'filled'`  | The box around an icon.                                          |
+| `state`     | `'default' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'default'` | The colour of the markers.                                       |
+| `size`      | `'sm' \| 'md' \| 'lg'`                                                | `'md'`      | Marker and text size, and the space between events.              |
+| `radius`    | `'none' \| 'sm' \| 'md' \| 'lg' \| 'rounded'`                         | `'none'`    | Corner radius of the markers.                                    |
+| `labels`    | `{ upcoming?: string }`                                               | English     | The word read after an upcoming event's title.                   |
+| `className` | `string`                                                              | none        | Extra classes for the list, for example a width.                 |
+
+Every other `<ol>` attribute is passed to the list.
+
+### TimelineItem
+
+| Prop          | Type                                | Default        | Description                                                |
+| ------------- | ----------------------------------- | -------------- | ---------------------------------------------------------- |
+| `title`       | `ReactNode`                         | required       | What happened.                                             |
+| `time`        | `ReactNode`                         | none           | When, as people read it.                                   |
+| `dateTime`    | `string`                            | none           | The same moment for machines, such as `2026-12-30T14:05`.  |
+| `description` | `ReactNode`                         | none           | A muted line or two of detail.                             |
+| `icon`        | `ReactNode`                         | none           | An icon for the marker. Without one, it is a dot.          |
+| `marker`      | `ReactNode`                         | none           | Replaces the whole marker.                                 |
+| `status`      | `'done' \| 'current' \| 'upcoming'` | `'done'`       | Where the event stands in time.                            |
+| `state`       | the same as the timeline's          | the timeline's | The colour of this marker.                                 |
+| `variant`     | the same as the timeline's          | the timeline's | The box around this icon.                                  |
+| `children`    | `ReactNode`                         | none           | More content, under the texts.                             |
+
+Every other `<li>` attribute is passed to the event.
+
+## Design tokens
+
+| Token                                                     | Used for                                               |
+| --------------------------------------------------------- | ------------------------------------------------------ |
+| `--color-<state>`                                         | The dot, a `solid` box, and the halo.                  |
+| `--color-<state>-alt`, `--color-<state>-alt-foreground`   | A `filled` box and its icon.                           |
+| `--color-separator-tertiary`                              | The line.                                              |
+| `--color-foreground-primary`                              | The titles.                                            |
+| `--color-foreground-muted`                                | Times, descriptions, and upcoming events.              |
+| `--color-surface`                                         | The inside of an upcoming marker, and an `outline` box. |
+
+`<state>` is one of `brand`, `info`, `success`, `warning` or `error`. The `default` state uses `--color-eclipse`, and `--color-snow` in dark mode.
+
+## Related
+
+<Cards>
+  <Card title='Badge' href='/base/badge' description='A short label for the status of one thing.' />
+  <Card title='Table' href='/base/table' description='For records to scan, compare and sort.' />
+</Cards>

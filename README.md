@@ -60,6 +60,7 @@ Each component is a single file in [`core/ui`](core/ui). Some are built from oth
 | Popover         | A panel beside a button for links, settings or a short form, opened on a click.                            |
 | Table           | Sorts its own rows, selects them with select-all and shift-click, scrolls with a sticky header and column. |
 | Tabs            | Underline, segment and pill tabs, with a sliding indicator.                                                |
+| Timeline        | Events in order along a line, with dots, icons or avatars, and steps still to come.                        |
 | Toast           | Short messages in a corner of the window that stack, pause on hover and go away on their own.              |
 | Toggle          | A button that stays pressed, alone or in a group that picks one or several.                                |
 | Tooltip         | A short hint for any element, on hover or keyboard focus.                                                  |
