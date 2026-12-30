@@ -43,10 +43,7 @@ const Accordion: FC<Props> = ({ type = 'single', value, defaultValue, onValueCha
     [open, type, collapsible, controlled, onValueChange]
   )
 
-  const shared = useMemo(
-    () => ({ open, toggle, locked: type === 'single' && !collapsible, variant, size, radius, placement, indicator, headingLevel }),
-    [open, toggle, type, collapsible, variant, size, radius, placement, indicator, headingLevel]
-  )
+  const shared = useMemo(() => ({ open, toggle, locked: type === 'single' && !collapsible, variant, size, radius, placement, indicator, headingLevel }), [open, toggle, type, collapsible, variant, size, radius, placement, indicator, headingLevel])
 
   // ↑ ↓ Home End move between headings (Tab still works too); headings of a nested accordion are skipped
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {

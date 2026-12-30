@@ -1,0 +1,208 @@
+---
+title: Rating
+description: A rating lets people give a score in stars, or shows the score something has.
+icon: Star
+---
+
+import { story } from '@/components/stories/rating.story'
+
+<story.WithControl />
+
+```bash
+bunx @nullwa/ui add rating
+```
+
+```tsx
+import { Rating } from '@/core/ui/rating'
+```
+
+A rating people can pick is a [Radio group](/base/radio), with its [Label](/base/label) and [Field message](/base/field-message). The command adds them too.
+
+## Overview
+
+`Rating` does two jobs. By default it is a field: people pick a score, and it is sent with the form. With `readOnly` it shows a score, such as an average, and can't be changed.
+
+Each step of the field is a real `<input type='radio'>` over the stars, so clicks, the arrow keys, forms and screen readers work as they do natively. A value of `0` means not rated.
+
+### When to use
+
+- To ask how good something was: a stay, an order, an article.
+- To show the average score of a product or a place, with `readOnly`.
+
+### When not to use
+
+- **For a yes or no answer**, such as "Was this helpful?". Use two [Buttons](/base/button) or a [Toggle group](/base/toggle).
+- **For a precise number or a wide scale.** Use a [Slider](/base/slider).
+- **When each option needs its own words.** Use a [Radio group](/base/radio).
+- **To show progress.** Use a [Slider](/base/slider) with `mode='progress'`.
+
+## Anatomy
+
+| Part    | Prop                   | Notes                                                       |
+| ------- | ---------------------- | ----------------------------------------------------------- |
+| Label   | `label`                | Names the field. Not on a read-only rating.                 |
+| Stars   | `max`, `icon`, `state` | Outlines, filled with the state colour up to the score.     |
+| Number  | `showValue`            | The score after the stars. It follows the mouse in a field. |
+| Message | `description`, `error` | A hint under the field, or the error that takes its place.  |
+
+## Examples
+
+### Basic
+
+Leave the value out, so nothing is picked at first. A score picked in advance skews the answers.
+
+<story.WithExample.Basic />
+
+### Halves
+
+`step={0.5}` lets people pick half a star. The halves are small targets, so keep whole stars unless the detail matters.
+
+<story.WithExample.Halves />
+
+### Read-only
+
+`readOnly` takes any score, and cuts the last star where it falls. Put the number of ratings beside it, so people can judge the average.
+
+<story.WithExample.ReadOnly />
+
+### Clearable
+
+A radio group can't be emptied by itself. With `clearable`, pressing the picked star again sets the score back to `0`.
+
+<story.WithExample.Clearable />
+
+### Custom icon
+
+`icon` replaces the star. Pass an outline icon that draws with `currentColor`, such as one from Lucide. The filled part is the same icon, filled.
+
+<story.WithExample.Icon />
+
+### More stars
+
+`max` sets how many there are. Five is what people expect; go up to ten at most.
+
+<story.WithExample.Max />
+
+### Controlled
+
+Pass `value` and `onValueChange` to keep the score in your own state.
+
+```tsx
+const [score, setScore] = useState(0)
+
+<Rating label='Your rating' value={score} onValueChange={setScore} />
+```
+
+### Colour states
+
+`state` sets the colour of the filled part. `warning` gives the familiar gold.
+
+<story.WithExample.States />
+
+### Sizes
+
+| Size | Star | Use for                             |
+| ---- | ---- | ----------------------------------- |
+| `sm` | 16px | Product cards, lists and tables.    |
+| `md` | 20px | The default.                        |
+| `lg` | 24px | Touch screens, and a review's form. |
+
+<story.WithExample.Sizes />
+
+### Disabled
+
+Say in the `description` why it can't be used yet. To show a score, use `readOnly` instead: it isn't dimmed.
+
+<story.WithExample.Disabled />
+
+### Validation
+
+With `required`, the form won't submit until a star is picked. `validate` gets the score as a number, for your own rule.
+
+<story.WithExample.Validation />
+
+### Invalid
+
+`error` shows a message from outside, such as the server's, and marks the group invalid.
+
+<story.WithExample.Invalid />
+
+## Content
+
+| Do                                             | Don't                                   |
+| ---------------------------------------------- | --------------------------------------- |
+| Ask about one thing: "How was the delivery?".  | "How were the delivery and the food?"   |
+| Say what the ends mean: "5 is excellent".      | Leave people to guess on a custom icon. |
+| Show how many ratings an average is made from. | An average on its own.                  |
+
+## Behavior
+
+| State          | What happens                                                                      |
+| -------------- | --------------------------------------------------------------------------------- |
+| Hover          | The stars fill up to the mouse, and go back to the score when it leaves.          |
+| Press          | The star shrinks to 90% over 120ms.                                               |
+| Picked         | The stars fill up to it at once.                                                  |
+| Focus          | Keyboard focus draws a 2px ring around the star.                                  |
+| Disabled       | 60% opacity, a not-allowed cursor, and no clicks or focus.                        |
+| Form reset     | The score goes back to `defaultValue`. A controlled one keeps its value.          |
+| Reduced motion | The star doesn't shrink.                                                          |
+
+## Accessibility
+
+| Key     | Action                                                                |
+| ------- | --------------------------------------------------------------------- |
+| `Tab`   | Moves focus into the group, to the picked star, and out of it.        |
+| `→` `↓` | Picks the next score.                                                 |
+| `←` `↑` | Picks the previous score.                                             |
+| `Space` | Picks the focused score. With `clearable`, clears it if it is picked. |
+
+- **Field.** It has `role='radiogroup'`, named by `label` or `aria-label`. Each step is a radio with its own name, such as "3 stars".
+- **Read-only.** It has `role='img'` and is named by its score, such as "4.3 out of 5 stars". It takes no focus.
+- **Not by colour alone.** Empty stars are outlines and filled ones are solid.
+- **Other languages.** Pass `labels` for the words read out, and `locale` for the number.
+
+## API
+
+| Prop            | Type                                                                  | Default     | Description                                                              |
+| --------------- | --------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------ |
+| `label`         | `string`                                                              | none        | Names the field, above it. Leave it out only with `aria-label`.          |
+| `aria-label`    | `string`                                                              | none        | Accessible name. Read-only, it replaces the score, so include it.        |
+| `value`         | `number`                                                              | none        | The score, when you control it. Required with `readOnly`.                |
+| `defaultValue`  | `number`                                                              | `0`         | The score picked at first.                                               |
+| `onValueChange` | `(value: number) => void`                                             | none        | The score the user picks, or `0` when they clear it.                     |
+| `readOnly`      | `boolean`                                                             | `false`     | Shows a score instead of asking for one.                                 |
+| `max`           | `number`                                                              | `5`         | How many stars there are.                                                |
+| `step`          | `1 \| 0.5`                                                            | `1`         | Whole stars, or halves too.                                              |
+| `clearable`     | `boolean`                                                             | `false`     | Pressing the picked star again clears the score.                         |
+| `icon`          | `ReactNode`                                                           | a star      | An outline icon to use in place of the star.                             |
+| `showValue`     | `boolean`                                                             | `false`     | The score as a number, with one decimal at most.                         |
+| `locale`        | `string`                                                              | `'en-US'`   | How the number is written.                                               |
+| `labels`        | `Partial<Labels>`                                                     | English     | `star(value)` and `score(value, max)`, for screen readers.               |
+| `name`          | `string`                                                              | generated   | Sends the score with the form. Nothing is sent while there is none.      |
+| `description`   | `string`                                                              | none        | A hint under the field.                                                  |
+| `required`      | `boolean`                                                             | `false`     | A score must be picked before the form submits.                          |
+| `error`         | `string`                                                              | none        | A message under the field, announced at once.                            |
+| `validate`      | `(value: number) => string \| undefined`                              | none        | Your rule, given the score, `0` while there is none.                     |
+| `disabled`      | `boolean`                                                             | `false`     | Dims the stars and stops them from being picked.                         |
+| `state`         | `'default' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'default'` | Colour of the filled part.                                               |
+| `size`          | `'sm' \| 'md' \| 'lg'`                                                | `'md'`      | Star size: 16px, 20px or 24px.                                           |
+| `className`     | `string`                                                              | none        | Extra classes for the row of stars.                                      |
+
+Every other `<div>` attribute is passed to the row of stars. `readOnly` takes only the look, `max`, `icon`, `showValue`, `locale` and `labels`.
+
+## Design tokens
+
+| Token                        | Used for                           |
+| ---------------------------- | ---------------------------------- |
+| `--color-<state>`            | The filled part.                   |
+| `--color-foreground-muted`   | The outline of the empty stars.    |
+| `--color-foreground-primary` | The label, the number, focus ring. |
+
+`<state>` is one of `brand`, `info`, `success`, `warning` or `error`. The `default` state uses `--color-eclipse`, and `--color-snow` in dark mode.
+
+## Related
+
+<Cards>
+  <Card title='Radio' href='/base/radio' description='For picking one option with its own words.' />
+  <Card title='Slider' href='/base/slider' description='For picking a number on a wider scale.' />
+</Cards>

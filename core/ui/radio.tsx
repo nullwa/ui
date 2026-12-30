@@ -1,6 +1,6 @@
 'use client'
 
-import { type ChangeEvent, type ComponentProps, type FC, type FormEvent, createContext, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { type ChangeEvent, type ComponentProps, type FC, type FormEvent, createContext, useContext, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { CARD, CARD_VARIANTS, type ChoiceName, ChoiceText, FOCUS, INPUT, labelledBy, ROW } from '@/core/ui/checkbox'
 import { FieldMessage, type FieldTexts, messageId } from '@/core/ui/field-message'
 import { Label } from '@/core/ui/label'
@@ -18,16 +18,15 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * @param props The label and its texts, the value, the rule, the look, and every attribute of `<div>`.
  * @returns The group, with its label and messages if it has any.
  */
-const RadioGroup: FC<GroupProps> = ({ name, value, defaultValue, onValueChange, disabled, label, description, error, validate, required, orientation = 'vertical', variant, placement, state, size, radius, className, children, ...rest }) => {
+const RadioGroup: FC<GroupProps> = ({ name, value, defaultValue, onValueChange, disabled, label, description, error, validate, required, orientation = 'vertical', variant, placement, state, size, radius, ref, className, children, ...rest }) => {
   const autoName = useId()
   const groupName = name ?? autoName
-  const shared = useMemo(
-    () => ({ name: groupName, value, defaultValue, onValueChange, disabled, required, variant, placement, state, size, radius }),
-    [groupName, value, defaultValue, onValueChange, disabled, required, variant, placement, state, size, radius]
-  )
+  const shared = useMemo(() => ({ name: groupName, value, defaultValue, onValueChange, disabled, required, variant, placement, state, size, radius }), [groupName, value, defaultValue, onValueChange, disabled, required, variant, placement, state, size, radius])
 
   // ─── validation: the browser's `required`, plus `validate`; the message shows after a pick or a submit ───
   const box = useRef<HTMLDivElement>(null)
+  // the group reads its own ref, so one passed in is given the same element
+  useImperativeHandle(ref, () => box.current!)
   const [message, setMessage] = useState<string>()
   const radios = () => [...(box.current?.querySelectorAll<HTMLInputElement>('input[type=radio]') ?? [])]
   const check = () => {
@@ -38,8 +37,10 @@ const RadioGroup: FC<GroupProps> = ({ name, value, defaultValue, onValueChange, 
     const first = all[0]
     return !first || first.validity.valid ? undefined : first.validationMessage
   }
+  // a message already showing follows a value set from outside too, such as a cleared one
   useEffect(() => {
-    check()
+    const next = check()
+    setMessage((shown) => (shown === undefined ? shown : next))
   })
   useEffect(() => {
     const form = radios()[0]?.form

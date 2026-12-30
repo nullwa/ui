@@ -147,14 +147,12 @@ const CodeInput: FC<Props> = ({
       {/* a code reads from left to right in every language */}
       <div ref={boxes} dir='ltr' data-disabled={disabled || undefined} className='relative flex w-fit gap-1.5 data-disabled:opacity-60'>
         {Array.from({ length }, (_, box) => (
-          <span
-            key={box}
-            aria-hidden='true'
-            data-slot='code-box'
-            data-active={isActive(box) || undefined}
-            data-invalid={invalid || undefined}
-            className={tm(styles({ variant, state, size, radius }), !!split && box > 0 && box % split === 0 && 'ms-2.5')}>
-            {text[box] ? (mask ? '•' : text[box]) : isActive(box) && <span className='h-[1.2em] w-px animate-pulse bg-current motion-reduce:animate-none' />}
+          <span key={box} aria-hidden='true' data-slot='code-box' data-active={isActive(box) || undefined} data-invalid={invalid || undefined} className={tm(styles({ variant, state, size, radius }), !!split && box > 0 && box % split === 0 && 'ms-2.5')}>
+            {text[box] ?
+              mask ?
+                '•'
+              : text[box]
+            : isActive(box) && <span className='h-[1.2em] w-px animate-pulse bg-current motion-reduce:animate-none' />}
           </span>
         ))}
 

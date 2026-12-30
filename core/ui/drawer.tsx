@@ -22,25 +22,7 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * @param props The trigger, the content, the edge, how it opens and closes, and the look.
  * @returns The trigger and the drawer.
  */
-const Drawer: FC<Props> = ({
-  trigger,
-  children,
-  title,
-  description,
-  footer,
-  open,
-  defaultOpen,
-  onOpenChange,
-  side = 'right',
-  size,
-  radius,
-  closeButton = true,
-  closeLabel = 'Close',
-  dismissible = true,
-  className,
-  triggerClassName,
-  ...rest
-}) => {
+const Drawer: FC<Props> = ({ trigger, children, title, description, footer, open, defaultOpen, onOpenChange, side = 'right', size, radius, closeButton = true, closeLabel = 'Close', dismissible = true, className, triggerClassName, ...rest }) => {
   const { id, dialog, setOpen, triggerProps, dialogProps } = useDialog({
     trigger,
     open,

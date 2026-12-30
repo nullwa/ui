@@ -281,20 +281,12 @@ const styles = cva(
       // ─── state: brand ─────────────────────────────────────────────────────────
       {
         state: 'brand',
-        class: [
-          'has-checked:bg-brand has-checked:border-brand text-brand-foreground',
-          'has-indeterminate:bg-brand has-indeterminate:border-brand',
-          'group-hover/checkbox:has-checked:bg-brand-hover group-hover/checkbox:has-indeterminate:bg-brand-hover',
-        ],
+        class: ['has-checked:bg-brand has-checked:border-brand text-brand-foreground', 'has-indeterminate:bg-brand has-indeterminate:border-brand', 'group-hover/checkbox:has-checked:bg-brand-hover group-hover/checkbox:has-indeterminate:bg-brand-hover'],
       },
       // ─── state: error ─────────────────────────────────────────────────────────
       {
         state: 'error',
-        class: [
-          'has-checked:bg-error has-checked:border-error text-error-foreground',
-          'has-indeterminate:bg-error has-indeterminate:border-error',
-          'group-hover/checkbox:has-checked:bg-error-hover group-hover/checkbox:has-indeterminate:bg-error-hover',
-        ],
+        class: ['has-checked:bg-error has-checked:border-error text-error-foreground', 'has-indeterminate:bg-error has-indeterminate:border-error', 'group-hover/checkbox:has-checked:bg-error-hover group-hover/checkbox:has-indeterminate:bg-error-hover'],
       },
       // ─── state: success ───────────────────────────────────────────────────────
       {
@@ -317,11 +309,7 @@ const styles = cva(
       // ─── state: info ──────────────────────────────────────────────────────────
       {
         state: 'info',
-        class: [
-          'has-checked:bg-info has-checked:border-info text-info-foreground',
-          'has-indeterminate:bg-info has-indeterminate:border-info',
-          'group-hover/checkbox:has-checked:bg-info-hover group-hover/checkbox:has-indeterminate:bg-info-hover',
-        ],
+        class: ['has-checked:bg-info has-checked:border-info text-info-foreground', 'has-indeterminate:bg-info has-indeterminate:border-info', 'group-hover/checkbox:has-checked:bg-info-hover group-hover/checkbox:has-indeterminate:bg-info-hover'],
       },
     ],
     defaultVariants: {

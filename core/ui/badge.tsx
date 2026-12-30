@@ -35,11 +35,7 @@ type Props = Omit<ComponentProps<'span'>, 'prefix' | 'children'> &
 
 // styles
 const styles = cva(
-  [
-    'inline-flex w-fit items-center justify-center gap-1',
-    'whitespace-nowrap select-none border font-medium [&_svg]:shrink-0',
-    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eclipse dark:focus-visible:outline-snow',
-  ],
+  ['inline-flex w-fit items-center justify-center gap-1', 'whitespace-nowrap select-none border font-medium [&_svg]:shrink-0', 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-eclipse dark:focus-visible:outline-snow'],
   {
     variants: {
       state: { default: null, neutral: null, brand: null, error: null, success: null, warning: null, info: null },

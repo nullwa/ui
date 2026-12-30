@@ -34,6 +34,7 @@ export { NavigationMenu, type NavigationItem, type NavigationLink } from './ui/n
 export { Pagination } from './ui/pagination'
 export { Popover } from './ui/popover'
 export { Radio, RadioGroup } from './ui/radio'
+export { Rating } from './ui/rating'
 export { Select, type Option } from './ui/select'
 export { Separator } from './ui/separator'
 export { Skeleton } from './ui/skeleton'

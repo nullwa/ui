@@ -598,10 +598,7 @@ const DatePicker: FC<Props> = (props) => {
         {open && (
           <>
             <div className='flex gap-3'>
-              {hasDate &&
-                (isRange ?
-                  <Calendar {...calendar} mode='range' status={false} value={{ start: first, end: pickingEnd ? null : second }} onValueChange={chooseRange} />
-                : <Calendar {...calendar} value={dateValue} onValueChange={chooseDay} />)}
+              {hasDate && (isRange ? <Calendar {...calendar} mode='range' status={false} value={{ start: first, end: pickingEnd ? null : second }} onValueChange={chooseRange} /> : <Calendar {...calendar} value={dateValue} onValueChange={chooseDay} />)}
 
               {hasTime && (
                 // beside a calendar, the times are as tall as it is and scroll; alone, they get a height of their own

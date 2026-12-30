@@ -431,11 +431,7 @@ const Row: FC<RowProps> = ({ item, upload, leaving, retry, remove, t, state, siz
           {status === 'done' && (
             <span className={tm('grid shrink-0 place-items-center text-success-alt-foreground', part.done)}>
               <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.75' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
-                <path
-                  d='m3.5 8.5 3 3 6-7'
-                  pathLength={1}
-                  className='[stroke-dasharray:1] motion-safe:transition-[stroke-dashoffset] motion-safe:delay-100 motion-safe:duration-300 motion-safe:ease-out motion-safe:starting:[stroke-dashoffset:1]'
-                />
+                <path d='m3.5 8.5 3 3 6-7' pathLength={1} className='[stroke-dasharray:1] motion-safe:transition-[stroke-dashoffset] motion-safe:delay-100 motion-safe:duration-300 motion-safe:ease-out motion-safe:starting:[stroke-dashoffset:1]' />
               </svg>
             </span>
           )}

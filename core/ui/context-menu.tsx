@@ -343,16 +343,7 @@ const Panel: FC<PanelProps> = ({ items, depth, open, openKey, focusFirst, place,
               </button>
             }
             {sub && (
-              <Panel
-                id={`${itemId(item.value)}-menu`}
-                aria-labelledby={itemId(item.value)}
-                items={item.items!}
-                depth={depth + 1}
-                open
-                focusFirst={focusSub.current}
-                place={(el) => placeSub(el, document.getElementById(itemId(item.value)))}
-                shared={shared}
-              />
+              <Panel id={`${itemId(item.value)}-menu`} aria-labelledby={itemId(item.value)} items={item.items!} depth={depth + 1} open focusFirst={focusSub.current} place={(el) => placeSub(el, document.getElementById(itemId(item.value)))} shared={shared} />
             )}
           </div>
         )

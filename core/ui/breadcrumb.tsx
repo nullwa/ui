@@ -164,12 +164,7 @@ const ITEM = 'flex min-w-0 max-w-48 items-center gap-1.5'
 const LINK = tm('text-foreground-muted no-underline transition-colors duration-120 hover:text-foreground-primary hover:duration-150', FOCUS)
 
 /** the "…" button */
-const MORE = tm(
-  'flex h-[1.5em] items-center px-1 text-foreground-muted cursor-pointer',
-  'transition-[color,background-color] duration-120 hover:bg-surface-secondary hover:text-foreground-primary hover:duration-150',
-  'motion-safe:active:scale-[0.96]',
-  FOCUS
-)
+const MORE = tm('flex h-[1.5em] items-center px-1 text-foreground-muted cursor-pointer', 'transition-[color,background-color] duration-120 hover:bg-surface-secondary hover:text-foreground-primary hover:duration-150', 'motion-safe:active:scale-[0.96]', FOCUS)
 
 /** a revealed level fades in and slides 4px from the left over 200ms; with reduced motion it only fades */
 const REVEAL = 'transition-[opacity,translate] duration-200 ease-out starting:opacity-0 [--nudge:-0.25rem] rtl:[--nudge:0.25rem] motion-safe:starting:translate-x-(--nudge)'

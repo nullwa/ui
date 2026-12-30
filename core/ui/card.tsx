@@ -32,9 +32,7 @@ const Card: FC<Props> = ({ media, title, description, action, footer, href, titl
       className={tm(styles({ variant, size, radius }), className)}
       {...rest}>
       {media && (
-        <div
-          data-slot='card-media'
-          className='overflow-hidden [&>img]:block [&>img]:w-full [&>img]:object-cover [&>img]:transition-transform [&>img]:duration-300 in-data-[link=true]:group-hover/card:[&>img]:scale-[1.02] motion-reduce:[&>img]:transition-none'>
+        <div data-slot='card-media' className='overflow-hidden [&>img]:block [&>img]:w-full [&>img]:object-cover [&>img]:transition-transform [&>img]:duration-300 in-data-[link=true]:group-hover/card:[&>img]:scale-[1.02] motion-reduce:[&>img]:transition-none'>
           {media}
         </div>
       )}

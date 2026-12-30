@@ -50,6 +50,7 @@ Each component is a single file in [`core/ui`](core/ui). Some are built from oth
 | Loader          | A small animated grid, or a label with the time taken so far.                                              |
 | Separator       | A thin line between groups, across or down, with an optional label in the middle.                          |
 | Radio           | One choice from a set, as a list or as cards.                                                              |
+| Rating          | Stars to pick or show a score, with halves, any icon, and form validation.                                 |
 | Skeleton        | Grey stand-ins in the shape of loading content: blocks, text lines, circles, or the size of real content.  |
 | Select          | Select, combobox and menu in one: search, several choices, custom options.                                 |
 | Slider          | Progress bar, slider and range picker in one component.                                                    |

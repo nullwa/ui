@@ -1118,8 +1118,7 @@ const Spinner = () => (
  */
 const Box = ({ checked }: { checked: boolean }) => (
   <span className='flex h-lh shrink-0 items-center'>
-    <span
-      className={tm('flex size-4 items-center justify-center border transition-colors duration-120', checked ? 'border-eclipse bg-eclipse text-snow dark:border-snow dark:bg-snow dark:text-eclipse' : 'border-separator-tertiary bg-surface')}>
+    <span className={tm('flex size-4 items-center justify-center border transition-colors duration-120', checked ? 'border-eclipse bg-eclipse text-snow dark:border-snow dark:bg-snow dark:text-eclipse' : 'border-separator-tertiary bg-surface')}>
       {checked && (
         <svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true' className='size-full'>
           <path d='M3.5 8.5 6.5 11.5 12.5 4.75' />

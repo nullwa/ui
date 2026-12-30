@@ -24,25 +24,7 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * @param props The title and details, the actions, how it is hidden, the look, and every attribute of `<div>`.
  * @returns The alert, or `null` once it is hidden.
  */
-const Alert: FC<Props> = ({
-  title,
-  children,
-  icon,
-  actions,
-  layout = 'stacked',
-  open,
-  dismissible,
-  onDismiss,
-  dismissLabel = 'Dismiss',
-  variant = 'default',
-  state = 'info',
-  size = 'md',
-  radius = 'none',
-  role,
-  className,
-  onKeyDown,
-  ...rest
-}) => {
+const Alert: FC<Props> = ({ title, children, icon, actions, layout = 'stacked', open, dismissible, onDismiss, dismissLabel = 'Dismiss', variant = 'default', state = 'info', size = 'md', radius = 'none', role, className, onKeyDown, ...rest }) => {
   const ref = useRef<HTMLDivElement>(null)
   const [dismissed, setDismissed] = useState(false)
   const shown = open ?? !dismissed
@@ -102,15 +84,7 @@ const Alert: FC<Props> = ({
       )}>
       {/* clipped only while folded, so the shadow and the focus ring show when it's open */}
       <div className={tm('min-h-0', !shown && 'overflow-hidden')}>
-        <div
-          data-slot='alert'
-          data-variant={variant}
-          data-state={state}
-          data-size={size}
-          role={role ?? (state === 'error' ? 'alert' : 'status')}
-          onKeyDown={handleKeyDown}
-          className={tm(styles({ variant, state, size, radius }), className)}
-          {...rest}>
+        <div data-slot='alert' data-variant={variant} data-state={state} data-size={size} role={role ?? (state === 'error' ? 'alert' : 'status')} onKeyDown={handleKeyDown} className={tm(styles({ variant, state, size, radius }), className)} {...rest}>
           {/* one line tall, so the icon sits centred on the title's first line; the key pops it in again when the state changes */}
           {shownIcon && (
             <span key={state} aria-hidden='true' className={tm(ICON, part.icon, solid ? 'text-current' : ink({ state }))}>

@@ -414,20 +414,17 @@ const styles = cva(
 /**
  * A result: tinted while highlighted, by the arrow keys or the pointer.
  */
-const option = cva(
-  ['flex w-full shrink-0 cursor-pointer items-center gap-2 text-start text-foreground-primary no-underline outline-none select-none', 'data-selected:bg-surface-secondary aria-disabled:cursor-not-allowed aria-disabled:opacity-50'],
-  {
-    variants: {
-      size: {
-        sm: 'px-2 py-1 text-sm [&_svg]:size-3.5',
-        md: 'px-2 py-2 text-base [&_svg]:size-4',
-        lg: 'px-2.5 py-2.5 text-base [&_svg]:size-4.5',
-      },
-      radius: { none: 'rounded-none', sm: 'rounded-sm', md: 'rounded-md', lg: 'rounded-lg' },
+const option = cva(['flex w-full shrink-0 cursor-pointer items-center gap-2 text-start text-foreground-primary no-underline outline-none select-none', 'data-selected:bg-surface-secondary aria-disabled:cursor-not-allowed aria-disabled:opacity-50'], {
+  variants: {
+    size: {
+      sm: 'px-2 py-1 text-sm [&_svg]:size-3.5',
+      md: 'px-2 py-2 text-base [&_svg]:size-4',
+      lg: 'px-2.5 py-2.5 text-base [&_svg]:size-4.5',
     },
-    defaultVariants: { size: 'md', radius: 'none' },
-  }
-)
+    radius: { none: 'rounded-none', sm: 'rounded-sm', md: 'rounded-md', lg: 'rounded-lg' },
+  },
+  defaultVariants: { size: 'md', radius: 'none' },
+})
 
 //#endregion
 

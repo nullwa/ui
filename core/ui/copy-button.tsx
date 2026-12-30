@@ -17,7 +17,7 @@ import { tm } from '@/core/utils/tw-merge'
  * @param props What to copy, the label, what to do after, the look, and every attribute of `<button>`.
  * @returns The button.
  */
-const CopyButton: FC<Props> = ({ value, label, labels: labelsProp, onCopied, state, variant, size, radius, onClick, className, 'aria-label': ariaLabel, ...rest }) => {
+const CopyButton: FC<Props> = ({ value, label, 'labels': labelsProp, onCopied, state, variant, size, radius, onClick, className, 'aria-label': ariaLabel, ...rest }) => {
   const t = { ...LABELS, ...labelsProp }
   const group = useContext(ButtonContext)
   const [result, setResult] = useState<Result>('idle')

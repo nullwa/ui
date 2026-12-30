@@ -23,24 +23,7 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * @param props The trigger, the content, how it opens and closes, and the look.
  * @returns The trigger and the modal.
  */
-const Modal: FC<Props> = ({
-  trigger,
-  children,
-  title,
-  description,
-  footer,
-  open: openProp,
-  defaultOpen,
-  onOpenChange,
-  size,
-  radius,
-  closeButton = true,
-  closeLabel = 'Close',
-  dismissible = true,
-  className,
-  triggerClassName,
-  ...rest
-}) => {
+const Modal: FC<Props> = ({ trigger, children, title, description, footer, open: openProp, defaultOpen, onOpenChange, size, radius, closeButton = true, closeLabel = 'Close', dismissible = true, className, triggerClassName, ...rest }) => {
   const { id, dialog, open, triggerProps, dialogProps } = useDialog({
     trigger,
     open: openProp,
@@ -93,10 +76,7 @@ const Modal: FC<Props> = ({
               <DialogHeading id={id} title={title} description={description} size={size} closeButton={closeButton} closeLabel={closeLabel} closeAttribute='data-modal-close' />
             </div>
           )}
-          <div
-            ref={body}
-            data-slot='modal-body'
-            className={tm('min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-thin text-base text-foreground-primary', pad.x, !header && pad.top, !footer && pad.bottom, 'in-data-overflow:py-4')}>
+          <div ref={body} data-slot='modal-body' className={tm('min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-thin text-base text-foreground-primary', pad.x, !header && pad.top, !footer && pad.bottom, 'in-data-overflow:py-4')}>
             {children}
           </div>
           {footer && (
@@ -138,9 +118,7 @@ export const DialogHeading = ({ id, title, description, size, closeButton, close
         </p>
       )}
     </div>
-    {closeButton && (
-      <Button aria-label={closeLabel} variant='ghost' state='neutral' size='md' prefix={<CloseIcon />} className={CLOSE} {...{ [closeAttribute]: true }} />
-    )}
+    {closeButton && <Button aria-label={closeLabel} variant='ghost' state='neutral' size='md' prefix={<CloseIcon />} className={CLOSE} {...{ [closeAttribute]: true }} />}
   </>
 )
 

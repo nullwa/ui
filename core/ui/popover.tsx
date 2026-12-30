@@ -226,9 +226,7 @@ const Popover: FC<Props> = ({
                   </p>
                 )}
               </div>
-              {closeButton && (
-                <Button aria-label={closeLabel} data-slot='popover-close' data-popover-close variant='ghost' state='neutral' size='sm' prefix={<CloseIcon />} className={CLOSE} />
-              )}
+              {closeButton && <Button aria-label={closeLabel} data-slot='popover-close' data-popover-close variant='ghost' state='neutral' size='sm' prefix={<CloseIcon />} className={CLOSE} />}
             </div>
           )}
           {content}

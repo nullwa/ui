@@ -287,14 +287,7 @@ const Calendar: FC<Props> = (props) => {
     : list
 
   return (
-    <div
-      ref={grid}
-      data-slot='calendar'
-      data-disabled={disabled || undefined}
-      role='group'
-      aria-label={rest['aria-label'] ?? (mode === 'range' ? t.chooseDates : t.calendar)}
-      className={tm(frame({ variant, size, radius }), className)}
-      {...rest}>
+    <div ref={grid} data-slot='calendar' data-disabled={disabled || undefined} role='group' aria-label={rest['aria-label'] ?? (mode === 'range' ? t.chooseDates : t.calendar)} className={tm(frame({ variant, size, radius }), className)} {...rest}>
       <div className='relative'>
         <div
           onKeyDown={handleGridKeyDown}

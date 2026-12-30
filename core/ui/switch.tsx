@@ -138,8 +138,7 @@ const track = cva(
       // ─── state: default (dark in light mode, light in dark mode) ──────────────
       {
         state: 'default',
-        class:
-          'has-checked:bg-eclipse has-checked:border-eclipse text-snow dark:has-checked:bg-snow dark:has-checked:border-snow dark:text-eclipse group-hover/switch:has-checked:bg-eclipse/90 dark:group-hover/switch:has-checked:bg-snow/90',
+        class: 'has-checked:bg-eclipse has-checked:border-eclipse text-snow dark:has-checked:bg-snow dark:has-checked:border-snow dark:text-eclipse group-hover/switch:has-checked:bg-eclipse/90 dark:group-hover/switch:has-checked:bg-snow/90',
       },
       // ─── state: brand ─────────────────────────────────────────────────────────
       { state: 'brand', class: 'has-checked:bg-brand has-checked:border-brand text-brand-foreground group-hover/switch:has-checked:bg-brand-hover' },

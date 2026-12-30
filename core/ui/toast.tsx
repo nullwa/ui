@@ -92,21 +92,7 @@ const Toaster: FC<ToasterProps> = ({
       aria-label={hotkey ? `${label} (${hotkey})` : label}
       className={tm('not-prose pointer-events-none fixed inset-0 m-0 size-full max-h-none max-w-none overflow-visible border-0 bg-transparent p-0', className)}>
       {POSITIONS.map((place) => (
-        <Stack
-          key={place}
-          place={place}
-          items={groups[place] ?? NONE}
-          hidden={hidden}
-          duration={duration}
-          visible={visible}
-          expand={expand}
-          variant={variant}
-          size={size}
-          radius={radius}
-          closeButton={closeButton}
-          closeLabel={closeLabel}
-          progress={progress}
-        />
+        <Stack key={place} place={place} items={groups[place] ?? NONE} hidden={hidden} duration={duration} visible={visible} expand={expand} variant={variant} size={size} radius={radius} closeButton={closeButton} closeLabel={closeLabel} progress={progress} />
       ))}
     </section>
   )

@@ -25,15 +25,7 @@ const Button: FC<Props> = ({ label, prefix, suffix, loading, disabled, size, sta
   }
 
   return (
-    <button
-      type={type}
-      data-onlyicon={!hasText}
-      data-prefix={!!prefix}
-      data-suffix={!!suffix}
-      aria-busy={loading}
-      disabled={disabled || loading}
-      className={tm(styles({ state, variant, size, radius }), grouped && GROUPED, className)}
-      {...rest}>
+    <button type={type} data-onlyicon={!hasText} data-prefix={!!prefix} data-suffix={!!suffix} aria-busy={loading} disabled={disabled || loading} className={tm(styles({ state, variant, size, radius }), grouped && GROUPED, className)} {...rest}>
       {/* content stays in the layout (invisible) so the width doesn't change while loading */}
       <span className={tm('contents', loading && 'invisible')}>
         {prefix && <span className='shrink-0'>{prefix}</span>}

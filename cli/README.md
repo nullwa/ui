@@ -63,6 +63,7 @@ The command also adds what a component borrows: `date-picker` comes with the cal
 | [Pagination](https://byrsa-ui.vercel.app/base/pagination)           | Previous, next and the pages around the current one, as buttons or links.                                  |
 | [Popover](https://byrsa-ui.vercel.app/base/popover)                 | A panel beside a button for links, settings or a short form, opened on a click.                            |
 | [Radio](https://byrsa-ui.vercel.app/base/radio)                     | One choice from a set, as a list or as cards.                                                              |
+| [Rating](https://byrsa-ui.vercel.app/base/rating)                   | Stars to pick or show a score, with halves, any icon, and form validation.                                 |
 | [Select](https://byrsa-ui.vercel.app/base/select)                   | Select, combobox and menu in one: search, several choices, custom options.                                 |
 | [Separator](https://byrsa-ui.vercel.app/base/separator)             | A thin line between groups, across or down, with an optional label in the middle.                          |
 | [Skeleton](https://byrsa-ui.vercel.app/base/skeleton)               | Grey stand-ins in the shape of loading content: blocks, text lines, circles, or the size of real content.  |
