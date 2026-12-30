@@ -47,6 +47,7 @@ Each component is a single file in [`core/ui`](core/ui). Some are built from oth
 | Empty state     | What a list or page shows when it has nothing in it, with the action that fills it.                        |
 | Modal           | A window in the middle of the screen over a dimmed page, for short forms and confirmations.                |
 | File upload     | A file field like Input: a dropzone, previews, limits, uploads and retry.                                  |
+| Hover card      | A preview of a person or a link, shown while the pointer rests on it or it has keyboard focus.             |
 | Loader          | A small animated grid, or a label with the time taken so far.                                              |
 | Separator       | A thin line between groups, across or down, with an optional label in the middle.                          |
 | Radio           | One choice from a set, as a list or as cards.                                                              |

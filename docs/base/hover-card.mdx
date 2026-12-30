@@ -1,0 +1,165 @@
+---
+title: Hover Card
+description: A hover card previews what is behind a link or a name, while the pointer rests on it.
+icon: IdCard
+---
+
+import { story } from '@/components/stories/hover-card.story'
+
+<story.WithControl />
+
+```bash
+bunx @nullwa/ui add hover-card
+```
+
+```tsx
+import { HoverCard } from '@/core/ui/hover-card'
+```
+
+The card's look comes from [Popover](/base/popover). The command adds it too.
+
+## Overview
+
+A hover card shows a little of what a link leads to, so people can decide whether to follow it. It opens when a mouse rests on the trigger, or the trigger gets keyboard focus. It stays open while either is on the card, so it can hold links and buttons. A click on the trigger still does what it always does.
+
+The card opens in the browser's top layer, so a parent's `overflow: hidden` or `z-index` can't clip or cover it.
+
+### When to use
+
+- To preview a person, a team, a page or a product behind its name.
+- When the page it leads to has the same information, so nobody misses anything without the card.
+
+### When not to use
+
+- **For a short label.** Use a [Tooltip](/base/tooltip).
+- **For anything people need**, such as settings or a form. Use a [Popover](/base/popover), which opens on a click.
+- **For touch screens as the only way in.** Touch has no hover: a tap follows the link, and the card doesn't open.
+
+| Component                      | Opens on           | Holds                        |
+| ------------------------------ | ------------------ | ---------------------------- |
+| [Tooltip](/base/tooltip)       | Hover and focus    | A few words.                 |
+| Hover card                     | Hover and focus    | A preview, with extra links. |
+| [Popover](/base/popover)       | A click            | Controls and small forms.    |
+
+## Anatomy
+
+| Part    | Prop       | Notes                                                         |
+| ------- | ---------- | ------------------------------------------------------------- |
+| Trigger | `children` | Any element, usually a link. Wrapped in an inline `<span>`.   |
+| Card    | `content`  | A picture, a few lines, a link or a button.                   |
+| Arrow   | `arrow`    | Optional. Points at the centre of the trigger.                |
+
+## Examples
+
+### Basic
+
+<story.WithExample.Basic />
+
+### In a sentence
+
+Put the text in a `<div>` instead of a `<p>` when the card's content has blocks in it, such as paragraphs or an avatar. HTML doesn't allow those inside a `<p>`, and React warns about it.
+
+<story.WithExample.InText />
+
+### Links and buttons
+
+The pointer can move onto the card, and `Tab` goes from the trigger into it.
+
+<story.WithExample.Actions />
+
+### Any child
+
+A child with nothing focusable, such as an avatar, is made focusable, so keyboard users can open its card.
+
+<story.WithExample.AnyChild />
+
+### Sides
+
+`side` sets the preferred side. Near a window edge the card flips to the opposite side, and it is always kept 8px inside the window.
+
+<story.WithExample.Sides />
+
+### Sizes
+
+`sm` is 256px wide with 12px text. `md` and `lg` are 288 and 320px, with 14px text. Pass a width in `className` for anything else.
+
+<story.WithExample.Sizes />
+
+### Corner radius
+
+<story.WithExample.Radius />
+
+### Loading the content
+
+The content is rendered the first time the card opens, so a long list of names stays light. To fetch it then too, use `onOpenChange`, with a [Skeleton](/base/skeleton) until it is there. The card moves by itself when its size changes.
+
+```tsx
+const [user, setUser] = useState<User>()
+
+<HoverCard
+  onOpenChange={async (open) => {
+    if (open && !user) setUser(await getUser('amara'))
+  }}
+  content={user ? <Profile user={user} /> : <Skeleton className='h-16' />}>
+  <a href='/people/amara'>@amara</a>
+</HoverCard>
+```
+
+## Behavior
+
+| State              | What happens                                                                                 |
+| ------------------ | -------------------------------------------------------------------------------------------- |
+| Hover              | Opens after 500ms, with a fade and a 4px slide away from the trigger over 150ms.             |
+| Keyboard focus     | Opens after the same wait, so moving past it with `Tab` doesn't flash the card.              |
+| Leaving            | Closes after 200ms, unless the pointer or the keyboard focus is on the card.                 |
+| Press              | A press on the trigger closes it, and the click goes through.                                |
+| Touch              | A tap is a click. The card doesn't open.                                                     |
+| Scroll or resize   | The card follows the trigger, and moves when its own size changes.                           |
+| Reduced motion     | It fades in and out, without the slide.                                                      |
+
+## Accessibility
+
+| Key      | Action                                                                                |
+| -------- | ------------------------------------------------------------------------------------- |
+| `Tab`    | Moves to the trigger, which opens the card, then through the card's links and buttons. |
+| `Enter`  | Does what the trigger does, such as following the link.                               |
+| `Escape` | Closes the card. Focus goes back to the trigger if it was in the card.                |
+
+- **An extra.** Screen readers don't read the card by themselves. The trigger points at it with `aria-details`, and it comes right after the trigger in the page.
+- **The trigger's name stands alone.** "Amara Okafor" works without the card, "here" doesn't.
+
+## API
+
+| Prop               | Type                                     | Default    | Description                                                    |
+| ------------------ | ---------------------------------------- | ---------- | -------------------------------------------------------------- |
+| `content`          | `ReactNode`                              | required   | What the card shows.                                           |
+| `children`         | `ReactNode`                              | required   | The trigger: any element or component.                         |
+| `side`             | `'top' \| 'right' \| 'bottom' \| 'left'` | `'bottom'` | The preferred side. Flips when there is no room.               |
+| `align`            | `'start' \| 'center' \| 'end'`           | `'start'`  | How the card lines up with the trigger along that side.        |
+| `delay`            | `number`                                 | `500`      | Milliseconds of hover or focus before it opens.                |
+| `closeDelay`       | `number`                                 | `200`      | Milliseconds it stays once the pointer and the focus have left. |
+| `onOpenChange`     | `(open: boolean) => void`                | none       | Called when it opens or closes.                                |
+| `arrow`            | `boolean`                                | `false`    | A small arrow pointing at the trigger.                         |
+| `size`             | `'sm' \| 'md' \| 'lg'`                   | `'md'`     | Width, padding and text size.                                  |
+| `radius`           | `'none' \| 'sm' \| 'md' \| 'lg'`         | `'none'`   | Corner radius of the card.                                     |
+| `disabled`         | `boolean`                                | `false`    | Turns the card off, and leaves the trigger as it is.           |
+| `className`        | `string`                                 | none       | Extra classes for the card, such as a width.                   |
+| `triggerClassName` | `string`                                 | none       | Extra classes for the inline wrapper around the trigger.       |
+
+Every other attribute goes to the card.
+
+## Design tokens
+
+| Token                        | Used for                           |
+| ---------------------------- | ---------------------------------- |
+| `--color-surface`            | The card and its arrow.            |
+| `--color-border`             | The card's border and its arrow's. |
+| `--color-foreground-primary` | The text.                          |
+| `--shadow-lg`                | The card's shadow.                 |
+
+## Related
+
+<Cards>
+  <Card title='Tooltip' href='/base/tooltip' description='A short label on hover or focus, without controls.' />
+  <Card title='Popover' href='/base/popover' description='A panel for controls and small forms, opened on a click.' />
+</Cards>

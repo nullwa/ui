@@ -209,7 +209,7 @@ const Popover: FC<Props> = ({
         data-slot='popover'
         aria-labelledby={title ? titleId : undefined}
         aria-describedby={description ? descriptionId : undefined}
-        className={tm(styles({ size, radius }), className)}
+        className={tm(panelStyles({ size, radius }), className)}
         {...rest}>
         <div data-slot='popover-body' className={tm(BODY, PAD[size ?? 'md'])}>
           {heading && (
@@ -248,7 +248,7 @@ export { Popover }
  * The popover's props, and every attribute of `<div>` for its panel.
  */
 type Props = Omit<ComponentProps<'div'>, 'content' | 'children' | 'title'> &
-  VariantProps<typeof styles> & {
+  VariantProps<typeof panelStyles> & {
     /**
      * What the panel holds: text, links, buttons or a small form.
      */
@@ -319,7 +319,7 @@ const GAP = 8
 /**
  * What can take focus, to find the trigger and the first control of the panel.
  */
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+export const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 /**
  * The open popovers, innermost last, shared by every popover on the page.
@@ -331,11 +331,11 @@ const stack: object[] = []
 //#region Styles
 
 /**
- * The panel.
+ * The panel, which Hover card uses too.
  * Opens in 150ms: a fade and a 4px slide away from the trigger. Closes in 100ms with a fade. With reduced motion it only
  * fades. `allow-discrete` lets the popover's display animate too.
  */
-const styles = cva(
+export const panelStyles = cva(
   [
     // the popover's own inset and margin would centre it in the window; it is placed by `left` and `top` instead
     'fixed inset-auto m-0 overflow-visible',
@@ -368,12 +368,12 @@ const styles = cva(
  * The scrolling part.
  * It sits inside the panel, so a tall one never runs off the window and the arrow outside it isn't clipped.
  */
-const BODY = 'flex max-h-[calc(100vh-16px)] flex-col overflow-auto rounded-[inherit] scrollbar-thin'
+export const BODY = 'flex max-h-[calc(100vh-16px)] flex-col overflow-auto rounded-[inherit] scrollbar-thin'
 
 /**
  * The padding and the gap between the parts, by size.
  */
-const PAD = { sm: 'gap-2.5 p-3', md: 'gap-3 p-4', lg: 'gap-4 p-5' }
+export const PAD = { sm: 'gap-2.5 p-3', md: 'gap-3 p-4', lg: 'gap-4 p-5' }
 
 /**
  * What the close button changes on Button: muted until hovered, a 16px icon, and pulled towards the corner.
@@ -384,7 +384,7 @@ const CLOSE = '-me-1.5 -mt-1 shrink-0 text-foreground-muted hover:text-foregroun
  * The arrow.
  * A small square turned 45°, half of it outside the panel, with the panel's border on its two outer sides.
  */
-const ARROW = [
+export const ARROW = [
   'pointer-events-none absolute size-2.5 rotate-45 border-border bg-surface',
   '[[data-side=top]>&]:-bottom-[5px] [[data-side=top]>&]:left-(--arrow) [[data-side=top]>&]:-translate-x-1/2 [[data-side=top]>&]:border-r [[data-side=top]>&]:border-b',
   '[[data-side=bottom]>&]:-top-[5px] [[data-side=bottom]>&]:left-(--arrow) [[data-side=bottom]>&]:-translate-x-1/2 [[data-side=bottom]>&]:border-l [[data-side=bottom]>&]:border-t',

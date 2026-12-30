@@ -54,6 +54,7 @@ The command also adds what a component borrows: `date-picker` comes with the cal
 | [Empty state](https://byrsa-ui.vercel.app/base/empty-state)         | What a list or page shows when it has nothing in it, with the action that fills it.                        |
 | [Field message](https://byrsa-ui.vercel.app/base/field-message)     | The line under a field: its hint, or the error that takes its place.                                       |
 | [File upload](https://byrsa-ui.vercel.app/base/file-upload)         | A file field like Input: a dropzone, previews, limits, uploads and retry.                                  |
+| [Hover card](https://byrsa-ui.vercel.app/base/hover-card)           | A preview of a person or a link, shown while the pointer rests on it or it has keyboard focus.             |
 | [Input](https://byrsa-ui.vercel.app/base/input)                     | Prefix and suffix, number stepper, show password, and the browser's own form validation.                   |
 | [Kbd](https://byrsa-ui.vercel.app/base/kbd)                         | A key or a shortcut of several keys, set in the text.                                                      |
 | [Label](https://byrsa-ui.vercel.app/base/label)                     | Names a field or a group, with required, optional and a link at the end.                                   |
