@@ -19,7 +19,7 @@ export const story = defineStory({
   args: {
     initial: {
       'size': 'md',
-      'radius': 'none',
+      'radius': 'sm',
       'disabled': false,
       'aria-label': 'File actions',
       'items': FILE,

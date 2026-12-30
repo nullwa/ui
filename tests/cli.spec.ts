@@ -104,8 +104,10 @@ test('every component is on the npm page, and its docs page shows how to add it'
   const page = readFileSync('cli/README.md', 'utf8')
   for (const file of readdirSync('core/ui')) {
     const name = file.replace('.tsx', '')
-    expect(page).toContain(`/base/${name})`)
-    expect(readFileSync(`docs/base/${name}.mdx`, 'utf8'), name).toContain(`bunx @nullwa/ui add ${name}\n`)
+    // the theme is not a component: its page is with the foundations
+    const path = name === 'theme' ? name : `base/${name}`
+    expect(page).toContain(`/${path})`)
+    expect(readFileSync(`docs/${path}.mdx`, 'utf8'), name).toContain(`bunx @nullwa/ui add ${name}\n`)
   }
 })
 

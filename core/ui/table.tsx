@@ -2,6 +2,7 @@
 
 import { type ComponentProps, type FC, type MouseEvent, type ReactElement, type ReactNode, Children, Fragment, createContext, isValidElement, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Checkbox } from '@/core/ui/checkbox'
+import { useRadius, useSize } from '@/core/utils/theme'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
 /**
@@ -41,6 +42,8 @@ const Table: FC<Props> = ({
   children,
   ...rest
 }) => {
+  size = useSize(size)
+  radius = useRadius(radius, 'lg')
   const id = useId()
   const captionId = `${id}-caption`
 
@@ -614,7 +617,7 @@ const wrap = cva('relative flex w-full flex-col', {
     { variant: 'card', radius: 'md', class: 'rounded-md' },
     { variant: 'card', radius: 'lg', class: 'rounded-lg' },
   ],
-  defaultVariants: { variant: 'default', radius: 'none' },
+  defaultVariants: { variant: 'default', radius: 'sm' },
 })
 
 const SCROLL = tm(

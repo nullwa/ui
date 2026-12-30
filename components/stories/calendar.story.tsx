@@ -15,7 +15,7 @@ export const story = defineStory({
       variant: 'card',
       state: 'default',
       size: 'md',
-      radius: 'none',
+      radius: 'sm',
     },
   },
   examples: {

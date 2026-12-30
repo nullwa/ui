@@ -37,7 +37,7 @@ export const story = defineStory({
   file: import.meta.url,
   Component: Tabs,
   args: {
-    initial: { 'variant': 'underline', 'state': 'default', 'size': 'md', 'radius': 'none', 'orientation': 'horizontal', 'activation': 'auto', 'fullWidth': false, 'aria-label': 'Project', 'className': 'w-full max-w-lg', 'children': tabs },
+    initial: { 'variant': 'underline', 'state': 'default', 'size': 'md', 'radius': 'sm', 'orientation': 'horizontal', 'activation': 'auto', 'fullWidth': false, 'aria-label': 'Project', 'className': 'w-full max-w-lg', 'children': tabs },
     fixed: { children: tabs },
   },
   examples: {

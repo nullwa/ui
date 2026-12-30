@@ -183,7 +183,7 @@ const [open, setOpen] = useState(true)
 | `onDismiss`    | `() => void`                                                          | none        | With `open`: called on the ×. Without: once it has gone. Also adds the ×. |
 | `dismissLabel` | `string`                                                              | `'Dismiss'` | The first word of the ×'s name, before the title.                         |
 | `size`         | `'sm' \| 'md' \| 'lg'`                                                | `'md'`      | Padding, icon, text and × size.                                           |
-| `radius`       | `'none' \| 'sm' \| 'md' \| 'lg'`                                      | `'none'`    | Corner radius.                                                            |
+| `radius`       | `'none' \| 'sm' \| 'md' \| 'lg'`                                      | `'sm'`      | Corner radius.                                                            |
 | `className`    | `string`                                                              | none        | Extra classes for the card.                                               |
 
 Every other attribute goes to the card's `<div>`, including `role` and `id`. The card also has `data-variant`, `data-state` and `data-size`, for styling and tests.

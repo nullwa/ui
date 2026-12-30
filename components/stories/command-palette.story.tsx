@@ -19,7 +19,7 @@ export const story = defineStory({
   file: import.meta.url,
   Component: CommandPalette,
   args: {
-    initial: { items: ITEMS, shortcut: false, hints: true, size: 'md', radius: 'none', trigger: <Button label='Open command palette' variant='outline' state='neutral' /> },
+    initial: { items: ITEMS, shortcut: false, hints: true, size: 'md', radius: 'sm', trigger: <Button label='Open command palette' variant='outline' state='neutral' /> },
     fixed: { items: ITEMS },
   },
   examples: {

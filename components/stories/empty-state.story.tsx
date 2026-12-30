@@ -7,7 +7,7 @@ export const story = defineStory({
   file: import.meta.url,
   Component: EmptyState,
   args: {
-    initial: { title: 'No invoices yet', description: 'Invoices you send appear here.', variant: 'dashed', size: 'md', radius: 'none' },
+    initial: { title: 'No invoices yet', description: 'Invoices you send appear here.', variant: 'dashed', size: 'md', radius: 'sm' },
   },
   examples: {
     // nothing made yet: say what goes here and give the action that makes the first one

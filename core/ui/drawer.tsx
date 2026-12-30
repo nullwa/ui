@@ -3,6 +3,7 @@
 import { type ComponentProps, type FC, type PointerEvent, useRef } from 'react'
 import { DialogHeading, type DialogContent } from '@/core/ui/modal'
 import { type DialogProps, useDialog } from '@/core/utils/dialog'
+import { useRadius, useSize } from '@/core/utils/theme'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
 //#region Component
@@ -23,6 +24,8 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * @returns The trigger and the drawer.
  */
 const Drawer: FC<Props> = ({ trigger, children, title, description, footer, open, defaultOpen, onOpenChange, side = 'right', size, radius, closeButton = true, closeLabel = 'Close', dismissible = true, className, triggerClassName, ...rest }) => {
+  size = useSize(size)
+  radius = useRadius(radius, 'lg')
   const { id, dialog, setOpen, triggerProps, dialogProps } = useDialog({
     trigger,
     open,
@@ -103,7 +106,7 @@ const Drawer: FC<Props> = ({ trigger, children, title, description, footer, open
         data-side={side}
         aria-labelledby={title ? `${id}-title` : undefined}
         aria-describedby={description ? `${id}-description` : undefined}
-        className={tm(styles({ side, size }), corner(side, radius ?? 'none'), className)}
+        className={tm(styles({ side, size }), corner(side, radius), className)}
         {...rest}>
         <div data-slot='drawer-panel' className='flex h-full max-h-[inherit] flex-col'>
           {edge && (

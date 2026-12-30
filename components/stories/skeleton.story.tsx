@@ -13,7 +13,7 @@ export const story = defineStory({
       lines: 3,
       size: 'md',
       animation: 'pulse',
-      radius: 'none',
+      radius: 'sm',
       className: 'max-w-sm',
     },
   },

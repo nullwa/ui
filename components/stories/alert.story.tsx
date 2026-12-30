@@ -13,7 +13,7 @@ export const story = defineStory({
       state: 'warning',
       size: 'md',
       layout: 'stacked',
-      radius: 'none',
+      radius: 'sm',
       dismissible: true,
       className: 'max-w-md',
     },

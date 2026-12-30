@@ -5,7 +5,7 @@ export const story = defineStory({
   file: import.meta.url,
   Component: Avatar,
   args: {
-    initial: { src: '', alt: 'Sam Wells', fallback: 'SW', size: 'md', radius: 'none' },
+    initial: { src: '', alt: 'Sam Wells', fallback: 'SW', size: 'md', radius: 'sm' },
   },
   examples: {
     // with no `src`, the avatar shows `fallback` on a tinted square

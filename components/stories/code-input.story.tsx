@@ -6,7 +6,7 @@ export const story = defineStory({
   file: import.meta.url,
   Component: CodeInput,
   args: {
-    initial: { label: 'Verification code', description: 'We sent it to ada@example.com.', length: 6, characters: 'digits', mask: false, variant: 'outline', state: 'default', size: 'md', radius: 'none', required: false, disabled: false },
+    initial: { label: 'Verification code', description: 'We sent it to ada@example.com.', length: 6, characters: 'digits', mask: false, variant: 'outline', state: 'default', size: 'md', radius: 'sm', required: false, disabled: false },
   },
   examples: {
     Basic: () => <CodeInput label='Verification code' description='We sent it to ada@example.com.' />,

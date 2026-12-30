@@ -5,7 +5,7 @@ export const story = defineStory({
   file: import.meta.url,
   Component: Pagination,
   args: {
-    initial: { count: 20, defaultPage: 1, siblings: 1, boundaries: 1, variant: 'ghost', size: 'md', radius: 'none' },
+    initial: { count: 20, defaultPage: 1, siblings: 1, boundaries: 1, variant: 'ghost', size: 'md', radius: 'sm' },
   },
   examples: {
     // the first and last pages, the pages around the current one, and "…" between

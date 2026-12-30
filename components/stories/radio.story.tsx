@@ -6,7 +6,7 @@ export const story = defineStory({
   file: import.meta.url,
   Component: RadioGroup,
   args: {
-    initial: { orientation: 'vertical', variant: 'default', placement: 'start', state: 'default', size: 'md', radius: 'none', defaultValue: 'yearly', disabled: false },
+    initial: { orientation: 'vertical', variant: 'default', placement: 'start', state: 'default', size: 'md', radius: 'sm', defaultValue: 'yearly', disabled: false },
     // the radios and the group's name are not controls: the playground changes the group's props only
     fixed: {
       'aria-label': 'Billing',

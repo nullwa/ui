@@ -6,7 +6,7 @@ export const story = defineStory({
   file: import.meta.url,
   Component: ToggleGroup,
   args: {
-    initial: { orientation: 'horizontal', state: 'default', variant: 'outline', size: 'md', radius: 'none', defaultValue: 'week', disabled: false },
+    initial: { orientation: 'horizontal', state: 'default', variant: 'outline', size: 'md', radius: 'sm', defaultValue: 'week', disabled: false },
     // the toggles and the group's name are not controls: the playground changes the group's props only
     fixed: {
       'aria-label': 'Time range',

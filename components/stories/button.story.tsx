@@ -6,7 +6,7 @@ export const story = defineStory({
   file: import.meta.url,
   Component: Button,
   args: {
-    initial: { label: 'Click me', state: 'default', variant: 'solid', size: 'md', radius: 'none', disabled: false, loading: false, suffix: undefined, prefix: undefined },
+    initial: { label: 'Click me', state: 'default', variant: 'solid', size: 'md', radius: 'sm', disabled: false, loading: false, suffix: undefined, prefix: undefined },
   },
   examples: {
     // one primary action, then lower emphasis for each step down in importance

@@ -7,7 +7,7 @@ export const story = defineStory({
   file: import.meta.url,
   Component: ButtonGroup,
   args: {
-    initial: { orientation: 'horizontal', state: 'default', variant: 'solid', size: 'md', radius: 'none' },
+    initial: { orientation: 'horizontal', state: 'default', variant: 'solid', size: 'md', radius: 'sm' },
     // the buttons and the group's name are not controls: the playground changes the group's props only
     fixed: {
       'aria-label': 'Time range',

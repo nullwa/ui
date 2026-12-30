@@ -12,7 +12,7 @@ export const story = defineStory({
       title: 'Rename file',
       description: 'The new name shows up for everyone with access.',
       size: 'md',
-      radius: 'none',
+      radius: 'sm',
       closeButton: true,
       dismissible: true,
       trigger: (

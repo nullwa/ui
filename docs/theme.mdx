@@ -1,0 +1,138 @@
+---
+title: Theme
+description: Set the size and the corners of every component in one place.
+icon: SlidersHorizontal
+---
+
+import { story } from '@/components/stories/theme.story'
+
+<story.WithControl />
+
+```bash
+bunx @nullwa/ui add theme
+```
+
+```tsx
+import { ThemeProvider } from '@/core/ui/theme'
+```
+
+`ThemeProvider` gives every component inside it a size and a radius, so you don't repeat them on each one. It is optional: components work without it, and are then `normal` and `soft`.
+
+## Set it up
+
+To change the defaults, wrap your app once. It works from a server component, such as a Next.js layout, and adds no element to the page.
+
+```tsx
+import { ThemeProvider } from '@/core/ui/theme'
+
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang='en'>
+      <body>
+        <ThemeProvider size='compact' radius='soft'>
+          {children}
+        </ThemeProvider>
+      </body>
+    </html>
+  )
+}
+```
+
+## Size
+
+| Name      | A component's `size` | Fields and buttons | Use for                                  |
+| --------- | -------------------- | ------------------ | ---------------------------------------- |
+| `compact` | `sm`                 | 28px               | Dense tools, tables and side panels.     |
+| `normal`  | `md`                 | 32px               | The default.                             |
+| `wide`    | `lg`                 | 36px               | Touch screens and pages with few fields. |
+
+<story.WithExample.Sizes />
+
+It also sets how wide dialogs, drawers, popovers and hover cards are. Give one its own `size` when its content needs the room.
+
+## Radius
+
+| Name     | A component's `radius` | Feel                                 |
+| -------- | ---------------------- | ------------------------------------ |
+| `sharp`  | `none`                 | Square corners.                      |
+| `soft`   | `sm`                   | Slightly rounded. The default.       |
+| `smooth` | `md`                   | Rounded, and still neutral.          |
+| `round`  | `lg`                   | Friendly.                            |
+| `pill`   | `rounded`              | Fully round ends.                    |
+
+<story.WithExample.Radius />
+
+In a `pill` theme, what can't be a pill is `round` instead: cards, dialogs, text areas, checkboxes and tables. A [Breadcrumb](/base/breadcrumb) has no `lg`, so it is the same in `wide` as in `normal`.
+
+## What wins
+
+The closest one, in this order:
+
+1. The component's own `size` or `radius`.
+2. Its group's, such as a [Button group](/base/button-group) or a [Radio group](/base/radio).
+3. The nearest `ThemeProvider` that sets it.
+4. The default, `normal` and `soft`, which also applies with no provider.
+
+A few parts keep a size of their own, such as the × of a dialog and the keys at the foot of the command palette.
+
+## Nesting
+
+A provider inside another changes only what it sets. Use it for a denser part of a page.
+
+<story.WithExample.Nested />
+
+## Let people choose
+
+The theme is made of props, so it can come from state, such as a setting for a denser view:
+
+```tsx
+'use client'
+
+const [size, setSize] = useState<ThemeSize>('normal')
+
+<ThemeProvider size={size}>
+  <Switch
+    label='Compact view'
+    checked={size === 'compact'}
+    onChange={(e) => setSize(e.target.checked ? 'compact' : 'normal')}
+  />
+  <App />
+</ThemeProvider>
+```
+
+## In your own components
+
+`useTheme` reads the theme, so a component of your own can follow it:
+
+```tsx
+'use client'
+
+import { useTheme } from '@/core/ui/theme'
+
+export function List({ children }: { children: React.ReactNode }) {
+  const { size } = useTheme()
+  return <ul className={size === 'compact' ? 'space-y-1' : 'space-y-3'}>{children}</ul>
+}
+```
+
+Some packages for dark mode, such as `next-themes`, use the same two names. Import one of them under another name when a file needs both:
+
+```tsx
+import { ThemeProvider as ColorProvider } from 'next-themes'
+```
+
+## API
+
+### ThemeProvider
+
+| Prop       | Type                                                 | Default            | Description                       |
+| ---------- | ---------------------------------------------------- | ------------------ | --------------------------------- |
+| `size`     | `'compact' \| 'normal' \| 'wide'`                    | the one around it  | The size of the components.       |
+| `radius`   | `'sharp' \| 'soft' \| 'smooth' \| 'round' \| 'pill'` | the one around it  | The corners of the components.    |
+| `children` | `ReactNode`                                          | required           | What the theme applies to.        |
+
+### useTheme
+
+Gives `{ size, radius }`, by the names above. It works without a provider too: they are then `normal` and `soft`. The types are `Theme`, `ThemeSize` and `ThemeRadius`.
+
+Colours are not part of it: they come from the CSS variables on the [Colors](/colors) page.

@@ -13,7 +13,7 @@ export const story = defineStory({
       placement: 'start',
       state: 'default',
       size: 'md',
-      radius: 'none',
+      radius: 'sm',
       defaultChecked: true,
       indeterminate: false,
       disabled: false,

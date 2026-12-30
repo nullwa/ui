@@ -3,6 +3,7 @@
 import { type ComponentProps, type FC, type ReactNode, useEffect, useRef } from 'react'
 import { Button } from '@/core/ui/button'
 import { type DialogProps, useDialog } from '@/core/utils/dialog'
+import { useRadius, useSize } from '@/core/utils/theme'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
 //#region Component
@@ -24,6 +25,8 @@ import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
  * @returns The trigger and the modal.
  */
 const Modal: FC<Props> = ({ trigger, children, title, description, footer, open: openProp, defaultOpen, onOpenChange, size, radius, closeButton = true, closeLabel = 'Close', dismissible = true, className, triggerClassName, ...rest }) => {
+  size = useSize(size)
+  radius = useRadius(radius, 'lg')
   const { id, dialog, open, triggerProps, dialogProps } = useDialog({
     trigger,
     open: openProp,
@@ -236,7 +239,7 @@ const styles = cva(
       size: { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-2xl' },
       radius: { none: 'rounded-none', sm: 'rounded-sm', md: 'rounded-md', lg: 'rounded-xl' },
     },
-    defaultVariants: { size: 'md', radius: 'none' },
+    defaultVariants: { size: 'md', radius: 'sm' },
   }
 )
 

@@ -6,7 +6,7 @@ export const story = defineStory({
   file: import.meta.url,
   Component: Kbd,
   args: {
-    initial: { children: 'Esc', variant: 'outline', size: 'md', radius: 'none' },
+    initial: { children: 'Esc', variant: 'outline', size: 'md', radius: 'sm' },
   },
   examples: {
     // one key, in a sentence

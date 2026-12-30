@@ -15,7 +15,7 @@ export const story = defineStory({
       side: 'top',
       align: 'center',
       delay: 400,
-      radius: 'none',
+      radius: 'sm',
       arrow: true,
       disabled: false,
       children: (

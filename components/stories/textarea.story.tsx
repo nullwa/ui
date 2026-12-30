@@ -17,7 +17,7 @@ export const story = defineStory({
       variant: 'outline',
       state: 'default',
       size: 'md',
-      radius: 'none',
+      radius: 'sm',
       required: false,
       disabled: false,
       className: 'max-w-md',

@@ -3,6 +3,7 @@
 import { type ComponentProps, type FC, type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { FieldMessage } from '@/core/ui/field-message'
 import { Label } from '@/core/ui/label'
+import { useRadius, useSize } from '@/core/utils/theme'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 import { type FieldName, type FieldProps, useValidation } from '@/core/utils/validation'
 
@@ -48,6 +49,8 @@ const Input: FC<Props> = ({
   onInvalid,
   ...rest
 }) => {
+  size = useSize(size)
+  radius = useRadius(radius)
   const t = { ...LABELS, ...labelsProp }
 
   // number fields: − and +, disabled at `min` and `max`
@@ -332,7 +335,7 @@ const styles = cva(
       variant: 'outline',
       state: 'default',
       size: 'md',
-      radius: 'none',
+      radius: 'sm',
     },
   }
 )

@@ -15,7 +15,7 @@ export const story = defineStory({
       description: 'Changes are saved to your workspace.',
       side: 'right',
       size: 'md',
-      radius: 'none',
+      radius: 'sm',
       closeButton: true,
       dismissible: true,
       trigger: (

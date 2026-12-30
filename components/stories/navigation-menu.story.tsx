@@ -38,7 +38,7 @@ export const story = defineStory({
     initial: {
       'items': MAIN,
       'size': 'md',
-      'radius': 'none',
+      'radius': 'sm',
       'orientation': 'horizontal',
       'hover': true,
       'aria-label': 'Main',

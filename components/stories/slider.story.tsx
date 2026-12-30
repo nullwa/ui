@@ -15,7 +15,7 @@ export const story = defineStory({
       step: 1,
       state: 'default',
       size: 'md',
-      radius: 'none',
+      radius: 'sm',
       disabled: false,
       className: 'max-w-sm',
     },

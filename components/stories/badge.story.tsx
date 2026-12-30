@@ -7,7 +7,7 @@ export const story = defineStory({
   file: import.meta.url,
   Component: Badge,
   args: {
-    initial: { label: 'Badge', state: 'default', variant: 'solid', size: 'md', radius: 'none' },
+    initial: { label: 'Badge', state: 'default', variant: 'solid', size: 'md', radius: 'sm' },
   },
   examples: {
     Variants: () => (

@@ -47,7 +47,7 @@ export const story = defineStory({
       collapsible: true,
       variant: 'default',
       size: 'md',
-      radius: 'none',
+      radius: 'sm',
       placement: 'end',
       indicator: 'chevron',
       className: 'max-w-lg',

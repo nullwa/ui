@@ -52,7 +52,7 @@ export const story = defineStory({
     initial: {
       variant: 'default',
       size: 'md',
-      radius: 'none',
+      radius: 'sm',
       striped: false,
       hoverable: false,
       stickyHeader: false,

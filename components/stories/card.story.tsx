@@ -8,7 +8,7 @@ export const story = defineStory({
   file: import.meta.url,
   Component: Card,
   args: {
-    initial: { title: 'Design review', description: 'Every Thursday at 14:00', children: 'Bring one screen you are stuck on.', variant: 'outline', size: 'md', radius: 'none', className: 'w-80' },
+    initial: { title: 'Design review', description: 'Every Thursday at 14:00', children: 'Bring one screen you are stuck on.', variant: 'outline', size: 'md', radius: 'sm', className: 'w-80' },
   },
   examples: {
     // a title, a line under it, a body and actions

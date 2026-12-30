@@ -7,7 +7,7 @@ export const story = defineStory({
   file: import.meta.url,
   Component: CopyButton,
   args: {
-    initial: { value: 'https://example.com/invite/7f3k', label: 'Copy link', variant: 'outline', state: 'neutral', size: 'md', radius: 'none', disabled: false },
+    initial: { value: 'https://example.com/invite/7f3k', label: 'Copy link', variant: 'outline', state: 'neutral', size: 'md', radius: 'sm', disabled: false },
   },
   examples: {
     // an icon on its own; `aria-label` says what it copies

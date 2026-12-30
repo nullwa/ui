@@ -70,8 +70,19 @@ Each component is a single file in [`core/ui`](core/ui). Some are built from oth
 Every component takes the same props for its look, so they line up on a page:
 
 - `state`: `default`, `brand`, `info`, `success`, `warning` or `error`.
-- `size`: `sm`, `md` or `lg`. Fields and buttons share heights: 28, 32 and 36px.
-- `radius`: `none` (the default), `sm`, `md`, `lg`, and `rounded` where it fits.
+- `size`: `sm`, `md` (the default) or `lg`. Fields and buttons share heights: 28, 32 and 36px.
+- `radius`: `none`, `sm` (the default), `md`, `lg`, and `rounded` where it fits.
+
+`ThemeProvider` sets the size and the radius for a whole app, or a part of it. It is optional: without it, components use the defaults above. A component's own prop still wins:
+
+```tsx
+<ThemeProvider size='compact' radius='soft'>
+  <App />
+</ThemeProvider>
+```
+
+- `size`: `compact`, `normal` or `wide`, for `sm`, `md` and `lg`.
+- `radius`: `sharp`, `soft`, `smooth`, `round` or `pill`, for `none`, `sm`, `md`, `lg` and `rounded`.
 
 They are built on native elements (`<button>`, `<input>`, `role='slider'`…), work with the keyboard and screen readers, and respect reduced motion.
 
@@ -140,7 +151,7 @@ Set `NEXT_PUBLIC_SITE_URL` in production, so social preview images get absolute 
 
 ## Adding a component
 
-1. **Write it in one file** in `core/ui`. Import only from `@/core` and packages: the `@nullwa/ui` command finds what to bring along from those imports. Use `cva` for its variants, with `state`, `size` and `radius` like the others, and `radius: 'none'` by default.
+1. **Write it in one file** in `core/ui`. Import only from `@/core` and packages: the `@nullwa/ui` command finds what to bring along from those imports. Use `cva` for its variants, with `state`, `size` and `radius` like the others. Pass the last two through `useSize` and `useRadius` from `@/core/utils/theme`: they apply the theme, and the defaults without one.
 2. **Export its parts by name** (`Accordion` and `AccordionItem`), not as `Accordion.Item`: Next.js server components can't read properties of a client component.
 3. **Add a story** in `components/stories/<name>.story.tsx`, with `defineStory` from `@/lib/story`. Examples render on the server, so they can't use hooks or pass functions.
 4. **Add a docs page** in `docs/base/<name>.mdx`, and list it in `docs/base/meta.json`.
