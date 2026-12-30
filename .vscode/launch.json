@@ -8,7 +8,7 @@
       "type": "node",
       "request": "launch",
       "name": "Debug Nestjs",
-      "runtimeExecutable": "npm",
+      "runtimeExecutable": "bun",
       "runtimeArgs": ["run", "dev"],
       "skipFiles": ["<node_internals>/**"],
       "console": "integratedTerminal"
