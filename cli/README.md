@@ -77,6 +77,7 @@ The command also adds what a component borrows: `date-picker` comes with the cal
 | [Toast](https://byrsa-ui.vercel.app/base/toast)                     | Short messages in a corner of the window that stack, pause on hover and go away on their own.              |
 | [Toggle](https://byrsa-ui.vercel.app/base/toggle)                   | A button that stays pressed, alone or in a group that picks one or several.                                |
 | [Tooltip](https://byrsa-ui.vercel.app/base/tooltip)                 | A short hint for any element, on hover or keyboard focus.                                                  |
+| [Tree](https://byrsa-ui.vercel.app/base/tree)                       | Nested items that open and close, to pick one or several with checkboxes that follow their folder.         |
 
 ## Commands
 

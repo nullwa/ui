@@ -65,6 +65,7 @@ Each component is a single file in [`core/ui`](core/ui). Some are built from oth
 | Toast           | Short messages in a corner of the window that stack, pause on hover and go away on their own.              |
 | Toggle          | A button that stays pressed, alone or in a group that picks one or several.                                |
 | Tooltip         | A short hint for any element, on hover or keyboard focus.                                                  |
+| Tree            | Nested items that open and close, to pick one or several with checkboxes that follow their folder.         |
 
 Every component takes the same props for its look, so they line up on a page:
 

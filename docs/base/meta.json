@@ -45,6 +45,7 @@
     "timeline",
     "toast",
     "toggle",
-    "tooltip"
+    "tooltip",
+    "tree"
   ]
 }

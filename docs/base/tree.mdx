@@ -1,0 +1,229 @@
+---
+title: Tree
+description: A tree shows nested items that open and close, such as files in folders, to look through or pick from.
+icon: ListTree
+---
+
+import { story } from '@/components/stories/tree.story'
+
+<story.WithControl />
+
+```bash
+bunx @nullwa/ui add tree
+```
+
+```tsx
+import { Tree, type TreeItem } from '@/core/ui/tree'
+```
+
+The boxes in `mode='multiple'` are [Checkboxes](/base/checkbox). The command adds them too.
+
+## Overview
+
+A tree is one list with levels. Items are plain data: an item with `items` of its own is a folder, at any depth. `mode` decides what can be picked:
+
+| `mode`     | Picks               | Value      | A folder                                       |
+| ---------- | ------------------- | ---------- | ---------------------------------------------- |
+| `single`   | One item.           | `string`   | Can be picked. A click opens or closes it too. |
+| `multiple` | Any number of them. | `string[]` | Its checkbox stands for everything in it.      |
+
+### When to use
+
+- For things that are nested by nature: files, categories, departments, a page's layers.
+- To pick permissions or places by group, with `mode='multiple'`.
+
+### When not to use
+
+- **For one level of items.** Use a [Select](/base/select), [Checkboxes](/base/checkbox) or a [Radio group](/base/radio).
+- **For sections of text.** Use an [Accordion](/base/accordion).
+- **For a site's navigation.** Use a [Navigation menu](/base/navigation-menu). A tree's items aren't links.
+- **For records with several columns.** Use a [Table](/base/table).
+
+## Anatomy
+
+| Part     | Prop              | Notes                                                               |
+| -------- | ----------------- | ------------------------------------------------------------------- |
+| Chevron  | `items[].items`   | On folders only. Turns down when the folder is open.                |
+| Checkbox | `mode='multiple'` | A dash when only a part of the folder is checked.                   |
+| Icon     | `items[].prefix`  | Optional, before the label.                                         |
+| Label    | `items[].label`   | One line. A long one is cut with an ellipsis.                       |
+| End      | `items[].suffix`  | Optional: a count, a badge or a small button.                       |
+| Line     | `lines`           | Optional, down each open folder.                                    |
+
+## Examples
+
+### Basic
+
+`defaultExpanded` lists the folders open at first. Pass `'all'` to open every one.
+
+```tsx
+const files: TreeItem[] = [
+  {
+    value: 'core',
+    label: 'core',
+    prefix: <Folder />,
+    items: [{ value: 'core/index.ts', label: 'index.ts', prefix: <FileCode /> }],
+  },
+  { value: 'README.md', label: 'README.md', prefix: <FileText /> },
+]
+```
+
+<story.WithExample.Basic />
+
+Each `value` must be used only once in the whole tree. A path works well.
+
+### Picking several
+
+A folder's checkbox checks everything in it, also what is still closed. The value lists the items inside, never the folder.
+
+<story.WithExample.Multiple />
+
+### Lines
+
+`lines` helps the eye follow three levels or more.
+
+<story.WithExample.Lines />
+
+### Counts and empty folders
+
+`suffix` sits at the end of the row. A button there keeps its click to itself. A folder with an empty `items` list says so when it is opened.
+
+<story.WithExample.Suffix />
+
+### Disabled
+
+A disabled item can't be picked, and neither can anything in a disabled folder. Checking the folder above skips it. The folder still opens, so people can see what is in it.
+
+<story.WithExample.Disabled />
+
+### Controlled
+
+Pass `value` and `onValueChange` for what is picked, and `expanded` and `onExpandedChange` for what is open. Each pair works without the other.
+
+```tsx
+const [file, setFile] = useState<string | null>(null)
+const [open, setOpen] = useState<string[]>([])
+
+<Button label='Close all' onClick={() => setOpen([])} />
+<Tree aria-label='Files' items={files} value={file} onValueChange={setFile} expanded={open} onExpandedChange={setOpen} />
+```
+
+### Loading a folder
+
+Give the folder an empty list, and fill it in when it opens. `labels` changes the word shown meanwhile.
+
+```tsx
+<Tree
+  aria-label='Files'
+  items={items}
+  labels={{ empty: 'Loading' }}
+  onExpandedChange={(open) => {
+    for (const folder of open) if (!loaded.has(folder)) load(folder)
+  }}
+/>
+```
+
+### In a form
+
+With a `name`, each picked item is sent as a field of that name. A reset brings back `defaultValue`.
+
+<story.WithExample.Form />
+
+### Colour states
+
+`state` sets the tint of the picked item, or the fill of the checkboxes.
+
+<story.WithExample.States />
+
+### Sizes
+
+Rows are as tall as fields and buttons of the same size: 28, 32 and 36px. `sm` uses 12px text, `md` and `lg` 14px.
+
+<story.WithExample.Sizes />
+
+## Behavior
+
+| State              | What happens                                                                                   |
+| ------------------ | ---------------------------------------------------------------------------------------------- |
+| Click on a row     | Picks it. A folder also opens or closes; in `multiple`, it only does that.                     |
+| Click on a chevron | Opens or closes the folder, and picks nothing.                                                 |
+| Click on a box     | Checks the item, or everything in the folder. A second click unchecks it.                      |
+| Opening            | The items unfold over 180ms, and fold back over 120ms.                                         |
+| First opening      | A folder's items are rendered the first time it opens, so a large tree starts light.           |
+| Reduced motion     | Folders open and close at once.                                                                |
+
+## Accessibility
+
+| Key       | Action                                                                      |
+| --------- | --------------------------------------------------------------------------- |
+| `Tab`     | Moves into the tree, to the last item used or the picked one, and out of it. |
+| `↓` `↑`   | Moves to the next or the previous item on screen. Picks nothing.            |
+| `→`       | Opens a folder, then moves to its first item.                               |
+| `←`       | Closes a folder, else moves to the folder the item is in.                   |
+| `Home` `End` | Moves to the first or the last item on screen.                           |
+| `Enter`   | Does what a click on the row does.                                          |
+| `Space`   | Picks the item, or checks it.                                               |
+| `*`       | Opens every folder beside this one.                                         |
+| A letter  | Moves to the next item that starts with what is typed.                      |
+
+- **Name it.** `aria-label` or `aria-labelledby` is required.
+- **Roles.** It is a `tree` of `treeitem`s, each with its level. A folder has `aria-expanded`. A picked item has `aria-selected`, or `aria-checked` in `multiple`, with `mixed` for a part.
+- **Buttons in `suffix`.** They are reached with `Tab`, not with the arrow keys. Keep them few, and offer the same action elsewhere, such as in a [Context menu](/base/context-menu).
+
+## API
+
+### Tree
+
+| Prop               | Type                                                                  | Default     | Description                                               |
+| ------------------ | --------------------------------------------------------------------- | ----------- | --------------------------------------------------------- |
+| `items`            | `TreeItem[]`                                                          | required    | The items at the top, each with its own inside.           |
+| `aria-label`       | `string`                                                              | required    | Names the tree. Or point `aria-labelledby` at a heading.  |
+| `mode`             | `'single' \| 'multiple'`                                              | `'single'`  | One item, or any number with checkboxes.                  |
+| `value`            | `string \| null` (single), `string[]` (multiple)                      | none        | What is picked, when you control it.                      |
+| `defaultValue`     | `string \| null` (single), `string[]` (multiple)                      | none        | What is picked at first.                                  |
+| `onValueChange`    | `(value) => void`                                                     | none        | A `string` in single, every checked item in multiple.     |
+| `expanded`         | `string[]`                                                            | none        | The open folders, when you control them.                  |
+| `defaultExpanded`  | `string[] \| 'all'`                                                   | `[]`        | The folders open at first.                                |
+| `onExpandedChange` | `(expanded: string[]) => void`                                        | none        | Called with every open folder when one opens or closes.   |
+| `lines`            | `boolean`                                                             | `false`     | A line down each open folder.                             |
+| `name`             | `string`                                                              | none        | Sends what is picked with a form.                         |
+| `labels`           | `{ empty?: string }`                                                  | English     | What an empty folder says.                                |
+| `state`            | `'default' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'default'` | The colour of what is picked.                             |
+| `size`             | `'sm' \| 'md' \| 'lg'`                                                | `'md'`      | Row height: 28, 32 or 36px.                               |
+| `radius`           | `'none' \| 'sm' \| 'md' \| 'lg'`                                      | `'none'`    | Corner radius of the rows and the checkboxes.             |
+| `className`        | `string`                                                              | none        | Extra classes for the tree, such as a width.              |
+
+Every other `<ul>` attribute is passed to the tree.
+
+### TreeItem
+
+| Field       | Type         | Description                                                            |
+| ----------- | ------------ | ---------------------------------------------------------------------- |
+| `value`     | `string`     | Names the item. Used once in the whole tree. Required.                 |
+| `label`     | `ReactNode`  | What it says. Required.                                                |
+| `textValue` | `string`     | The label as text, for typing to jump, when `label` isn't a string.    |
+| `prefix`    | `ReactNode`  | An icon before the label.                                              |
+| `suffix`    | `ReactNode`  | At the end of the row.                                                 |
+| `disabled`  | `boolean`    | Dims the item and what is in it, and stops them from being picked.     |
+| `items`     | `TreeItem[]` | What is in it. Makes it a folder.                                      |
+
+## Design tokens
+
+| Token                                                   | Used for                                       |
+| ------------------------------------------------------- | ---------------------------------------------- |
+| `--color-surface-secondary`                             | A row on hover.                                |
+| `--color-surface-tertiary`                              | The picked row, in the `default` state.        |
+| `--color-<state>-alt`, `--color-<state>-alt-foreground` | The picked row in another state, and its text. |
+| `--color-<state>`                                       | A checked box.                                 |
+| `--color-separator-secondary`                           | The lines.                                     |
+| `--color-foreground-primary`                            | The labels and the focus ring.                 |
+| `--color-foreground-muted`                              | Chevrons, icons, and the end of the rows.      |
+
+`<state>` is one of `brand`, `info`, `success`, `warning` or `error`.
+
+## Related
+
+<Cards>
+  <Card title='Accordion' href='/base/accordion' description='Headings that show or hide sections of text.' />
+  <Card title='Checkbox' href='/base/checkbox' description='For picking any number of options on one level.' />
+</Cards>
