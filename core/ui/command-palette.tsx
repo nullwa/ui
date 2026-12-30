@@ -5,7 +5,7 @@ import { Kbd } from '@/core/ui/kbd'
 import { type DialogProps, useDialog } from '@/core/utils/dialog'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
-/** #region Component */
+//#region Component
 
 /**
  * // core/ui/command-palette.tsx
@@ -246,9 +246,9 @@ CommandPalette.displayName = 'CommandPalette'
 
 export { CommandPalette }
 
-/** #endregion */
+//#endregion
 
-/** #region Types */
+//#region Types
 
 /**
  * One thing the palette can find and run.
@@ -338,9 +338,9 @@ type Group = {
   items: CommandPaletteItem[]
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Constants */
+//#region Constants
 
 /**
  * The words it shows and reads out, in English.
@@ -385,9 +385,9 @@ const LABELS = {
  */
 const INPUT = { sm: 'h-10 px-3 text-sm [&>svg]:size-3.5', md: 'h-12 px-4 text-base [&>svg]:size-4', lg: 'h-14 px-5 text-base [&>svg]:size-4.5' }
 
-/** #endregion */
+//#endregion
 
-/** #region Styles */
+//#region Styles
 
 /**
  * Near the top of the window, so the results grow downward without moving the search box. Opens over
@@ -429,9 +429,9 @@ const option = cva(
   }
 )
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * Scores how well an item matches the search.
@@ -495,4 +495,4 @@ const SearchIcon = () => (
   </svg>
 )
 
-/** #endregion */
+//#endregion

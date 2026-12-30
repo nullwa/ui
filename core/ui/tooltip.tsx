@@ -4,7 +4,7 @@ import { type ComponentProps, type FC, type FocusEvent, type PointerEvent, type 
 import { followAnchor, placeBeside, type Side } from '@/core/utils/position'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
-/** #region Component */
+//#region Component
 
 /**
  * // core/ui/tooltip.tsx
@@ -135,9 +135,9 @@ Tooltip.displayName = 'Tooltip'
 
 export { Tooltip }
 
-/** #endregion */
+//#endregion
 
-/** #region Types */
+//#region Types
 
 /**
  * The tooltip's props, and every attribute of `<span>` for its bubble.
@@ -178,9 +178,9 @@ type Props = Omit<ComponentProps<'span'>, 'content' | 'children'> &
     triggerClassName?: string
   }
 
-/** #endregion */
+//#endregion
 
-/** #region Constants */
+//#region Constants
 
 /**
  * The px between the trigger and the bubble.
@@ -197,9 +197,9 @@ const SKIP_DELAY = 300
  */
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-/** #endregion */
+//#endregion
 
-/** #region State */
+//#region State
 
 /**
  * When a tooltip last closed.
@@ -207,9 +207,9 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
  */
 let lastClosed = 0
 
-/** #endregion */
+//#endregion
 
-/** #region Styles */
+//#region Styles
 
 /**
  * The bubble.
@@ -254,4 +254,4 @@ const ARROW = [
   'in-data-[side=right]:-left-1 in-data-[side=right]:top-(--arrow) in-data-[side=right]:-translate-y-1/2',
 ].join(' ')
 
-/** #endregion */
+//#endregion

@@ -1,7 +1,7 @@
 import { type KeyboardEvent, type MouseEvent, type ReactNode, type SyntheticEvent, useCallback, useEffect, useId, useRef, useState } from 'react'
 import { lockScroll, unlockScroll } from '@/core/utils/scroll-lock'
 
-/** #region Types */
+//#region Types
 
 /**
  * The trigger of a dialog, and how it opens and closes.
@@ -61,9 +61,9 @@ type Options = Omit<DialogProps, 'triggerClassName'> & {
   refused?: (el: HTMLDialogElement) => void
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Dialog */
+//#region Dialog
 
 /**
  * Runs a native modal `<dialog>` and its trigger.
@@ -190,13 +190,13 @@ export function useDialog(options: Options) {
   }
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * What can take focus, to find the trigger's own control.
  */
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-/** #endregion */
+//#endregion

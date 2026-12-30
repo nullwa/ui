@@ -5,7 +5,7 @@ import { CARD, CARD_VARIANTS, type ChoiceName, ChoiceText, FOCUS, INPUT, labelle
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 import { type FieldProps, useValidation } from '@/core/utils/validation'
 
-/** #region Component */
+//#region Component
 
 /**
  * // core/ui/switch.tsx
@@ -51,18 +51,18 @@ Switch.displayName = 'Switch'
 
 export { Switch }
 
-/** #endregion */
+//#endregion
 
-/** #region Types */
+//#region Types
 
 /**
  * The switch's props, and every attribute of `<input>`.
  */
 type Props = Omit<ComponentProps<'input'>, 'type' | 'role' | 'size' | 'children'> & VariantProps<typeof track> & Pick<VariantProps<typeof root>, 'variant' | 'placement'> & FieldProps<boolean> & ChoiceName
 
-/** #endregion */
+//#endregion
 
-/** #region Styles */
+//#region Styles
 
 /**
  * The row, plain or as a card.
@@ -187,4 +187,4 @@ const knob = cva(
   }
 )
 
-/** #endregion */
+//#endregion

@@ -7,7 +7,7 @@ import { basename, dirname, join, posix, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
-/** #region Constants */
+//#region Constants
 
 /**
  * The folder this file is in.
@@ -86,9 +86,9 @@ const HELP = `@nullwa/ui: adds BYRSA's React components to your project
   --no-install     doesn't install packages, and shows the command
 `
 
-/** #endregion */
+//#endregion
 
-/** #region Library */
+//#region Library
 
 /**
  * Reads every component and helper of the library, with what each one imports.
@@ -156,9 +156,9 @@ function withBorrowed(library, start) {
   return [...all]
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Project */
+//#region Project
 
 /**
  * Reads what matters about the project.
@@ -241,9 +241,9 @@ function findStylesheet(chosen) {
   return found.find((file) => TAILWIND.test(read(join(PROJECT, file)))) ?? found[0]
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Changes */
+//#region Changes
 
 /**
  * Collects the changes to the project, to make them at the end or only show them.
@@ -409,9 +409,9 @@ function install(project, packages, options) {
   return status === 0 ? undefined : command
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Commands */
+//#region Commands
 
 /**
  * Lists the components, and what each one brings along.
@@ -492,9 +492,9 @@ function update(names, options) {
   else if (!behind.length) console.log('Everything is up to date.')
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * Something the person can put right, shown as a message and not as a crash.
@@ -604,9 +604,9 @@ function warn(text) {
   console.warn(`! ${text}`)
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Start */
+//#region Start
 
 try {
   const { values, positionals } = parseArgs({
@@ -641,4 +641,4 @@ try {
   process.exitCode = 1
 }
 
-/** #endregion */
+//#endregion

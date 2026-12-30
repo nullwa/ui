@@ -5,7 +5,7 @@ import { Separator } from '@/core/ui/separator'
 import { EDGE, moveTo, placeBeside, windowSize } from '@/core/utils/position'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
-/** #region Components */
+//#region Components
 
 /**
  * // core/ui/context-menu.tsx
@@ -361,9 +361,9 @@ const Panel: FC<PanelProps> = ({ items, depth, open, openKey, focusFirst, place,
   )
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Types */
+//#region Types
 
 /**
  * One item of the menu.
@@ -549,9 +549,9 @@ type PanelProps = Omit<ComponentProps<'div'>, 'children'> & {
   shared: Shared
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Constants */
+//#region Constants
 
 /**
  * Ms a finger rests before the menu opens.
@@ -563,9 +563,9 @@ const LONG_PRESS = 500
  */
 const HOVER_DELAY = 150
 
-/** #endregion */
+//#endregion
 
-/** #region Styles */
+//#region Styles
 
 /**
  * The panel: Select's list look.
@@ -610,9 +610,9 @@ const itemStyles = cva(
   }
 )
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * Finds the items of one panel that can take focus.
@@ -660,4 +660,4 @@ const Chevron = () => (
   </svg>
 )
 
-/** #endregion */
+//#endregion

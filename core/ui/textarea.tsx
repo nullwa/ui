@@ -6,7 +6,7 @@ import { Label } from '@/core/ui/label'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 import { type FieldName, type FieldProps, useValidation } from '@/core/utils/validation'
 
-/** #region Component */
+//#region Component
 
 /**
  * // core/ui/textarea.tsx
@@ -172,9 +172,9 @@ Textarea.displayName = 'Textarea'
 
 export { Textarea }
 
-/** #endregion */
+//#endregion
 
-/** #region Types */
+//#region Types
 
 /**
  * The textarea's props, and every attribute of `<textarea>`.
@@ -204,9 +204,9 @@ type Props = Omit<ComponentProps<'textarea'>, 'children'> &
     labels?: Partial<typeof LABELS>
   } & FieldName
 
-/** #endregion */
+//#endregion
 
-/** #region Constants */
+//#region Constants
 
 /**
  * The words read out as the limit nears, in English.
@@ -226,9 +226,9 @@ const LABELS = {
   charactersLeft: (left: number) => `${left} character${left === 1 ? '' : 's'} left.`,
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Styles */
+//#region Styles
 
 /**
  * The field of `Input`, taller.
@@ -288,4 +288,4 @@ const styles = cva(
   }
 )
 
-/** #endregion */
+//#endregion

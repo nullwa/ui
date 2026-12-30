@@ -6,7 +6,7 @@ import { Label } from '@/core/ui/label'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 import { type FieldName, type FieldProps, useValidation } from '@/core/utils/validation'
 
-/** #region Component */
+//#region Component
 
 /**
  * // core/ui/input.tsx
@@ -205,9 +205,9 @@ Input.displayName = 'Input'
 
 export { Input }
 
-/** #endregion */
+//#endregion
 
-/** #region Types */
+//#region Types
 
 /**
  * The input's props, and every attribute of `<input>`.
@@ -241,9 +241,9 @@ type Props = Omit<ComponentProps<'input'>, 'prefix' | 'size' | 'children'> &
     labels?: Partial<typeof LABELS>
   } & FieldName
 
-/** #endregion */
+//#endregion
 
-/** #region Constants */
+//#region Constants
 
 /**
  * The words read out by screen readers, in English.
@@ -268,9 +268,9 @@ const LABELS = {
   reveal: 'Show password',
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Styles */
+//#region Styles
 
 /**
  * The prefix and the suffix.
@@ -337,9 +337,9 @@ const styles = cva(
   }
 )
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * A button at the end of the field: − and + on a number, the eye on a password.
@@ -380,4 +380,4 @@ const Spinner = () => (
   </svg>
 )
 
-/** #endregion */
+//#endregion

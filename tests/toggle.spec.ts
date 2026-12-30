@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { example, openDocs } from './helpers'
 
-/** #region Toggle */
+//#region Toggle
 
 test('toggle: a press turns it on and off, from the pointer and the keyboard', async ({ page }) => {
   await openDocs(page, 'toggle')
@@ -19,9 +19,9 @@ test('toggle: a press turns it on and off, from the pointer and the keyboard', a
   await expect(example(page, 'basic').getByRole('button', { name: 'Notify me' })).toHaveAttribute('aria-pressed', 'true')
 })
 
-/** #endregion */
+//#endregion
 
-/** #region Group */
+//#region Group
 
 test('toggle group: one is on at a time, and the chosen one stays on', async ({ page }) => {
   await openDocs(page, 'toggle')
@@ -86,4 +86,4 @@ test('toggle group: arrow keys, Home and End move focus without changing the cho
   await expect(partly.getByRole('button', { name: 'List' })).toBeFocused()
 })
 
-/** #endregion */
+//#endregion

@@ -10,7 +10,7 @@ import { tm } from '@/core/utils/tw-merge'
  */
 declare const process: { env: { NODE_ENV?: string } }
 
-/** #region Components */
+//#region Components
 
 /**
  * // core/ui/toggle.tsx
@@ -119,9 +119,9 @@ ToggleGroup.displayName = 'ToggleGroup'
 
 export { Toggle, ToggleGroup }
 
-/** #endregion */
+//#endregion
 
-/** #region Types */
+//#region Types
 
 /**
  * The look a toggle can have, and a group can share.
@@ -279,18 +279,18 @@ type Group = Pick<Look, 'state' | 'variant'> & {
   vertical: boolean
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Context */
+//#region Context
 
 /**
  * The group around a toggle; `null` for a toggle on its own.
  */
 const ToggleContext = createContext<Group | null>(null)
 
-/** #endregion */
+//#endregion
 
-/** #region Styles */
+//#region Styles
 
 /**
  * The line between two toggles that are both on.
@@ -302,9 +302,9 @@ const DIVIDER = {
   vertical: 'aria-pressed:z-1 [[aria-pressed=true]+&]:aria-pressed:border-t-surface',
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * Turns a group's value into a list.
@@ -317,4 +317,4 @@ const toList = (value: string | string[] | null | undefined) =>
   : value ? [value]
   : []
 
-/** #endregion */
+//#endregion

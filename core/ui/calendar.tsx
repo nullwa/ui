@@ -3,7 +3,7 @@
 import { type ComponentProps, type FC, type KeyboardEvent, type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
-/** #region Component */
+//#region Component
 
 /**
  * // core/ui/calendar.tsx
@@ -506,9 +506,9 @@ Calendar.displayName = 'Calendar'
 
 export { Calendar }
 
-/** #endregion */
+//#endregion
 
-/** #region Types */
+//#region Types
 
 /**
  * A range's two ends, as ISO dates.
@@ -696,9 +696,9 @@ type Props = Common &
       }
   )
 
-/** #endregion */
+//#endregion
 
-/** #region Constants */
+//#region Constants
 
 /**
  * The words it shows and reads out, in English.
@@ -816,9 +816,9 @@ export const CELL = [
   'aria-disabled:cursor-not-allowed aria-disabled:opacity-35 aria-disabled:hover:bg-transparent aria-disabled:active:scale-100',
 ]
 
-/** #endregion */
+//#endregion
 
-/** #region Styles */
+//#region Styles
 
 /**
  * The calendar's frame: a card, or nothing around the days.
@@ -884,9 +884,9 @@ export const corner = cva('', {
   defaultVariants: { radius: 'none' },
 })
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * Keeps a number between two others.
@@ -1096,4 +1096,4 @@ const ChevronIcon = ({ flip }: { flip?: boolean }) => (
   </svg>
 )
 
-/** #endregion */
+//#endregion

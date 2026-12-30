@@ -6,7 +6,7 @@
 import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 
-/** #region Constants */
+//#region Constants
 
 /**
  * What a release is made of, from the root of the repository.
@@ -28,9 +28,9 @@ const HEADINGS = { feat: 'New', fix: 'Fixed', perf: 'Changed', refactor: 'Change
  */
 const HIDDEN = ['docs', 'test', 'chore', 'ci', 'build', 'style']
 
-/** #endregion */
+//#endregion
 
-/** #region Changelog */
+//#region Changelog
 
 /**
  * The versions already released, the newest first.
@@ -45,9 +45,9 @@ const sections = [`v${process.argv[2]}`, ...tags].map((version, i) => section(ve
 writeFileSync('CHANGELOG.md', `# Changelog\n\n${sections.map(({ title, text }) => `## ${title}\n\n${text}\n`).join('\n')}`)
 console.log(sections[0].text)
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * Writes the section of one version.
@@ -85,4 +85,4 @@ function git(...args) {
   return execFileSync('git', args, { encoding: 'utf8' }).split('\n').filter(Boolean)
 }
 
-/** #endregion */
+//#endregion

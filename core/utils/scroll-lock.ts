@@ -1,4 +1,4 @@
-/** #region Types */
+//#region Types
 
 /**
  * Where a finger last touched down, in px from the window's corner.
@@ -14,9 +14,9 @@ type Point = {
   y: number
 }
 
-/** #endregion */
+//#endregion
 
-/** #region State */
+//#region State
 
 /**
  * How many open dialogs hold the lock.
@@ -29,9 +29,9 @@ let holds = 0
  */
 let touch: Point = { x: 0, y: 0 }
 
-/** #endregion */
+//#endregion
 
-/** #region Scroll lock */
+//#region Scroll lock
 
 /**
  * Stops the page scrolling behind an open dialog.
@@ -66,9 +66,9 @@ export function unlockScroll() {
   document.removeEventListener('touchmove', onTouchMove)
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * Cancels a wheel move that would scroll the page.
@@ -117,4 +117,4 @@ function canScroll(target: EventTarget | null, dx: number, dy: number) {
   return false
 }
 
-/** #endregion */
+//#endregion

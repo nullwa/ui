@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 import { example, openDocs } from './helpers'
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * Turns the wheel over the page's corner, outside any dialog's panel.
@@ -18,9 +18,9 @@ async function wheelPage(page: Page) {
   return (await page.evaluate(() => scrollY)) - before
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Scroll lock */
+//#region Scroll lock
 
 for (const { name, open } of [
   { name: 'modal', open: 'Invite people' },
@@ -63,4 +63,4 @@ test('modal: its own long content still scrolls', async ({ page }) => {
   expect(await page.evaluate(() => scrollY)).toBe(before)
 })
 
-/** #endregion */
+//#endregion

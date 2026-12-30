@@ -7,7 +7,7 @@ import { Separator } from '@/core/ui/separator'
 import { EDGE, followAnchor, placeBeside, roomAround, windowSize } from '@/core/utils/position'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
-/** #region Component */
+//#region Component
 
 /**
  * // core/ui/select.tsx
@@ -620,9 +620,9 @@ const Select: FC<Props> = (props) => {
 Select.displayName = 'Select'
 export { Select }
 
-/** #endregion */
+//#endregion
 
-/** #region Types */
+//#region Types
 
 /**
  * One choice in the list.
@@ -869,9 +869,9 @@ type AllProps = Omit<Base, 'label' | 'aria-label'> &
     'trigger'?: ReactNode
   }
 
-/** #endregion */
+//#endregion
 
-/** #region Constants */
+//#region Constants
 
 /**
  * The words read out by screen readers, in English.
@@ -906,9 +906,9 @@ const GAP = 4
  */
 const CHIP = 'flex h-5 min-w-0 max-w-40 shrink-0 items-center gap-1 rounded-xs border border-border bg-surface-secondary px-1.5 text-sm text-foreground-primary'
 
-/** #endregion */
+//#endregion
 
-/** #region Styles */
+//#region Styles
 
 /**
  * The field.
@@ -1006,9 +1006,9 @@ const option = cva(
   }
 )
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * Puts one value, several or none into a list.
@@ -1129,4 +1129,4 @@ const Box = ({ checked }: { checked: boolean }) => (
   </span>
 )
 
-/** #endregion */
+//#endregion

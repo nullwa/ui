@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { example, openDocs } from './helpers'
 
-/** #region Sides */
+//#region Sides
 
 test('select: at the bottom of the window its list opens upward, 4px from the field', async ({ page }) => {
   await openDocs(page, 'select')
@@ -70,4 +70,4 @@ for (const dir of ['ltr', 'rtl'] as const)
     await expect(item).toBeFocused()
   })
 
-/** #endregion */
+//#endregion

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { example, openDocs } from './helpers'
 
-/** #region Copy button */
+//#region Copy button
 
 test('copy button: copies its text, shows a check, says so, and goes back', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
@@ -45,4 +45,4 @@ test('copy button: without the clipboard API it copies the older way, and keeps 
   await expect(page.locator('[data-slot=copy-status]')).toHaveText('Couldn’t copy')
 })
 
-/** #endregion */
+//#endregion

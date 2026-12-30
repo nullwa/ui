@@ -4,7 +4,7 @@ import { type ComponentProps, type FC, type MouseEvent, type ReactNode, useConte
 import { Button, ButtonContext, type ButtonDefaults } from '@/core/ui/button'
 import { tm } from '@/core/utils/tw-merge'
 
-/** #region Component */
+//#region Component
 
 /**
  * // core/ui/copy-button.tsx
@@ -68,9 +68,9 @@ CopyButton.displayName = 'CopyButton'
 
 export { CopyButton }
 
-/** #endregion */
+//#endregion
 
-/** #region Types */
+//#region Types
 
 /**
  * What the button shows: nothing yet, that it worked, or that it didn't.
@@ -104,9 +104,9 @@ type Props = Omit<ComponentProps<'button'>, 'prefix' | 'children' | 'value'> &
     radius?: ComponentProps<typeof Button>['radius']
   }
 
-/** #endregion */
+//#endregion
 
-/** #region Constants */
+//#region Constants
 
 /**
  * The words read out by screen readers, in English.
@@ -132,9 +132,9 @@ const LABELS = {
  */
 const SHOWN = 2000
 
-/** #endregion */
+//#endregion
 
-/** #region Icons */
+//#region Icons
 
 /**
  * The frame the icons are drawn in.
@@ -170,9 +170,9 @@ const ICONS: Record<Result, ReactNode> = {
   ),
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Styles */
+//#region Styles
 
 /**
  * The icon's box.
@@ -180,9 +180,9 @@ const ICONS: Record<Result, ReactNode> = {
  */
 const ICON = 'flex motion-safe:transition-[scale,opacity] motion-safe:duration-150 motion-safe:ease-out motion-safe:starting:scale-75 motion-safe:starting:opacity-0'
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * Puts a text on the clipboard.
@@ -259,4 +259,4 @@ function announce(text: string, near: HTMLElement) {
  */
 const hostOf = (el: HTMLElement) => el.closest('dialog') ?? document.body
 
-/** #endregion */
+//#endregion

@@ -1,7 +1,7 @@
 import { type Locator, type Page, expect, test } from '@playwright/test'
 import { example, openDocs } from './helpers'
 
-/** #region Code input */
+//#region Code input
 
 test('code input: typing fills the boxes, and drops what does not belong', async ({ page }) => {
   const { field, boxes } = await open(page, 'basic', 'Verification code')
@@ -76,9 +76,9 @@ test('code input: letters when asked for, and dots for a PIN', async ({ page }) 
   await expect(pin.locator('[data-slot=code-box]')).toHaveText(['•', '•', '•', '•'])
 })
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * Opens the docs page and finds an example's field.
@@ -111,4 +111,4 @@ async function type(field: Locator, text: string) {
   }).toPass()
 }
 
-/** #endregion */
+//#endregion

@@ -3,7 +3,7 @@
 import { type FC } from 'react'
 import { tm } from '@/core/utils/tw-merge'
 
-/** #region Component */
+//#region Component
 
 /**
  * // core/ui/field-message.tsx
@@ -52,9 +52,9 @@ const messageId = (fieldId: string, { description, error }: FieldTexts) => {
 
 export { FieldMessage, messageId }
 
-/** #endregion */
+//#endregion
 
-/** #region Types */
+//#region Types
 
 /**
  * The hint and the error of a field.
@@ -90,9 +90,9 @@ type Props = FieldTexts & {
   className?: string
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * The exclamation mark before an error.
@@ -105,4 +105,4 @@ const ErrorIcon = () => (
   </svg>
 )
 
-/** #endregion */
+//#endregion

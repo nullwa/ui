@@ -6,7 +6,7 @@ import { Label } from '@/core/ui/label'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 import { type FieldName, type FieldProps, useValidation } from '@/core/utils/validation'
 
-/** #region Component */
+//#region Component
 
 /**
  * // core/ui/code-input.tsx
@@ -212,9 +212,9 @@ CodeInput.displayName = 'CodeInput'
 
 export { CodeInput }
 
-/** #endregion */
+//#endregion
 
-/** #region Types */
+//#region Types
 
 /**
  * The code input's props, and every attribute of `<input>`.
@@ -256,9 +256,9 @@ type Props = Omit<ComponentProps<'input'>, 'prefix' | 'size' | 'children' | 'typ
     labels?: Partial<typeof LABELS>
   } & FieldName
 
-/** #endregion */
+//#endregion
 
-/** #region Constants */
+//#region Constants
 
 /**
  * The words shown, in English.
@@ -285,9 +285,9 @@ const NOT = {
   alphanumeric: /[^a-z0-9]/gi,
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Styles */
+//#region Styles
 
 /**
  * One box, as tall as an Input of the same size.
@@ -342,4 +342,4 @@ const styles = cva(
   }
 )
 
-/** #endregion */
+//#endregion

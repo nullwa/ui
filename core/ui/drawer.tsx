@@ -5,7 +5,7 @@ import { DialogHeading, type DialogContent } from '@/core/ui/modal'
 import { type DialogProps, useDialog } from '@/core/utils/dialog'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
-/** #region Component */
+//#region Component
 
 /**
  * // core/ui/drawer.tsx
@@ -152,9 +152,9 @@ Drawer.displayName = 'Drawer'
 
 export { Drawer }
 
-/** #endregion */
+//#endregion
 
-/** #region Types */
+//#region Types
 
 /**
  * The edge a drawer slides in from.
@@ -187,9 +187,9 @@ type Props = Omit<ComponentProps<'dialog'>, 'title' | 'open'> &
     dismissible?: boolean
   }
 
-/** #endregion */
+//#endregion
 
-/** #region Constants */
+//#region Constants
 
 /**
  * The padding of the header, the body and the footer, by size.
@@ -208,9 +208,9 @@ const CORNERS: Record<Side, Record<Radius, string>> = {
   top: { none: 'rounded-none', sm: 'rounded-b-sm', md: 'rounded-b-md', lg: 'rounded-b-xl' },
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Styles */
+//#region Styles
 
 /**
  * Slides in over 300ms on a curve that starts at once and lands softly, and slides out in 200ms,
@@ -252,9 +252,9 @@ const styles = cva(
   }
 )
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * Rounds only the corners away from the edge it is attached to.
@@ -265,4 +265,4 @@ const styles = cva(
  */
 const corner = (side: Side, radius: Radius) => CORNERS[side][radius]
 
-/** #endregion */
+//#endregion

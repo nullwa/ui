@@ -5,7 +5,7 @@ import { FieldMessage, type FieldTexts } from '@/core/ui/field-message'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 import { type FieldProps, useValidation } from '@/core/utils/validation'
 
-/** #region Component */
+//#region Component
 
 /**
  * // core/ui/checkbox.tsx
@@ -48,9 +48,9 @@ Checkbox.displayName = 'Checkbox'
 
 export { Checkbox }
 
-/** #endregion */
+//#endregion
 
-/** #region Text */
+//#region Text
 
 /**
  * The text beside a checkbox, a switch or a radio: its label, and a hint or an error under it.
@@ -88,9 +88,9 @@ export const ChoiceText = ({ fieldId, label, description, error, required }: Cho
  */
 export const labelledBy = (fieldId: string, props: { 'label'?: string; 'aria-label'?: string; 'aria-labelledby'?: string }) => (props.label && !props['aria-label'] ? `${fieldId}-label` : props['aria-labelledby'])
 
-/** #endregion */
+//#endregion
 
-/** #region Types */
+//#region Types
 
 /**
  * The control's name: a `label`, or an `aria-label` when none is shown.
@@ -129,9 +129,9 @@ type Props = Omit<ComponentProps<'input'>, 'type' | 'size' | 'children'> &
     indeterminate?: boolean
   } & ChoiceName
 
-/** #endregion */
+//#endregion
 
-/** #region Shared styles */
+//#region Shared styles
 
 /**
  * The focus ring: 2px, 2px off the control, drawn at once.
@@ -178,9 +178,9 @@ export const CARD_VARIANTS = [
   { variant: 'card', state: 'info', class: 'has-checked:border-info has-checked:shadow-[inset_0_0_0_1px_var(--color-info)]' },
 ] as const
 
-/** #endregion */
+//#endregion
 
-/** #region Styles */
+//#region Styles
 
 /**
  * The stroke of the tick and the dash.
@@ -332,9 +332,9 @@ const styles = cva(
   }
 )
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * The tick of a checked box.
@@ -379,4 +379,4 @@ const Dash = () => (
   </svg>
 )
 
-/** #endregion */
+//#endregion

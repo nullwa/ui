@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { example, openDocs } from './helpers'
 
-/** #region Alert */
+//#region Alert
 
 test('alert: an error is read out at once, the other states when the reader is free', async ({ page }) => {
   await openDocs(page, 'alert')
@@ -23,9 +23,9 @@ test('alert: its × folds it away, and focus moves on', async ({ page }) => {
   await expect(page.locator('body')).not.toBeFocused()
 })
 
-/** #endregion */
+//#endregion
 
-/** #region Toast */
+//#region Toast
 
 test('toast: every state has its icon in its own colour, and an error is read out at once', async ({ page }) => {
   await openDocs(page, 'toast')
@@ -58,4 +58,4 @@ test('toast: the same id turns a loading toast into a success in place', async (
   await expect(page.locator('[data-slot=toast]')).toHaveAttribute('data-state', 'success')
 })
 
-/** #endregion */
+//#endregion

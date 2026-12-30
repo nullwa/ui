@@ -4,7 +4,7 @@ import { type FC, type FocusEvent, type KeyboardEvent, type PointerEvent, type R
 import { createPortal } from 'react-dom'
 import { tm, cva } from '@/core/utils/tw-merge'
 
-/** #region Components */
+//#region Components
 
 /**
  * // core/ui/toast.tsx
@@ -456,9 +456,9 @@ ToastTrigger.displayName = 'ToastTrigger'
 
 export { Toaster, ToastTrigger, toast, toastPromise, dismissToast }
 
-/** #endregion */
+//#endregion
 
-/** #region Toasts */
+//#region Toasts
 
 /**
  * Shows a toast.
@@ -505,9 +505,9 @@ function dismissToast(id?: string) {
   emit()
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Types */
+//#region Types
 
 /**
  * What a toast is about, which sets its icon and colour.
@@ -862,9 +862,9 @@ type ToastProps = Omit<Layout, 'height'> & {
   onTap: () => void
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Constants */
+//#region Constants
 
 /**
  * An empty list.
@@ -938,9 +938,9 @@ const PARTS = {
   lg: { box: 'gap-3 p-4 text-base', icon: '[&_svg]:size-4.5', action: 'h-8 px-3', close: '-my-1 -me-2 size-8 [&_svg]:size-4.5' },
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Icons */
+//#region Icons
 
 /**
  * The frame the state icons are drawn in.
@@ -1001,9 +1001,9 @@ const ICONS: Record<State, ReactNode> = {
   ),
 }
 
-/** #endregion */
+//#endregion
 
-/** #region State */
+//#region State
 
 /**
  * Every toast on the page, oldest first.
@@ -1045,9 +1045,9 @@ const modalListeners = new Set<() => void>()
  */
 const opened: HTMLDialogElement[] = []
 
-/** #endregion */
+//#endregion
 
-/** #region Styles */
+//#region Styles
 
 /**
  * A new toast at the top slides down from its edge and fades in.
@@ -1188,9 +1188,9 @@ const corner = cva('', {
   defaultVariants: { radius: 'none' },
 })
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * Takes a closed toast out of the store.
@@ -1282,4 +1282,4 @@ const syncModals = () => {
   modalListeners.forEach((listener) => listener())
 }
 
-/** #endregion */
+//#endregion

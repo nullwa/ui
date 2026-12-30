@@ -5,7 +5,7 @@ import { Button } from '@/core/ui/button'
 import { type DialogProps, useDialog } from '@/core/utils/dialog'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
-/** #region Component */
+//#region Component
 
 /**
  * // core/ui/modal.tsx
@@ -113,9 +113,9 @@ Modal.displayName = 'Modal'
 
 export { Modal }
 
-/** #endregion */
+//#endregion
 
-/** #region Heading */
+//#region Heading
 
 /**
  * The title, the line under it and the × button, for the top of a modal or a drawer.
@@ -144,9 +144,9 @@ export const DialogHeading = ({ id, title, description, size, closeButton, close
   </>
 )
 
-/** #endregion */
+//#endregion
 
-/** #region Types */
+//#region Types
 
 /**
  * What a modal or a drawer holds.
@@ -210,9 +210,9 @@ type Props = Omit<ComponentProps<'dialog'>, 'title' | 'open'> &
     dismissible?: boolean
   }
 
-/** #endregion */
+//#endregion
 
-/** #region Constants */
+//#region Constants
 
 /**
  * The padding of the header, the body and the footer, by size.
@@ -229,9 +229,9 @@ const PAD = {
  */
 const TITLE = { sm: 'text-base', md: 'text-lg', lg: 'text-xl' }
 
-/** #endregion */
+//#endregion
 
-/** #region Styles */
+//#region Styles
 
 /**
  * What the close button changes on Button: muted until hovered, and pulled towards the corner.
@@ -262,9 +262,9 @@ const styles = cva(
   }
 )
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * The × of the close button.
@@ -277,4 +277,4 @@ const CloseIcon = () => (
   </svg>
 )
 
-/** #endregion */
+//#endregion

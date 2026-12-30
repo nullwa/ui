@@ -1,7 +1,7 @@
 import { type AriaAttributes, type ChangeEvent, type FocusEvent, type FormEvent, type Ref, useCallback, useEffect, useId, useRef, useState } from 'react'
 import { type FieldTexts, messageId } from '@/core/ui/field-message'
 
-/** #region Types */
+//#region Types
 
 /**
  * The hint, the error and the rule of a field.
@@ -65,9 +65,9 @@ type Options<T extends FieldElement> = FieldTexts &
     afterReset?: (el: T) => void
   }
 
-/** #endregion */
+//#endregion
 
-/** #region Validation */
+//#region Validation
 
 /**
  * Checks a field and keeps its error message.
@@ -201,9 +201,9 @@ export function useValidation<T extends FieldElement>(options: Options<T>) {
   }
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * Sets a ref of either kind.
@@ -216,4 +216,4 @@ const assignRef = <T>(ref: Ref<T> | undefined, value: T | null) => {
   else if (ref) ref.current = value
 }
 
-/** #endregion */
+//#endregion

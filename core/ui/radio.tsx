@@ -6,7 +6,7 @@ import { FieldMessage, type FieldTexts, messageId } from '@/core/ui/field-messag
 import { Label } from '@/core/ui/label'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
-/** #region Component */
+//#region Component
 
 /**
  * // core/ui/radio.tsx
@@ -163,9 +163,9 @@ Radio.displayName = 'Radio'
 
 export { Radio, RadioGroup }
 
-/** #endregion */
+//#endregion
 
-/** #region Types */
+//#region Types
 
 /**
  * The look a group passes down to its radios.
@@ -231,9 +231,9 @@ type GroupProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> &
  */
 type RadioDefaults = Look & Pick<GroupProps, 'name' | 'value' | 'defaultValue' | 'onValueChange' | 'disabled' | 'required'>
 
-/** #endregion */
+//#endregion
 
-/** #region Context */
+//#region Context
 
 /**
  * Carries the group's name, value and look to its radios.
@@ -241,9 +241,9 @@ type RadioDefaults = Look & Pick<GroupProps, 'name' | 'value' | 'defaultValue' |
  */
 const RadioContext = createContext<RadioDefaults>({})
 
-/** #endregion */
+//#endregion
 
-/** #region Styles */
+//#region Styles
 
 /**
  * The group's layout.
@@ -351,9 +351,9 @@ const circle = cva(
   }
 )
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * The dot of a picked radio.
@@ -372,4 +372,4 @@ const Dot = () => (
   />
 )
 
-/** #endregion */
+//#endregion

@@ -1,7 +1,7 @@
 name: Release
 
-# A push to main that changes the components, the theme or the command is tested, then published to npm and
-# GitHub Packages, with a tag, a changelog and a release.
+# A push to main that changes the components, the theme or the command is tested. When it also has a new version in
+# cli/package.json, it is published to npm and GitHub Packages, with a tag, a changelog and a release.
 on:
   push:
     branches: [main]
@@ -15,11 +15,11 @@ permissions:
   contents: read
 
 jobs:
-  # compares with the last release, not the last push: changes held back by a failed test go out with its fix
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
+      test: ${{ steps.compare.outputs.test }}
       release: ${{ steps.compare.outputs.release }}
     steps:
       - uses: actions/checkout@v7
@@ -27,17 +27,26 @@ jobs:
           fetch-depth: 0
       - id: compare
         run: |
+          version=$(jq -r .version cli/package.json)
           last=$(git tag --list 'v*' --merged HEAD --sort=-v:refname | head -n 1)
+          test=true
+          release=true
           if [ -n "$last" ] && git diff --quiet "$last" HEAD -- core styles/theme.css cli; then
-            echo "Nothing to release since $last."
-            echo "release=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "release=true" >> "$GITHUB_OUTPUT"
+            test=false
           fi
+          # a version with a tag is out already
+          if git rev-parse --quiet --verify "refs/tags/v$version" > /dev/null; then
+            release=false
+            if [ "$test" = true ]; then
+              echo "::notice::Not published: v$version is out already. Raise the version in cli/package.json to release these changes."
+            fi
+          fi
+          echo "test=$test" >> "$GITHUB_OUTPUT"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
 
   check:
     needs: changes
-    if: needs.changes.outputs.release == 'true'
+    if: needs.changes.outputs.test == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -52,7 +61,7 @@ jobs:
 
   test:
     needs: changes
-    if: needs.changes.outputs.release == 'true'
+    if: needs.changes.outputs.test == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -74,11 +83,12 @@ jobs:
           path: test-results
 
   publish:
-    needs: [check, test]
+    needs: [changes, check, test]
+    if: needs.changes.outputs.release == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: write # the new version, the tag and the release
+      contents: write # the tag and the release
       packages: write # GitHub Packages
       id-token: write # signs in to npm without a token (trusted publishing)
     defaults:
@@ -93,13 +103,9 @@ jobs:
           node-version: 24
       - uses: oven-sh/setup-bun@v2
 
-      - name: Choose the version
+      - name: Read the version
         id: version
-        run: |
-          published=$(npm view @nullwa/ui version)
-          version=$(node next-version.mjs "$published")
-          npm version "$version" --no-git-tag-version --allow-same-version
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(jq -r .version package.json)" >> "$GITHUB_OUTPUT"
 
       - name: Write the changelog
         run: node changelog.mjs "$VERSION" | tee "$RUNNER_TEMP/notes.md"
@@ -116,26 +122,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
-      # the tag is on the commit with the new version, so the next run sees nothing left to release
-      - name: Save the version and tag it
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package.json
-          git diff --cached --quiet || git commit -m "chore: release v$VERSION"
-          git tag "v$VERSION"
-          git push origin "v$VERSION"
-          # when main has moved on in the meantime, both are kept
-          git push origin HEAD:main || {
-            git fetch origin main
-            git merge --no-edit origin/main
-            git push origin HEAD:main
-          }
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-
-      - name: Make a release
-        run: gh release create "v$VERSION" --verify-tag --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+      - name: Tag the version and make a release
+        run: gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}

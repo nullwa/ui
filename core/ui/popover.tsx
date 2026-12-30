@@ -5,7 +5,7 @@ import { Button } from '@/core/ui/button'
 import { followAnchor, placeBeside, type Side } from '@/core/utils/position'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
-/** #region Component */
+//#region Component
 
 /**
  * // core/ui/popover.tsx
@@ -242,9 +242,9 @@ Popover.displayName = 'Popover'
 
 export { Popover }
 
-/** #endregion */
+//#endregion
 
-/** #region Types */
+//#region Types
 
 /**
  * The popover's props, and every attribute of `<div>` for its panel.
@@ -309,9 +309,9 @@ type Props = Omit<ComponentProps<'div'>, 'content' | 'children' | 'title'> &
     triggerClassName?: string
   }
 
-/** #endregion */
+//#endregion
 
-/** #region Constants */
+//#region Constants
 
 /**
  * Px between the trigger and the panel.
@@ -328,9 +328,9 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([t
  */
 const stack: object[] = []
 
-/** #endregion */
+//#endregion
 
-/** #region Styles */
+//#region Styles
 
 /**
  * The panel.
@@ -394,9 +394,9 @@ const ARROW = [
   '[[data-side=right]>&]:-left-[5px] [[data-side=right]>&]:top-(--arrow) [[data-side=right]>&]:-translate-y-1/2 [[data-side=right]>&]:border-l [[data-side=right]>&]:border-b',
 ].join(' ')
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * The × of the close button.
@@ -409,4 +409,4 @@ const CloseIcon = () => (
   </svg>
 )
 
-/** #endregion */
+//#endregion

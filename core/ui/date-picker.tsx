@@ -7,7 +7,7 @@ import { Label } from '@/core/ui/label'
 import { followAnchor, placeBeside } from '@/core/utils/position'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
-/** #region Component */
+//#region Component
 
 /**
  * // core/ui/date-picker.tsx
@@ -667,9 +667,9 @@ DatePicker.displayName = 'DatePicker'
 
 export { DatePicker }
 
-/** #endregion */
+//#endregion
 
-/** #region Types */
+//#region Types
 
 export type { DateRange }
 
@@ -870,9 +870,9 @@ type AllProps = Omit<Common, 'label' | 'aria-label'> & {
   'timeStep'?: number
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Constants */
+//#region Constants
 
 /**
  * The words it shows and reads out, in English.
@@ -1042,9 +1042,9 @@ const TRIGGER = tm('flex shrink-0 items-center justify-center', GHOST, 'focus-vi
  */
 const TEXT_BUTTON = tm('inline-flex items-center font-medium', GHOST, 'text-foreground-primary')
 
-/** #endregion */
+//#endregion
 
-/** #region Styles */
+//#region Styles
 
 /**
  * The field, with the same look, sizes and focus as `Input`.
@@ -1133,9 +1133,9 @@ const slot = cva([...CELL, 'w-full shrink-0 px-2'], {
   defaultVariants: { state: 'default', size: 'md', radius: 'none' },
 })
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * Finds the time now, where the person is.
@@ -1288,4 +1288,4 @@ const ClockIcon = () => (
   </svg>
 )
 
-/** #endregion */
+//#endregion

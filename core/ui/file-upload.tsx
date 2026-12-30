@@ -6,7 +6,7 @@ import { FieldMessage, messageId } from '@/core/ui/field-message'
 import { Label } from '@/core/ui/label'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
-/** #region Component */
+//#region Component
 
 /**
  * // core/ui/file-upload.tsx
@@ -346,9 +346,9 @@ const FileUpload: FC<Props> = ({
 FileUpload.displayName = 'FileUpload'
 export { FileUpload }
 
-/** #endregion */
+//#endregion
 
-/** #region File row */
+//#region File row
 
 /**
  * One file in the list.
@@ -504,9 +504,9 @@ const Thumb: FC<{ file: File; broken: boolean; className?: string }> = ({ file, 
   )
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Types */
+//#region Types
 
 /**
  * One file in the list.
@@ -671,9 +671,9 @@ type RowProps = Pick<Props, 'state' | 'size' | 'radius'> & {
   remove: () => void
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Constants */
+//#region Constants
 
 /**
  * The words shown and read out, in English.
@@ -749,9 +749,9 @@ const PARTS = {
   lg: { text: 'text-base', zoneIcon: '[&_svg]:size-6', cue: 'h-8 px-2.5 text-base', thumb: 'size-10', meta: 'text-sm', track: 'h-1.5', done: 'size-8 [&_svg]:size-4.5', button: 'md', action: '[&_svg]:size-4.5' },
 } as const
 
-/** #endregion */
+//#endregion
 
-/** #region Styles */
+//#region Styles
 
 /**
  * The upload arrow.
@@ -872,9 +872,9 @@ const corner = cva('', {
   defaultVariants: { radius: 'none' },
 })
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * Counts the files added, to keep every id unique.
@@ -999,4 +999,4 @@ const KindIcon: FC<{ file: File }> = ({ file }) => {
   )
 }
 
-/** #endregion */
+//#endregion

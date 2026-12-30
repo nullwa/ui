@@ -1,7 +1,7 @@
 import { expect, type Locator, test } from '@playwright/test'
 import { example, openDocs } from './helpers'
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * Finds a day's button in an example's open picker.
@@ -13,9 +13,9 @@ import { example, openDocs } from './helpers'
  */
 const dayIn = (preview: Locator, iso: string) => preview.locator(`[data-date="${iso}"]`)
 
-/** #endregion */
+//#endregion
 
-/** #region Single date */
+//#region Single date
 
 test('date picker: opens on its value, moves with the arrows and picks with Enter', async ({ page }) => {
   const errors = await openDocs(page, 'date-picker')
@@ -102,9 +102,9 @@ for (const key of ['Enter', 'Space'])
     await expect(preview.getByRole('textbox')).toHaveValue('03/15/2030')
   })
 
-/** #endregion */
+//#endregion
 
-/** #region Range */
+//#region Range
 
 test('date picker: a range takes its start, previews its end, then closes', async ({ page }) => {
   await openDocs(page, 'date-picker')
@@ -143,9 +143,9 @@ test('date picker: Clear empties a range and starts again', async ({ page }) => 
   await expect(preview.locator('[data-date][data-selected]')).toHaveCount(0)
 })
 
-/** #endregion */
+//#endregion
 
-/** #region Date and time */
+//#region Date and time
 
 test('date picker: a datetime goes from the day to the times, then closes', async ({ page }) => {
   await openDocs(page, 'date-picker')
@@ -170,4 +170,4 @@ test('date picker: a time picked first moves focus to the calendar', async ({ pa
   await expect(dayIn(preview, '2026-12-15')).toBeFocused()
 })
 
-/** #endregion */
+//#endregion

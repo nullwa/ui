@@ -5,7 +5,7 @@ import { FieldMessage, messageId } from '@/core/ui/field-message'
 import { Label } from '@/core/ui/label'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
-/** #region Component */
+//#region Component
 
 /**
  * // core/ui/slider.tsx
@@ -313,9 +313,9 @@ const Slider: FC<Props> = (props) => {
 Slider.displayName = 'Slider'
 export { Slider }
 
-/** #endregion */
+//#endregion
 
-/** #region Types */
+//#region Types
 
 /**
  * The look: the track's size and corners, and the colour of its filled part.
@@ -484,9 +484,9 @@ type AllProps = Omit<Base, 'label' | 'aria-label'> &
     'minDistance'?: number
   }
 
-/** #endregion */
+//#endregion
 
-/** #region Constants */
+//#region Constants
 
 /**
  * The handle's size per slider size, read by the position maths.
@@ -498,9 +498,9 @@ const SIZE_VAR = { sm: '[--thumb:--spacing(3.5)]', md: '[--thumb:--spacing(4)]',
  */
 const MARK = 'pointer-events-none absolute top-1/2 size-1 -translate-x-1/2 -translate-y-1/2 rounded-full'
 
-/** #endregion */
+//#endregion
 
-/** #region Styles */
+//#region Styles
 
 /**
  * The pressable area: as tall as the handle, so the thin track is easy to hit.
@@ -569,9 +569,9 @@ const thumb = cva(
   }
 )
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * Keeps a number between two limits.
@@ -607,4 +607,4 @@ const toList = (v: number | number[] | null | undefined, range: boolean, min: nu
   return [min, max]
 }
 
-/** #endregion */
+//#endregion

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { openDocs } from './helpers'
 
-/** #region Buttons */
+//#region Buttons
 
 test('modal: its × is a Button, and closes it', async ({ page }) => {
   await openDocs(page, 'modal')
@@ -48,9 +48,9 @@ test('file upload: its × is a Button that removes the file', async ({ page }) =
   await expect(remove).toHaveCount(before - 1)
 })
 
-/** #endregion */
+//#endregion
 
-/** #region Lines and keys */
+//#region Lines and keys
 
 test('context menu: a Separator splits its groups', async ({ page }) => {
   await openDocs(page, 'context-menu')
@@ -75,12 +75,12 @@ test('command palette: its hints are Kbd', async ({ page }) => {
   await expect(palette.locator('[data-slot=kbd]', { hasText: 'Esc' })).toBeVisible()
 })
 
-/** #endregion */
+//#endregion
 
-/** #region Independence */
+//#region Independence
 
 test('toast: stands on its own, with no other component to copy', () => {
   expect(readFileSync('core/ui/toast.tsx', 'utf8')).not.toContain('@/core/ui/')
 })
 
-/** #endregion */
+//#endregion

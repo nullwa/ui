@@ -4,7 +4,7 @@ import { type ComponentProps, type FC, type ReactNode } from 'react'
 import { Tooltip } from '@/core/ui/tooltip'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
-/** #region Component */
+//#region Component
 
 /**
  * // core/ui/label.tsx
@@ -81,9 +81,9 @@ Label.displayName = 'Label'
 
 export { Label }
 
-/** #endregion */
+//#endregion
 
-/** #region Types */
+//#region Types
 
 /**
  * The label's props, and every attribute of `<label>`.
@@ -124,9 +124,9 @@ type Props = Omit<ComponentProps<'label'>, 'prefix'> &
     children?: ReactNode
   }
 
-/** #endregion */
+//#endregion
 
-/** #region Styles */
+//#region Styles
 
 /**
  * The hint's button.
@@ -153,9 +153,9 @@ const styles = cva('w-fit font-medium text-foreground-primary first-letter:upper
   defaultVariants: { size: 'md' },
 })
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * The "i" in a circle, on the hint's button.
@@ -170,4 +170,4 @@ const InfoIcon = () => (
   </svg>
 )
 
-/** #endregion */
+//#endregion

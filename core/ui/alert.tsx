@@ -4,7 +4,7 @@ import { type ComponentProps, type FC, type KeyboardEvent, type ReactNode, useEf
 import { Button } from '@/core/ui/button'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
-/** #region Component */
+//#region Component
 
 /**
  * // core/ui/alert.tsx
@@ -157,9 +157,9 @@ const Alert: FC<Props> = ({
 Alert.displayName = 'Alert'
 export { Alert }
 
-/** #endregion */
+//#endregion
 
-/** #region Types */
+//#region Types
 
 /**
  * The alert's props, and every attribute of `<div>`.
@@ -204,9 +204,9 @@ type Props = Omit<ComponentProps<'div'>, 'title'> &
     dismissLabel?: string
   }
 
-/** #endregion */
+//#endregion
 
-/** #region Constants */
+//#region Constants
 
 /**
  * What can take focus, to find where it goes when the alert leaves.
@@ -224,9 +224,9 @@ const PARTS = {
   lg: { icon: '[&_svg]:size-4.5', actions: 'mt-3', inline: '-my-0.5', button: 'md', close: '-my-1 -me-2 [&_svg]:size-4.5' },
 } as const
 
-/** #endregion */
+//#endregion
 
-/** #region Icons */
+//#region Icons
 
 /**
  * The frame the state icons are drawn in.
@@ -281,9 +281,9 @@ const STATE_ICONS: Record<NonNullable<VariantProps<typeof styles>['state']>, Rea
   ),
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Styles */
+//#region Styles
 
 /**
  * The icon's box.
@@ -398,9 +398,9 @@ const corner = cva('', {
   defaultVariants: { radius: 'none' },
 })
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * Moves focus out of a closing alert.
@@ -416,4 +416,4 @@ function handOffFocus(root: HTMLElement | null) {
   ;(next ?? previous)?.focus({ preventScroll: true })
 }
 
-/** #endregion */
+//#endregion

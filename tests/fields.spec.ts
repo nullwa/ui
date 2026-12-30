@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { example, openDocs } from './helpers'
 
-/** #region Validation */
+//#region Validation
 
 test('input: a message waits until the field is left, then goes once the value is right', async ({ page }) => {
   await openDocs(page, 'input')
@@ -48,9 +48,9 @@ test('textarea: shows its message on submit, and a reset brings the hint back', 
   await expect(field).toHaveAccessibleDescription('At least 20 characters.')
 })
 
-/** #endregion */
+//#endregion
 
-/** #region Stepper, count and height */
+//#region Stepper, count and height
 
 test('input: the eye shows the password, keeps the cursor, and hides it again on submit', async ({ page }) => {
   await openDocs(page, 'input')
@@ -149,7 +149,7 @@ test('textarea: grows with its text and shrinks back', async ({ page }) => {
   expect(await height()).toBe(before)
 })
 
-/** #endregion */
+//#endregion
 
 for (const name of ['input', 'textarea', 'date-picker', 'file-upload', 'select', 'radio', 'slider'])
   test(`${name}: its name is a Label, and it names the field`, async ({ page }) => {
@@ -190,7 +190,7 @@ test('no field points at a message that isn’t on the page', async ({ page }) =
   expect(dangling).toEqual([])
 })
 
-/** #region Leaving a field by pressing a button */
+//#region Leaving a field by pressing a button
 
 test('input: a message that appears on leaving the field does not make the press on the button miss', async ({ page }) => {
   await openDocs(page, 'input')
@@ -210,4 +210,4 @@ test('input: a message that appears on leaving the field does not make the press
   await expect(root.locator('input[name=email]')).toBeFocused({ timeout: 1000 })
 })
 
-/** #endregion */
+//#endregion

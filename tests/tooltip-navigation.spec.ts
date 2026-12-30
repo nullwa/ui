@@ -1,7 +1,7 @@
 import { expect, type Locator, test } from '@playwright/test'
 import { example, openDocs } from './helpers'
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * Reads where an element is in the window.
@@ -18,9 +18,9 @@ const boxOf = async (el: Locator) => {
   })
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Tooltip */
+//#region Tooltip
 
 test('tooltip: keyboard focus opens it, Escape and leaving close it', async ({ page }) => {
   await openDocs(page, 'tooltip')
@@ -94,9 +94,9 @@ test('tooltip: each side opens beside its button, and flips when there is no roo
   expect((await boxOf(again.tip)).top - (await boxOf(again.wrapper)).bottom).toBeCloseTo(8, -0.5)
 })
 
-/** #endregion */
+//#endregion
 
-/** #region Navigation menu */
+//#region Navigation menu
 
 test('navigation menu: a click opens a panel under its button, Escape closes it and gives focus back', async ({ page }) => {
   await openDocs(page, 'navigation-menu')
@@ -159,4 +159,4 @@ test('navigation menu: a column opens its panel beside the button, its first lin
   await expect(button).toBeFocused()
 })
 
-/** #endregion */
+//#endregion

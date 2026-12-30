@@ -4,7 +4,7 @@ import { type ComponentProps, type FC, type FocusEvent, type KeyboardEvent, type
 import { followAnchor, placeBeside } from '@/core/utils/position'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 
-/** #region Component */
+//#region Component
 
 /**
  * // core/ui/navigation-menu.tsx
@@ -359,9 +359,9 @@ NavigationMenu.displayName = 'NavigationMenu'
 
 export { NavigationMenu }
 
-/** #endregion */
+//#endregion
 
-/** #region Types */
+//#region Types
 
 /**
  * A link in a panel.
@@ -454,9 +454,9 @@ type Props = Omit<ComponentProps<'nav'>, 'children'> &
     size?: 'sm' | 'md' | 'lg'
   }
 
-/** #endregion */
+//#endregion
 
-/** #region Constants */
+//#region Constants
 
 /**
  * The px between the button and its panel.
@@ -513,9 +513,9 @@ const EXIT = 'cubic-bezier(.4,0,1,1)'
  */
 const COLUMNS = { 1: 'w-72 max-w-full grid-cols-1', 2: 'w-[34rem] max-w-full grid-cols-2', 3: 'w-[48rem] max-w-full grid-cols-3' }
 
-/** #endregion */
+//#endregion
 
-/** #region Styles */
+//#region Styles
 
 /**
  * A link or button in the row.
@@ -585,9 +585,9 @@ const linkStyles = cva(
   }
 )
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * Finds the links of a panel.
@@ -635,4 +635,4 @@ const Chevron = ({ vertical }: { vertical: boolean }) => (
   </svg>
 )
 
-/** #endregion */
+//#endregion

@@ -1,4 +1,4 @@
-/** #region Types */
+//#region Types
 
 /**
  * A side of an element.
@@ -47,9 +47,9 @@ export type Placement = {
   arrow?: { x: number; y: number }
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Constants */
+//#region Constants
 
 /**
  * The px kept free between a panel and the window's edge.
@@ -61,9 +61,9 @@ export const EDGE = 8
  */
 const OPPOSITE: Record<Side, Side> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }
 
-/** #endregion */
+//#endregion
 
-/** #region Position */
+//#region Position
 
 /**
  * Places an open panel beside an element.
@@ -160,9 +160,9 @@ export function windowSize() {
   return { width, height }
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Following */
+//#region Following
 
 /**
  * Places a panel again whenever something scrolls or the window changes size.
@@ -184,9 +184,9 @@ export function followAnchor(place: () => void) {
   }
 }
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * Keeps a number between two limits.
@@ -198,4 +198,4 @@ export function followAnchor(place: () => void) {
  */
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), Math.max(min, max))
 
-/** #endregion */
+//#endregion

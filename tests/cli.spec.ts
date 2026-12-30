@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from 'node:path'
 import { expect, test } from '@playwright/test'
 
-/** #region Tests */
+//#region Tests
 
 test('add brings the borrowed components, the helpers and the theme', () => {
   const project = makeProject({ 'app/globals.css': "@import 'tailwindcss';\n\nbody { margin: 0 }\n", 'bun.lock': '' }, { tailwindcss: '^4.0.0' })
@@ -155,16 +155,6 @@ test('a dry run and every mistake leave the project alone', () => {
   expect(readdirSync(old)).toEqual(['package.json'])
 })
 
-test('a release raises the last number, unless package.json is ahead', () => {
-  const { version } = JSON.parse(readFileSync('cli/package.json', 'utf8')) as { version: string }
-  const next = (published: string) => spawnSync(process.execPath, ['cli/next-version.mjs', published], { encoding: 'utf8' })
-  const [major, minor, patch] = version.split('.').map(Number)
-  expect(next(version).stdout.trim()).toBe(`${major}.${minor}.${patch + 1}`)
-  expect(next(`${major}.${minor}.${patch + 9}`).stdout.trim()).toBe(`${major}.${minor}.${patch + 10}`)
-  expect(next('0.0.9').stdout.trim()).toBe(version)
-  expect(next('').status).not.toBe(0)
-})
-
 test('the changelog lists what changed for people, by version', () => {
   const repo = makeProject({})
   const git = (...args: string[]) => expect(spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args], { cwd: repo }).status, args.join(' ')).toBe(0)
@@ -192,9 +182,9 @@ test('the changelog lists what changed for people, by version', () => {
   expect(file).toContain('- **button:** Keep the focus')
 })
 
-/** #endregion */
+//#endregion
 
-/** #region Helpers */
+//#region Helpers
 
 /**
  * Makes an empty React project in the test's own folder.
@@ -225,4 +215,4 @@ function run(project: string, ...args: string[]) {
   return { output: stdout + stderr, status }
 }
 
-/** #endregion */
+//#endregion
