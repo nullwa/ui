@@ -1,6 +1,6 @@
 ---
 title: Theme
-description: Set the size and the corners of every component in one place.
+description: Set the size, the corners and the locale of every component in one place.
 icon: SlidersHorizontal
 ---
 
@@ -16,7 +16,7 @@ bunx @nullwa/ui add theme
 import { ThemeProvider } from '@/core/ui/theme'
 ```
 
-`ThemeProvider` gives every component inside it a size and a radius, so you don't repeat them on each one. It is optional: components work without it, and are then `normal` and `soft`.
+`ThemeProvider` gives every component inside it a size and a radius, so you don't repeat them on each one. It is optional: components work without it, and are then `normal`, `soft` and in `en-US`.
 
 ## Set it up
 
@@ -64,14 +64,38 @@ It also sets how wide dialogs, drawers, popovers and hover cards are. Give one i
 
 In a `pill` theme, what can't be a pill is `round` instead: cards, dialogs, text areas, checkboxes and tables. A [Breadcrumb](/base/breadcrumb) has no `lg`, so it is the same in `wide` as in `normal`.
 
+## Locale
+
+`locale` sets how the numbers and dates are written in [Calendar](/base/calendar), [Date picker](/base/date-picker), [Slider](/base/slider) and [Rating](/base/rating).
+
+```tsx
+<ThemeProvider locale='ar'>
+  <App />
+</ThemeProvider>
+```
+
+It takes any BCP 47 name. `ar` writes 0 to 9, and `ar-EG` or `ar-SA` write ٠ to ٩. The words of a component are not translated: pass them to its `labels`.
+
+### Right-to-left languages
+
+The components follow the page's direction, set on `<html>`: layout, arrow keys, menus and arrows all mirror.
+
+```tsx
+<html lang='ar' dir='rtl'>
+```
+
+<story.WithExample.RightToLeft />
+
+They use your app's font, so load one that has Arabic letters, such as IBM Plex Sans Arabic.
+
 ## What wins
 
 The closest one, in this order:
 
-1. The component's own `size` or `radius`.
+1. The component's own prop.
 2. Its group's, such as a [Button group](/base/button-group) or a [Radio group](/base/radio).
 3. The nearest `ThemeProvider` that sets it.
-4. The default, `normal` and `soft`, which also applies with no provider.
+4. The default, `normal`, `soft` and `en-US`, which also applies with no provider.
 
 A few parts keep a size of their own, such as the × of a dialog and the keys at the foot of the command palette.
 
@@ -129,10 +153,11 @@ import { ThemeProvider as ColorProvider } from 'next-themes'
 | ---------- | ---------------------------------------------------- | ------------------ | --------------------------------- |
 | `size`     | `'compact' \| 'normal' \| 'wide'`                    | the one around it  | The size of the components.       |
 | `radius`   | `'sharp' \| 'soft' \| 'smooth' \| 'round' \| 'pill'` | the one around it  | The corners of the components.    |
+| `locale`   | `string`                                             | the one around it  | How numbers and dates are written. |
 | `children` | `ReactNode`                                          | required           | What the theme applies to.        |
 
 ### useTheme
 
-Gives `{ size, radius }`, by the names above. It works without a provider too: they are then `normal` and `soft`. The types are `Theme`, `ThemeSize` and `ThemeRadius`.
+Gives `{ size, radius, locale }`. It works without a provider too: they are then `normal`, `soft` and `en-US`. The types are `Theme`, `ThemeSize` and `ThemeRadius`.
 
 Colours are not part of it: they come from the CSS variables on the [Colors](/colors) page.

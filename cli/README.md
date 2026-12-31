@@ -73,7 +73,7 @@ The command also adds what a component borrows: `date-picker` comes with the cal
 | [Table](https://byrsa-ui.vercel.app/base/table)                     | Sorts its own rows, selects them with select-all and shift-click, scrolls with a sticky header and column. |
 | [Tabs](https://byrsa-ui.vercel.app/base/tabs)                       | Underline, segment and pill tabs, with a sliding indicator.                                                |
 | [Textarea](https://byrsa-ui.vercel.app/base/textarea)               | Grows with its text up to a limit, counts characters, validates like Input.                                |
-| [Theme](https://byrsa-ui.vercel.app/theme)                          | Sets the size and the corners of every component inside it, in one place.                                  |
+| [Theme](https://byrsa-ui.vercel.app/theme)                          | Sets the size, the corners and the locale of every component inside it, in one place.                      |
 | [Timeline](https://byrsa-ui.vercel.app/base/timeline)               | Events in order along a line, with dots, icons or avatars, and steps still to come.                        |
 | [Toast](https://byrsa-ui.vercel.app/base/toast)                     | Short messages in a corner of the window that stack, pause on hover and go away on their own.              |
 | [Toggle](https://byrsa-ui.vercel.app/base/toggle)                   | A button that stays pressed, alone or in a group that picks one or several.                                |

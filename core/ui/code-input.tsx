@@ -3,6 +3,7 @@
 import { type ComponentProps, type FC, type KeyboardEvent, type MouseEvent, useRef, useState } from 'react'
 import { FieldMessage } from '@/core/ui/field-message'
 import { Label } from '@/core/ui/label'
+import { latinDigits } from '@/core/utils/digits'
 import { useRadius, useSize } from '@/core/utils/theme'
 import { tm, cva, type VariantProps } from '@/core/utils/tw-merge'
 import { type FieldName, type FieldProps, useValidation } from '@/core/utils/validation'
@@ -90,7 +91,7 @@ const CodeInput: FC<Props> = ({
     afterReset: (el) => setOwn(el.value),
   })
 
-  const clean = (typed: string) => typed.replace(NOT[characters], '')
+  const clean = (typed: string) => latinDigits(typed).replace(NOT[characters], '')
 
   // a caret before a character selects it, so that typing replaces it; after the last one it stays a caret
   const sync = (el: HTMLInputElement) => {
@@ -278,6 +279,7 @@ const LABELS = {
 const NOT = {
   /**
    * Everything but 0 to 9.
+   * Arabic and Persian digits are written as these first.
    */
   digits: /[^0-9]/g,
   /**

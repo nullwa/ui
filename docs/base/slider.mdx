@@ -187,7 +187,7 @@ To update a progress bar, pass the new `value` as the work advances.
 | `marks`         | `(number \| { value: number; label?: string })[]`                     | none                   | Notches on the track, with optional captions.               |
 | `showValue`     | `boolean`                                                             | `false`                | Shows the value at the end of the label row.                |
 | `format`        | `Intl.NumberFormatOptions`                                            | none                   | How numbers are written: currency, units, compact.          |
-| `locale`        | `string`                                                              | `'en-US'`              | The locale numbers are written in.                          |
+| `locale`        | `string`                                                              | the theme's            | The locale numbers are written in.                          |
 | `name`          | `string`                                                              | none                   | Sends the value with a form.                                |
 | `disabled`      | `boolean`                                                             | `false`                | Dims the control and stops it from moving.                  |
 | `state`         | `'default' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'error'` | `'default'`            | The colour of the fill and the handles.                     |
@@ -208,9 +208,9 @@ To update a progress bar, pass the new `value` as the work advances.
 
 ## FAQ
 
-### Why is the locale fixed to `en-US`?
+### Why is the locale not the browser's?
 
-The page is first drawn on the server, which doesn't know the reader's language. If the server and the browser wrote a number differently, React would report a mismatch. Pass `locale` to write numbers your way.
+The page is first drawn on the server, which doesn't know the reader's language. If the server and the browser wrote a number differently, React would report a mismatch. So numbers are written in `en-US`, or in the `locale` you pass here or to [`ThemeProvider`](/theme).
 
 ### Can I show the value on the handle while dragging?
 

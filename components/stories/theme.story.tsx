@@ -3,11 +3,15 @@ import { defineStory } from '@/lib/story'
 import { ThemeProvider } from '@/core/ui/theme'
 import { Avatar } from '@/core/ui/avatar'
 import { Badge } from '@/core/ui/badge'
+import { Breadcrumb } from '@/core/ui/breadcrumb'
 import { Button } from '@/core/ui/button'
 import { ButtonGroup } from '@/core/ui/button-group'
 import { Card } from '@/core/ui/card'
 import { Checkbox } from '@/core/ui/checkbox'
+import { DatePicker } from '@/core/ui/date-picker'
 import { Input } from '@/core/ui/input'
+import { Popover } from '@/core/ui/popover'
+import { Rating } from '@/core/ui/rating'
 import { Select } from '@/core/ui/select'
 import { Slider } from '@/core/ui/slider'
 import { Switch } from '@/core/ui/switch'
@@ -80,6 +84,32 @@ export const story = defineStory({
           </ThemeProvider>
         ))}
       </div>
+    ),
+    RightToLeft: () => (
+      <ThemeProvider locale='ar-EG'>
+        <div dir='rtl' lang='ar' className='flex w-full max-w-sm flex-col gap-4'>
+          <Breadcrumb
+            aria-label='مسار التنقل'
+            items={[
+              { label: 'الرئيسية', href: '#home' },
+              { label: 'الفنادق', href: '#hotels' },
+              { label: 'الحجز', href: '#booking' },
+            ]}
+          />
+          <Tabs aria-label='الحجز' defaultValue='stay'>
+            <Tab value='stay' label='الإقامة' />
+            <Tab value='guests' label='الضيوف' />
+            <Tab value='payment' label='الدفع' />
+          </Tabs>
+          <DatePicker label='تاريخ الوصول' defaultValue='2026-12-18' />
+          <Slider label='السعر الأقصى' defaultValue={40} showValue />
+          <Rating label='التقييم' defaultValue={4} showValue />
+          <Switch label='تذكيري قبل الموعد' defaultChecked />
+          <Popover content='يمكنك الإلغاء مجانًا حتى يوم الوصول.'>
+            <Button label='شروط الإلغاء' variant='outline' state='neutral' />
+          </Popover>
+        </div>
+      </ThemeProvider>
     ),
     // the inner provider changes the size only: the corners stay those of the outer one
     Nested: () => (

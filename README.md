@@ -83,6 +83,9 @@ Every component takes the same props for its look, so they line up on a page:
 
 - `size`: `compact`, `normal` or `wide`, for `sm`, `md` and `lg`.
 - `radius`: `sharp`, `soft`, `smooth`, `round` or `pill`, for `none`, `sm`, `md`, `lg` and `rounded`.
+- `locale`: how numbers and dates are written, `en-US` by default.
+
+In right-to-left languages, set `dir='rtl'` on `<html>`: the components mirror with it.
 
 They are built on native elements (`<button>`, `<input>`, `role='slider'`…), work with the keyboard and screen readers, and respect reduced motion.
 
